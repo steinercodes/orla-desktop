@@ -61,4 +61,4 @@ O pacote não fixa a versão do KWin nem a de nenhuma biblioteca, porque isso tr
 python3 tests/package/test_workflow.py [PACOTE-LIMPO]
 ```
 
-Roda os passos de `.github/workflows/package.yml` em sistemas Arch descartáveis, dentro de `build/clean`, com uma chave de teste e uma pasta no lugar do GitHub. Sem um pacote, monta um, o que leva alguns minutos a mais. Precisa de rede e fica fora de `tools/check.sh`.
+Roda os passos de `.github/workflows/package.yml` em sistemas Arch descartáveis, dentro de `build/clean`, com uma chave de teste e uma pasta no lugar do GitHub. Com um pacote pronto, só o `makepkg` é de mentira. Sem um pacote, monta um, o que leva alguns minutos a mais. Precisa de rede e fica fora de `tools/check.sh`.

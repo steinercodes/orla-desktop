@@ -4,8 +4,9 @@ away. Only what GitHub itself gives is not real: its release is a folder, and it
 
 Usage: test_workflow.py [PACKAGE]
 
-It needs the network and the folder that packages/build.sh --clean makes. Without PACKAGE, which has to be a clean one,
-the workflow builds its own, and that takes some minutes more.
+It needs the network and the folder that packages/build.sh --clean makes. With PACKAGE, which has to be a clean one, only
+makepkg is not real: it hands out that one, as if it had been built there. Without it everything is, and that takes some
+minutes more.
 """
 
 import os
@@ -41,6 +42,18 @@ case $command in
     download) [[ $2 == --dir ]]; cp "/github/releases/$1"/* "$3" ;;
     upload) [[ $2 == --clobber ]]; cp -- "${@:3}" "/github/releases/$1/" ;;
 esac
+"""
+
+MAKEPKG = """#!/bin/bash
+# Stands for makepkg: the package that is there already, which says that it was built here.
+set -euo pipefail
+: "${PKGDEST:?}" "${BUILDDIR:?}"
+[[ -f PKGBUILD ]]
+cd "$(mktemp -d)"
+bsdtar -xf /github/built/*.pkg.tar.zst
+sed -i "s|^builddir = .*|builddir = $BUILDDIR|; s|^startdir = .*|startdir = $OLDPWD|" .BUILDINFO
+rm -f .MTREE
+bsdtar --uid 0 --gid 0 --uname root --gname root --zstd -cf "$PKGDEST/$(basename /github/built/*.pkg.tar.zst)" .PKGINFO .BUILDINFO *
 """
 
 
@@ -96,6 +109,9 @@ class WorkflowTest(unittest.TestCase):
                            f"{system}/github/home; cp -r {self.releases} {system}/github/releases")
         inside("tee", system / "usr/local/bin/gh", input=GH)
         inside("chmod", "755", system / "usr/local/bin/gh")
+        if built:
+            inside("tee", system / "usr/local/bin/makepkg", input=MAKEPKG)
+            inside("sh", "-c", f"chmod 755 {system}/usr/local/bin/makepkg; mkdir {system}/github/built; cp {built} {system}/github/built/")
         common = {"HOME": "/github/home", "CI": "true", "PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin", "RUNNER_TEMP": TEMPORARY,
                   "GITHUB_OUTPUT": "/github/output", "LANG": "C.UTF-8"}
         common |= {key: self.value(text, outputs) for key, text in self.workflow["env"].items()}
@@ -116,9 +132,6 @@ class WorkflowTest(unittest.TestCase):
                 self.assertEqual(action, "")
                 script = step["run"]
                 self.assertNotIn("${{", script)  # Those words would become part of the program.
-                if step["name"] == "Build" and built:
-                    inside("sh", "-c", f"mkdir {system}{TEMPORARY}/package; cp {built} {system}{TEMPORARY}/package/")
-                    continue
                 environment = common | {key: self.value(text, outputs) for key, text in step.get("env", {}).items()}
                 inside("tee", system / "github/step.sh", input=script)
                 done = subprocess.run(["arch-chroot", "-N", system, "env", "-i", f"--chdir={WORK}", *(f"{key}={text}" for key, text in environment.items()),
@@ -171,7 +184,7 @@ class WorkflowTest(unittest.TestCase):
         changed = self.folder / "changed"
         changed.mkdir()
         subprocess.run(["bsdtar", "-xf", self.releases / "x86_64" / first, "-C", changed], check=True)
-        (changed / ".MTREE").unlink()
+        (changed / ".MTREE").unlink(missing_ok=True)  # Gone already when makepkg was not real.
 
         def pack(target):
             names = [".PKGINFO", *sorted(part.name for part in changed.iterdir() if part.name != ".PKGINFO")]

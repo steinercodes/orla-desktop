@@ -15,10 +15,11 @@ key=$1
 folder=$2
 shift 2
 gpg --batch --list-secret-keys "$key" > /dev/null
-# What was built only for this computer may not open in others, and tells the name of who built it.
+# What was built only for this computer may not open in others, and tells the name of who built it. In a system made only to
+# build, here or at GitHub, it is always in the folder of "builder", and packages/build.sh gives it a name of its own.
 for package in "$@"; do
-    if ! bsdtar -xOf "$package" .BUILDINFO | grep -qx 'builddir = /home/builder/work'; then
-        echo "Not made with packages/build.sh --clean: $package" >&2
+    if ! bsdtar -xOf "$package" .BUILDINFO | grep -xE 'builddir = /home/builder/work(\.[A-Za-z0-9]+)?' > /dev/null; then
+        echo "Not made in a system of its own, as packages/build.sh --clean does: $package" >&2
         exit 1
     fi
 done

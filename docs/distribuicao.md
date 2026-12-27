@@ -63,12 +63,15 @@ A opção *immutable releases* do GitHub tem de ficar desligada, porque a lista 
    python3 tests/package/test_workflow.py ARQUIVO
    ```
 
+   Se algo mudou em `packages/` ou em `.github/`, rode o último também sem `ARQUIVO`: ele monta tudo de verdade.
+
 3. Leve o código para a cópia pública com `tools/public_copy.sh`, envie e marque `vNÚMERO` (publica). Depois, confira com `PublishedTest`.
 
 O `tools/public_copy.sh` faz um commit só, recusa-se a levar o e-mail particular, a pasta pessoal ou endereços de sessões, e não envia nada.
 
 ## Se algo der errado
 
+- **O GitHub falhou antes de publicar:** ninguém recebeu nada, e a versão anterior continua valendo. Corrija aqui, repita as provas, faça outra cópia pública e marque `vNÚMERO-1`, depois `-2`. A montagem usa a última marca, e o pacote sai com o mesmo número. Não mova uma marca que já foi enviada.
 - **Um pacote ruim foi publicado:** corrija e publique uma versão nova. As pessoas podem voltar à anterior, que continua lá.
 - **A senha ou o segredo do GitHub vazou:** apague os segredos, retire o direito de assinar da parte vazada com a chave guardada, faça outra e avise as pessoas. Elas precisam aceitar a chave pública outra vez.
 - **O GitHub parou de conferir:** ele desliga os horários de repositórios sem atividade por 60 dias. Abra *Actions* e ligue de novo.
