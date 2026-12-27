@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Id": "org.orla.shell",
+        "Name": "Orla",
+        "Description": "Orla lock screen",
+        "License": "NOASSERTION"
+    },
+    "X-Plasma-APIVersion": "2"
+}

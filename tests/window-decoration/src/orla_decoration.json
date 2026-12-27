@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Description": "Disposable decoration proof for spec 0006",
+        "Name": "Orla decoration proof"
+    },
+    "org.kde.kdecoration3": {
+        "styles": ["titled"]
+    }
+}

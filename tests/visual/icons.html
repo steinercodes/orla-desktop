@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reference sheet of the icons, symbols and outlines</title>
+<!-- The original icons, and the symbols and outlines with the frozen style sheet. IconSheet.qml has the same places. -->
+<link rel="stylesheet" href="/design/orla-kit.css">
+<style>
+  html, body { margin: 0; }
+  #sheet { position: relative; width: 800px; height: 512px; background: var(--sheet); color: var(--ink2); }
+  #sheet > * { position: absolute; }
+  /* Some icons have white parts, which would not be seen over the sheet. */
+  #icons { width: 800px; height: 128px; background: var(--ink); }
+</style>
+<div id="sheet" class="app"><div id="icons"></div></div>
+<img src="/hold" alt="" style="position:absolute;left:-9px;width:1px">
+<script>
+async function draw() {
+  const paths = await (await fetch("/icon-paths")).json(), names = await (await fetch("/icon-names")).json();
+  const sheet = document.getElementById("sheet"), cells = {};
+  sheet.style.zoom = new URLSearchParams(location.search).get("scale");
+  const add = (id, x, y, size, markup) => {
+    sheet.insertAdjacentHTML("beforeend", markup);
+    sheet.lastElementChild.style.cssText += `;left:${x + 8}px;top:${y + 8}px`;
+    cells[id] = [x, y, ...size];
+  };
+  names.forEach((name, i) => add(`icon/${name}`, i % 12 * 64, Math.floor(i / 12) * 64, [64, 64],
+    `<img src="/design/img/${name}.svg" width="48" height="48" alt="">`));
+  Object.keys(paths).forEach((name, i) => {
+    for (const [kind, top] of [["i", 128], ["i s", 288]]) {
+      add(`${kind === "i" ? "symbol" : "small symbol"}/${name}`, i % 25 * 32, top + Math.floor(i / 25) * 32, [32, 32],
+        `<svg class="${kind}" viewBox="0 0 24 24"><path d="${paths[name]}"></path></svg>`);
+    }
+  });
+  add("outline/button", 0, 448, [128, 64], `<button class="btn" style="width:100px"></button>`);
+  add("outline/field", 128, 448, [128, 64], `<input class="inp" style="width:100px">`);
+  add("outline/switch", 256, 448, [128, 64], `<button class="sw" data-on="false"></button>`);
+  await Promise.all([...document.images].filter((image) => !image.src.endsWith("/hold")).map((image) => image.decode()));
+  await fetch("/result", { method: "POST", body: JSON.stringify(cells) });
+}
+draw().catch((error) => fetch("/result", { method: "POST", body: JSON.stringify({ error: String(error && error.stack || error) }) }));
+</script>

@@ -1,0 +1,8 @@
+# Only says who the program is: the portals and KWin look for this file. The bus opens it, and not a person.
+[Desktop Entry]
+Type=Application
+Name=Orla
+# Of the window where a person chooses files, which is the only one with a frame.
+Icon=org.orla.Files
+Exec=/usr/lib/orla/orla-portal
+NoDisplay=true

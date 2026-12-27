@@ -1,0 +1,134 @@
+[
+  {
+    "id": "ilhas",
+    "name": "Ilhas",
+    "note": "Barra em três ilhas e doca flutuante",
+    "p": {
+      "barPos": "top",
+      "barStyle": "islands",
+      "dockPos": "bottom",
+      "dockStyle": "float",
+      "dockAlign": "center",
+      "dockLabels": false,
+      "dockHide": false,
+      "dockSize": 50,
+      "dockMag": true,
+      "ctl": "right",
+      "ctlStyle": "capsule",
+      "titleAlign": "left",
+      "radius": 16,
+      "gap": 8,
+      "showIcons": true
+    }
+  },
+  {
+    "id": "horizonte",
+    "name": "Horizonte",
+    "note": "Tudo em uma faixa inferior",
+    "p": {
+      "barPos": "off",
+      "barStyle": "full",
+      "dockPos": "bottom",
+      "dockStyle": "edge",
+      "dockAlign": "center",
+      "dockLabels": false,
+      "dockHide": false,
+      "dockSize": 40,
+      "dockMag": false,
+      "ctl": "right",
+      "ctlStyle": "flat",
+      "titleAlign": "left",
+      "radius": 10,
+      "gap": 6,
+      "showIcons": true
+    }
+  },
+  {
+    "id": "leme",
+    "name": "Leme",
+    "note": "Doca lateral e barra fina no topo",
+    "p": {
+      "barPos": "top",
+      "barStyle": "full",
+      "dockPos": "left",
+      "dockStyle": "edge",
+      "dockAlign": "start",
+      "dockLabels": false,
+      "dockHide": false,
+      "dockSize": 44,
+      "dockMag": false,
+      "ctl": "left",
+      "ctlStyle": "discs",
+      "titleAlign": "center",
+      "radius": 12,
+      "gap": 6,
+      "showIcons": true
+    }
+  },
+  {
+    "id": "farol",
+    "name": "Farol",
+    "note": "Tela limpa, doca só quando precisa",
+    "p": {
+      "barPos": "off",
+      "barStyle": "islands",
+      "dockPos": "bottom",
+      "dockStyle": "float",
+      "dockAlign": "center",
+      "dockLabels": false,
+      "dockHide": true,
+      "dockSize": 46,
+      "dockMag": true,
+      "ctl": "right",
+      "ctlStyle": "capsule",
+      "titleAlign": "center",
+      "radius": 20,
+      "gap": 14,
+      "showIcons": false
+    }
+  },
+  {
+    "id": "cais",
+    "name": "Cais",
+    "note": "Janelas com nome na barra",
+    "p": {
+      "barPos": "off",
+      "barStyle": "full",
+      "dockPos": "bottom",
+      "dockStyle": "edge",
+      "dockAlign": "start",
+      "dockLabels": true,
+      "dockHide": false,
+      "dockSize": 34,
+      "dockMag": false,
+      "ctl": "right",
+      "ctlStyle": "flat",
+      "titleAlign": "left",
+      "radius": 4,
+      "gap": 0,
+      "showIcons": true
+    }
+  },
+  {
+    "id": "estibordo",
+    "name": "Estibordo",
+    "note": "Doca flutuante à direita, barra única",
+    "p": {
+      "barPos": "top",
+      "barStyle": "float",
+      "dockPos": "right",
+      "dockStyle": "float",
+      "dockAlign": "center",
+      "dockLabels": false,
+      "dockHide": false,
+      "dockSize": 46,
+      "dockMag": true,
+      "ctl": "left",
+      "ctlStyle": "capsule",
+      "titleAlign": "left",
+      "radius": 18,
+      "gap": 10,
+      "showIcons": true
+    }
+  }
+]

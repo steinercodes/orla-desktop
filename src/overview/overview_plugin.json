@@ -1,0 +1,7 @@
+{
+    "KPlugin": {
+        "Description": "Draw windows at the places of the overview of Orla",
+        "EnabledByDefault": false,
+        "Name": "Orla overview"
+    }
+}

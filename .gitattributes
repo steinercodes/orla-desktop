@@ -1,0 +1,10 @@
+# Texts of licenses are kept exactly as they were published.
+*-OFL.txt -whitespace
+
+# What only shows how the design was approved, and is not needed to build Orla, stays out of the archives of the source.
+# packages/build.sh reads this too.
+/referencias export-ignore
+/referencias/** export-ignore
+/design/*.html export-ignore
+/design/*.js export-ignore
+/design/*.css export-ignore

@@ -1,0 +1,8 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Description": "The switcher of windows in the session of Orla",
+        "Id": "orla",
+        "Name": "Orla"
+    }
+}

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[pt_BR]=Arquivos
+Comment=Folders and files of this computer
+Comment[pt_BR]=Pastas e arquivos deste computador
+Keywords=folder;file;copy;move;trash;search;
+Keywords[pt_BR]=pasta;arquivo;copiar;mover;lixeira;procurar;documentos;downloads;
+Exec="@ORLA_PROGRAM@" %u
+Icon=org.orla.Files
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+OnlyShowIn=Orla;OrlaDev;
+StartupNotify=true
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New window
+Name[pt_BR]=Nova janela
+Exec="@ORLA_PROGRAM@" --new-window

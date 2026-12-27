@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reference measures of text</title>
+<!-- Measures text as the browser lays it out, with the prototype's fonts. See make_reference.py. -->
+<link rel="stylesheet" href="/design/fontes.css">
+<style>body { margin: 0; font-family: "Onest"; } span { position: absolute; white-space: nowrap; } p { position: absolute; margin: 0; }</style>
+<img src="/hold" alt="" style="position:absolute;left:-9px;width:1px">
+<script>
+(async () => {
+  const samples = await (await fetch("/tests/visual/text.json")).json(), result = [];
+  await Promise.all([400, 550, 600, 650].flatMap((w) => [document.fonts.load(`${w} 20px "Onest"`, "aç"), document.fonts.load(`${w} 20px "JetBrains Mono"`, "aç")]));
+  for (const sample of samples) {
+    const e = document.createElement(sample.width ? "p" : "span");
+    e.textContent = sample.text;
+    e.style.cssText = `font-size:${sample.size}px;font-weight:${sample.weight || 400};line-height:1.45;letter-spacing:${sample.letterSpacing || 0}em;`
+      + (sample.width ? `width:${sample.width}px;` : "") + (sample.tabular ? "font-variant-numeric:tabular-nums;" : "") + (sample.fixedWidth ? 'font-family:"JetBrains Mono";' : "");
+    document.body.append(e);
+    const box = e.getBoundingClientRect();
+    result.push({ width: +box.width.toFixed(3), lines: Math.round(box.height / (sample.size * 1.45)), height: +box.height.toFixed(3) });
+  }
+  await fetch("/result", { method: "POST", body: JSON.stringify(result) });
+})().catch((error) => fetch("/result", { method: "POST", body: JSON.stringify({ error: String(error) }) }));
+</script>

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Name[pt_BR]=Notas
+Comment=Writing and changing texts
+Comment[pt_BR]=Criação e edição de textos
+Keywords=text;note;write;editor;markdown;
+Keywords[pt_BR]=texto;nota;escrever;editor;documento;bloco;markdown;
+Exec="@ORLA_PROGRAM@" %F
+Icon=org.orla.Notes
+Categories=Utility;TextEditor;
+MimeType=text/plain;text/markdown;
+OnlyShowIn=Orla;OrlaDev;
+StartupNotify=true
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New window
+Name[pt_BR]=Nova janela
+Exec="@ORLA_PROGRAM@" --new-window

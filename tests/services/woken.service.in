@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.freedesktop.UDisks2
+Exec=/bin/sh -c "sleep 10 | @Python3_EXECUTABLE@ @PROJECT_SOURCE_DIR@/tests/support/fake_system.py discs"

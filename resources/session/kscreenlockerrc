@@ -1,0 +1,7 @@
+# The account can choose when to lock, but not to skip the password.
+[Daemon]
+Autolock=true
+Timeout=15
+LockGrace[$i]=0
+LockOnResume[$i]=true
+RequirePassword[$i]=true

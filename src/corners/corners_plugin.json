@@ -1,0 +1,7 @@
+{
+    "KPlugin": {
+        "Description": "Round content in the window frames of Orla",
+        "EnabledByDefault": false,
+        "Name": "Orla corners"
+    }
+}

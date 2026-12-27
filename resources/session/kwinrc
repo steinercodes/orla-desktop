@@ -1,0 +1,44 @@
+# What the session of Orla asks from KWin. A person's own changes come first.
+[Desktops]
+Number=2
+Rows=1
+Name_1=Área 1
+Name_2=Área 2
+
+# The glass of the design, as measured in spec 0005.
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=0
+
+# The corner of the Orla menu must not open the overview of KWin.
+[Effect-overview]
+BorderActivate=9
+
+# The wallpaper stays where it is while windows go to another virtual desktop.
+[Effect-slide]
+SlideBackground=false
+
+# Places, layouts and arrangements of windows, and the overview.
+[Plugins]
+orla-cornersEnabled=true
+orla-overviewEnabled=true
+orla-windowsEnabled=true
+
+# The frame of windows that do not draw their own.
+[org.kde.kdecoration2]
+library=org.orla.decoration
+ShowToolTips=false
+
+# The switcher of windows: those of every desktop. The highlight of KWin would hide even the wallpaper.
+[TabBox]
+LayoutName=orla
+DesktopMode=0
+HighlightWindows=false
+
+# KWin would leave no gap between windows (spec 0013).
+[Windows]
+ElectricBorderMaximize=false
+ElectricBorderTiling=false
+# Nor does it leave one when an edge sticks to another window, and it would hold the divider back.
+BorderSnapZone=0
+WindowSnapZone=0

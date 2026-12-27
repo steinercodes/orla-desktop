@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Gallery
+Name[pt_BR]=Galeria
+Comment=Pictures and wallpapers
+Comment[pt_BR]=Imagens e papéis de parede
+Keywords=picture;photo;image;wallpaper;album;slideshow;view;
+Keywords[pt_BR]=imagem;foto;fotografia;papel;parede;álbum;apresentação;ver;
+Exec="@ORLA_PROGRAM@" %F
+Icon=org.orla.Gallery
+Categories=Graphics;Viewer;
+MimeType=image/jpeg;image/png;image/gif;image/svg+xml;image/bmp;image/avif;image/heif;image/jxl;image/vnd.microsoft.icon;image/webp;image/tiff;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

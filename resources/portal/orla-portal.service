@@ -1,0 +1,10 @@
+[Unit]
+Description=Desktop portal of Orla
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.orla
+ExecStart=/usr/lib/orla/orla-portal
+Slice=session.slice

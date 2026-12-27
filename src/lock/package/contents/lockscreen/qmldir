@@ -1,0 +1,2 @@
+module Orla.LockScreen
+singleton SharedLockSession 1.0 SharedLockSession.qml

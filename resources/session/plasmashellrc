@@ -1,0 +1,3 @@
+# Part of the session's own configuration (XDG_CONFIG_DIRS). [$i] keeps the account's settings from replacing it.
+[Shell]
+ShellPackage[$i]=org.orla.shell

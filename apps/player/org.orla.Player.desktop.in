@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Media
+Name[pt_BR]=Mídia
+Comment=Music and videos
+Comment[pt_BR]=Áudio e vídeo
+Keywords=music;audio;song;sound;video;film;movie;player;play;
+Keywords[pt_BR]=música;áudio;canção;som;vídeo;filme;tocador;tocar;reproduzir;
+Exec="@ORLA_PROGRAM@" %F
+Icon=org.orla.Player
+Categories=AudioVideo;Audio;Video;Player;
+MimeType=audio/mpeg;audio/ogg;audio/flac;audio/mp4;audio/aac;audio/vnd.wave;audio/x-aiff;audio/x-ms-wma;audio/matroska;audio/x-wavpack;video/mp4;video/matroska;video/webm;video/ogg;video/quicktime;video/mpeg;video/mp2t;video/vnd.avi;video/x-ms-wmv;video/3gpp;video/x-flv;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

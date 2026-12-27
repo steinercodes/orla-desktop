@@ -1,0 +1,3 @@
+#%PAM-1.0
+# Test account only. The module answers with the script of the running test and refuses to work outside the laboratory.
+auth	required	/orla/tests/session-lock/build/dev/pam_orla_lab.so	script=/run/orla-lab/password

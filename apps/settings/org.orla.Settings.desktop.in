@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[pt_BR]=Configurações
+Comment=Appearance, desktop, windows and shortcuts of Orla
+Comment[pt_BR]=Aparência, área de trabalho, janelas e atalhos do Orla
+Keywords=preferences;theme;wallpaper;dock;bar;shortcuts;
+Keywords[pt_BR]=ajustes;preferências;tema;papel de parede;doca;barra;atalhos;
+Exec="@ORLA_PROGRAM@"
+Icon=org.orla.Settings
+Categories=Settings;DesktopSettings;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

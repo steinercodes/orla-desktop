@@ -1,0 +1,7 @@
+# Local builds and nested-session state
+build/
+build-*/
+.orla-dev/
+CMakeUserPresets.json
+__pycache__/
+*.pyc

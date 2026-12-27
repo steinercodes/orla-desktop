@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Description": "Window frames of Orla",
+        "Name": "Orla"
+    },
+    "org.kde.kdecoration3": {
+        "styles": ["titled"]
+    }
+}

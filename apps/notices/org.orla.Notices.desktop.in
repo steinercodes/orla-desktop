@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Notices
+Name[pt_BR]=Avisos
+Comment=What the applications told you
+Comment[pt_BR]=O que os aplicativos contaram para você
+Keywords=notification;alert;message;silence;
+Keywords[pt_BR]=notificação;notificações;alerta;mensagem;silêncio;
+Exec="@ORLA_PROGRAM@"
+Icon=org.orla.Notices
+Categories=Utility;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

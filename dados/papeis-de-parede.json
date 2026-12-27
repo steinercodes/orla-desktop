@@ -1,0 +1,27 @@
+[
+  {
+    "id": "orla",
+    "name": "Orla",
+    "note": "Vista aérea da costa"
+  },
+  {
+    "id": "dunas",
+    "name": "Dunas",
+    "note": "Cristas de areia ao vento"
+  },
+  {
+    "id": "serra",
+    "name": "Serra",
+    "note": "Camadas de névoa"
+  },
+  {
+    "id": "corrente",
+    "name": "Corrente",
+    "note": "Fluxo abstrato"
+  },
+  {
+    "id": "salinas",
+    "name": "Salinas",
+    "note": "Tanques de sal vistos do alto"
+  }
+]

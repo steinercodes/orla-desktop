@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "designBaseline": {
+    "source": "prototype-v2",
+    "defaultStyle": "ilhas",
+    "referenceWidth": 1440,
+    "referenceHeight": 900,
+    "referenceScale": 1,
+    "glass": 62,
+    "solidGlass": 0
+  },
+  "nativeApps": [
+    "settings", "files", "notices", "notes", "calc",
+    "clock", "calendar", "gallery", "player"
+  ],
+  "externalApps": {
+    "browser": {
+      "preferredPackage": "firefox",
+      "desktopIdCandidates": ["firefox.desktop"],
+      "resolveSystemDefault": true,
+      "icon": "design/img/browser.svg"
+    },
+    "terminal": {
+      "preferredPackage": "alacritty",
+      "desktopIdCandidates": ["Alacritty.desktop", "alacritty.desktop"],
+      "resolveSystemDefault": false,
+      "userConfigurable": true,
+      "icon": "design/img/terminal.svg"
+    }
+  },
+  "nativeDefaultOverrides": {
+    "lockNotif": "app",
+    "lockAgenda": false,
+    "lockMedia": false,
+    "lockAfter": 15,
+    "lockSleep": true,
+    "loginBoot": true
+  },
+  "visualReferenceOnly": [
+    "design/Navegador.dc.html",
+    "design/Terminal.dc.html",
+    "referencias/25-app-browser.jpg",
+    "referencias/32-app-terminal.jpg"
+  ]
+}

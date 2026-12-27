@@ -1,0 +1,3 @@
+module Orla.LockScreen.Scene
+singleton LockEffects 1.0 LockEffects.qml
+singleton LockText 1.0 LockText.qml

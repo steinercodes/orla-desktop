@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[pt_BR]=Calculadora
+Comment=Sums, percentages and scientific functions
+Comment[pt_BR]=Contas, porcentagens e funções científicas
+Keywords=calculate;sum;math;percentage;scientific;
+Keywords[pt_BR]=conta;cálculo;soma;matemática;porcentagem;científica;
+Exec="@ORLA_PROGRAM@"
+Icon=org.orla.Calculator
+Categories=Utility;Calculator;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

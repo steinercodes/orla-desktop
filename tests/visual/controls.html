@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reference sheet of the common controls</title>
+<!-- Draws the prototype's own controls with its frozen style sheet, one cell for each state. See make_reference.py. -->
+<link rel="stylesheet" href="/design/fontes.css">
+<link rel="stylesheet" href="/design/orla-kit.css">
+<style>
+  html, body { margin: 0; }
+  #sheet { position: relative; width: 1440px; height: 1920px; background: var(--sheet); }
+  .cell { position: absolute; }
+  .cell.framed { background: var(--frame-solid); }
+  .probe { position: absolute; inset: 0; }
+</style>
+<div id="sheet" class="app"></div>
+<script src="/design/orla-assets.js"></script>
+<img src="/hold" alt="" style="position:absolute;left:-9px;width:1px">
+<script>
+const query = new URLSearchParams(location.search), dark = query.get("theme") === "dark", root = document.documentElement;
+root.dataset.theme = dark ? "dark" : "light";
+root.style.setProperty("--accent", dark ? "#5cc6cf" : "#0b7480");
+root.style.setProperty("--on-accent", dark ? "#04262b" : "#ffffff");
+
+// The same forced states for every rule: ":hover" also matches ".is-hover", and so on.
+const forced = [[/:hover/g, ".is-hover"], [/:active/g, ".is-active"], [/:focus-visible/g, ".is-focus"], [/:focus(?![-\w])/g, ".is-focus"]];
+function forceStates(sheet) {
+  // From the end, and each copy right after its original, so that the order of the cascade does not change.
+  for (let index = sheet.cssRules.length - 1; index >= 0; --index) {
+    const rule = sheet.cssRules[index];
+    if (!rule.selectorText || !/:(hover|active|focus)/.test(rule.selectorText)) continue;
+    let selector = rule.selectorText;
+    for (const [pattern, name] of forced) selector = selector.replace(pattern, name);
+    sheet.insertRule(`${selector}{${rule.style.cssText}}`, index + 1);
+  }
+}
+
+const COLUMN = 240, ROW = 64, states = ["rest", "hover", "pressed", "focus", "disabled"];
+
+async function draw() {
+  const paths = await (await fetch("/icon-paths")).json(), cells = await (await fetch("/tests/visual/cells.json")).json();
+  const icon = (name, small) => `<svg class="i${small ? " s" : ""}" viewBox="0 0 24 24"><path d="${paths[name]}"></path></svg>`;
+  const markup = {
+    button: (c) => `<button class="btn ${c.kind || ""}">${c.icon ? icon(c.icon) : ""}<span data-text>${c.text}</span></button>`,
+    iconButton: (c) => `<button class="ib" ${c.checked ? 'data-on="true"' : ""}>${icon(c.icon)}</button>`,
+    field: (c) => `<input class="inp" style="width:${c.width}px" value="${c.text || ""}" placeholder="${c.placeholder || ""}">`,
+    search: (c) => `<label class="find" style="width:${c.width}px">${icon("search", true)}<input class="inp" placeholder="${c.placeholder}"></label>`,
+    error: (c) => `<div style="width:${c.width}px"><input class="inp" value="${c.text}"><span data-text role="alert" style="display:block;color:var(--danger);font-size:var(--f1);margin-top:7px">${c.error}</span></div>`,
+    switch: (c) => `<button class="sw" data-on="${!!c.checked}"></button>`,
+    slider: (c) => `<input class="rng" type="range" min="0" max="100" value="${c.value}" style="--p:${c.value}%;width:${c.width}px">`,
+    segments: (c) => `<div class="seg">${c.options.map((o, i) => `<button data-on="${i === c.current}"><span data-text>${o}</span></button>`).join("")}</div>`,
+    sideItem: (c) => `<button class="nav" style="width:${c.width}px" data-on="${!!c.checked}">${icon(c.icon)}<span class="grow cut" data-text>${c.text}</span></button>`,
+    group: (c) => `<div class="set" style="width:${c.width}px">${c.rows.map((r) => `<div class="row"><span class="grow"><b data-text>${r.title}</b><span data-text>${r.note}</span></span><button class="sw" data-on="${!!r.checked}"></button></div>`).join("")}</div>`,
+    select: (c) => `<button class="selb"><span class="cut" data-text>${c.text}</span>${icon("down", true)}</button>`,
+    keys: (c) => `<button class="keyb" ${c.recording ? 'data-rec="true"' : ""}>${c.message ? `<span data-text>${c.message}</span>` : c.keys.map((k) => `<span class="kbd">${k}</span>`).join("")}</button>`,
+    swatch: (c) => `<button class="swatch" style="display:block;background:${c.color || "conic-gradient(#d9583f,#e0a52e,#2c7549,#2fa3b3,#2a66b0,#86457f,#d9583f)"};box-shadow:${c.checked ? "0 0 0 2px var(--sheet),0 0 0 4px var(--accent)" : "none"}"></button>`,
+    tile: (c) => `<button class="tile" style="width:${c.width}px;flex-direction:column;align-items:flex-start;gap:9px;padding:14px"><span style="color:var(--accent)">${icon(c.icon)}</span><span style="min-width:0;max-width:100%"><b class="cut" style="display:block;font-weight:650" data-text>${c.text}</b><span class="cut dim" style="display:block;font-size:var(--f1)" data-text>${c.note}</span></span></button>`,
+    card: (c) => `<button class="pick" style="width:${c.width}px" data-on="${!!c.checked}"><span class="mini" style="background:${c.color}"></span><span class="cut" style="display:block;text-align:center;padding-top:9px;font-weight:600" data-text>${c.text}</span></button>`,
+    sheet: (c) => `<div style="display:flex;width:${c.width}px;height:${c.height}px"><div class="sheet full"></div></div>`,
+  };
+  const sheet = document.getElementById("sheet"), measured = {}, elements = [];
+  let row = 0;
+  for (const cell of cells) {
+    const span = cell.span || 1;
+    (cell.states || ["rest"]).forEach((state) => {
+      const box = document.createElement("div"), column = cell.span ? cell.column || 0 : states.indexOf(state);
+      box.className = "cell" + (cell.framed ? " framed" : "");
+      box.style.cssText = `left:${column * COLUMN}px;top:${row * ROW}px;width:${(cell.columns || 1) * COLUMN}px;height:${span * ROW}px;padding:12px`;
+      box.innerHTML = markup[cell.type](cell);
+      sheet.append(box);
+      const control = box.firstElementChild, target = { search: control.querySelector("input"), segments: control.querySelectorAll("button")[0], error: control.querySelector("input") }[cell.type] || control;
+      if (state === "hover" || state === "pressed") target.classList.add("is-hover");
+      if (state === "pressed") target.classList.add("is-active");
+      if (state === "focus") target.classList.add("is-focus");
+      if (state === "disabled") target.disabled = true;
+      elements.push([`${cell.id}/${state}`, box, control]);
+    });
+    if (!cell.keepRow) row += span;
+  }
+  sheet.style.height = `${row * ROW}px`;
+  for (const style of document.styleSheets) forceStates(style);
+  await document.fonts.ready;
+  for (const [id, box, control] of elements) {
+    const origin = box.getBoundingClientRect(), relative = (e) => { const r = e.getBoundingClientRect(); return [r.x - origin.x, r.y - origin.y, r.width, r.height].map((v) => +v.toFixed(3)); };
+    const texts = [...control.querySelectorAll("[data-text]")].map((e) => { const range = document.createRange(); range.selectNodeContents(e); const r = range.getBoundingClientRect(); return [r.x - origin.x, r.y - origin.y, r.width, r.height].map((v) => +v.toFixed(3)); });
+    measured[id] = { cell: [origin.x, origin.y, origin.width, origin.height], control: relative(control), texts };
+  }
+  await fetch("/result", { method: "POST", body: JSON.stringify(measured) });
+}
+draw().catch((error) => fetch("/result", { method: "POST", body: JSON.stringify({ error: String(error && error.stack || error) }) }));
+</script>

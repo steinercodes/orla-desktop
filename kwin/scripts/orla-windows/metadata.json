@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Description": "Places, layouts and arrangements of windows in the session of Orla",
+        "EnabledByDefault": false,
+        "Id": "orla-windows",
+        "Name": "Orla windows"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

@@ -1,0 +1,8 @@
+# While a session of Orla is open. orla-start starts and stops it.
+[Unit]
+Description=Session of Orla
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target xdg-desktop-autostart.target
+After=graphical-session-pre.target
+Before=graphical-session.target xdg-desktop-autostart.target
+RefuseManualStart=no

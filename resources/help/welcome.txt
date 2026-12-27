@@ -1,0 +1,16 @@
+Boas-vindas ao Orla
+
+Este é o seu ambiente de trabalho: a barra, a doca, as janelas e os aplicativos do Orla.
+
+Para começar
+– Clique no símbolo da onda, no canto superior esquerdo, para abrir o menu do sistema.
+– Pressione Super, ou Super + K, para procurar aplicativos e arquivos.
+– Arraste uma janela até a lateral da tela para encaixá-la em metade do espaço.
+– Arraste arquivos para pastas, para a área de trabalho ou para a lixeira.
+– Pare o cursor sobre o botão de maximizar para ver os encaixes.
+– Em Configurações, Estilos, mude todo o arranjo com um clique.
+– Clique com o botão direito em quase qualquer lugar.
+
+A tecla Super é a que fica entre Ctrl e Alt, quase sempre com o símbolo do Windows.
+
+Para saber mais, abra Ajuda, Guia do Orla.

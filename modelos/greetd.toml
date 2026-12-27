@@ -1,0 +1,10 @@
+# Tela de entrada do Orla pelo greetd (SPEC 0024, ADR 0017). Nada do Orla copia este arquivo nem ativa o greetd: o
+# gerenciador de login em uso continua até alguém decidir trocá-lo. Os passos e a volta estão em LEIA.md, nesta pasta.
+#
+# Copiar para /etc/greetd/config.toml, junto com orla-login.conf em /etc/tmpfiles.d, que cria a pasta abaixo.
+[terminal]
+vt = 1
+
+[default_session]
+command = "env HOME=/var/lib/orla-login dbus-run-session /usr/bin/orla-start --login"
+user = "greeter"

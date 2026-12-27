@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; font-src 'self' file:; style-src 'unsafe-inline'">
+<title>Guia do Orla</title>
+<!-- The page "orla://guia" of design/Navegador.dc.html, with the colors of design/orla-kit.css and the keys of Orla. -->
+<style>
+@font-face { font-family: Onest; src: url("Onest.ttf"); font-weight: 100 900 }
+:root { --ink: #10272c; --ink2: #3f565b; --sheet: #fcfdfd; --line: rgba(16, 45, 52, .11); --fill: rgba(16, 55, 64, .055); --line2: rgba(16, 45, 52, .2) }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e9f2f2; --ink2: #b5c6c8; --sheet: #111b20; --line: rgba(205, 238, 240, .1); --fill: rgba(205, 238, 240, .065); --line2: rgba(205, 238, 240, .2) }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 16px/1.65 Onest, system-ui, sans-serif }
+img { display: block; width: 100%; height: 236px; object-fit: cover }
+main { max-width: 660px; margin: 0 auto; padding: 30px 28px 46px }
+h1 { margin: 0; font-size: 36px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700; text-wrap: balance }
+.lead { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink2); text-wrap: pretty }
+h2 { margin: 28px 0 0; font-size: 20px; line-height: 1.3; letter-spacing: -.015em; font-weight: 650 }
+p { margin: 8px 0 0; text-wrap: pretty }
+kbd { font: 500 13px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 6px; background: var(--fill); box-shadow: inset 0 -1px 0 var(--line2); white-space: nowrap }
+.end { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink2) }
+</style>
+</head>
+<body>
+<picture><source srcset="orla-d.jpg" media="(prefers-color-scheme: dark)"><img src="orla-l.jpg" alt=""></picture>
+<main>
+<h1>Guia do Orla</h1>
+<p class="lead">O essencial para se orientar pelo sistema em poucos minutos.</p>
+
+<h2>A tecla Super</h2>
+<p>Quase todos os atalhos do Orla usam a tecla Super, que fica entre Ctrl e Alt e costuma ter o símbolo do Windows. A lista completa está em Configurações, Atalhos.</p>
+
+<h2>Janelas</h2>
+<p>Arraste pela barra de título. Leve a janela até a lateral da tela para ocupar metade do espaço, até um canto para ocupar um quarto ou até o topo para maximizar. Um clique duplo na barra também maximiza. Pare o cursor sobre o botão de maximizar para escolher outras divisões, e arraste a borda entre duas janelas encaixadas para ajustar as duas juntas.</p>
+
+<h2>Áreas de trabalho</h2>
+<p><kbd>Super</kbd> + <kbd>Q</kbd> abre a visão geral. Lá em cima ficam as áreas: arraste uma janela até outra área para levá-la, ou até “Nova área” para criar uma. Os números na barra trocam de área com um clique.</p>
+
+<h2>Estilos</h2>
+<p>Em Configurações, Estilos, seis arranjos mudam a barra, a doca e as janelas de uma vez. Depois ajuste cada parte e salve o seu.</p>
+
+<h2>Arquivos</h2>
+<p><kbd>Super</kbd> + <kbd>E</kbd> abre o aplicativo Arquivos. Arraste itens entre janelas, para a área de trabalho, para a barra lateral ou para a lixeira. Segure Ctrl para escolher vários, ou desenhe um retângulo em volta deles. Clique no endereço para digitar um caminho.</p>
+
+<h2>Procurar</h2>
+<p><kbd>Super</kbd> abre o menu de aplicativos. Comece a digitar e pressione Enter para abrir o primeiro resultado, seja um aplicativo ou um arquivo.</p>
+
+<h2>Contas e bloqueio</h2>
+<p><kbd>Super</kbd> + <kbd>L</kbd> bloqueia a tela. A senha é a mesma da sua conta neste computador. Em Configurações, Contas, você muda o nome e a imagem, e adiciona outras pessoas, cada uma com seus arquivos e ajustes.</p>
+
+<h2>Som, Wi-Fi e Bluetooth</h2>
+<p>Clique nos ícones da direita da barra e use as setas de cada bloco para escolher rede, aparelho e saída de som. Além das teclas próprias do teclado, <kbd>Super</kbd> e <kbd>=</kbd>, ou <kbd>Super</kbd> e <kbd>-</kbd>, mudam o volume.</p>
+
+<h2>Navegador e terminal</h2>
+<p>O Orla usa os que você já tem. Em Configurações, Aplicativos, você escolhe quais são. <kbd>Super</kbd> + <kbd>T</kbd> abre o terminal.</p>
+
+<h2>O que fica guardado</h2>
+<p>Seus arquivos e suas preferências ficam na sua pasta pessoal, neste computador. O Orla não envia nada disso para outro lugar.</p>
+
+<p class="end">Este guia faz parte do Orla e abre também sem internet.</p>
+</main>
+</body>
+</html>

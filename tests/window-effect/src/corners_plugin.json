@@ -1,0 +1,7 @@
+{
+    "KPlugin": {
+        "Description": "Disposable effect proof for spec 0007",
+        "EnabledByDefault": false,
+        "Name": "Orla corners proof"
+    }
+}

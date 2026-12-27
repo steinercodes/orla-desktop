@@ -1,0 +1,22 @@
+# misc-const-correctness and readability-redundant-access-specifiers are left out: they reject QFETCH and Qt slots.
+# clang-analyzer-optin.core.EnumCastOutOfRange too: the libraries in C use enums for flags, which are combined.
+# readability-redundant-member-init too: without those initializers, GCC warns about designated ones that are incomplete.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  misc-unused-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  performance-*,
+  readability-container-size-empty,
+  readability-duplicate-include,
+  readability-redundant-*,
+  -readability-redundant-access-specifiers,
+  -readability-redundant-member-init
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/(src|examples|tests)/.*\.h$'
+# Only known by GCC.
+RemovedArgs: ['-mno-direct-extern-access']

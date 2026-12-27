@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Name[pt_BR]=Calendário
+Comment=Dates, holidays and events
+Comment[pt_BR]=Datas, feriados e eventos
+Keywords=day;date;month;event;appointment;reminder;holiday;schedule;
+Keywords[pt_BR]=dia;data;mês;evento;compromisso;lembrete;feriado;agenda;
+Exec="@ORLA_PROGRAM@"
+Icon=org.orla.Calendar
+Categories=Office;Calendar;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

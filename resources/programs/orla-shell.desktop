@@ -1,0 +1,6 @@
+# Only says who the program is: the portals and KWin look for this file. The session opens it, and not a person.
+[Desktop Entry]
+Type=Application
+Name=Orla
+Exec=/usr/bin/orla-shell
+NoDisplay=true

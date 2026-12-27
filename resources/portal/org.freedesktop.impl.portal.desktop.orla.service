@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.orla
+Exec=/usr/lib/orla/orla-portal
+SystemdService=orla-portal.service

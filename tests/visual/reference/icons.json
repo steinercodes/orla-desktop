@@ -1,0 +1,1394 @@
+{
+ "icon/browser": [
+  0,
+  0,
+  64,
+  64
+ ],
+ "icon/calc": [
+  64,
+  0,
+  64,
+  64
+ ],
+ "icon/calendar": [
+  128,
+  0,
+  64,
+  64
+ ],
+ "icon/clock": [
+  192,
+  0,
+  64,
+  64
+ ],
+ "icon/f-audio": [
+  256,
+  0,
+  64,
+  64
+ ],
+ "icon/f-folder": [
+  320,
+  0,
+  64,
+  64
+ ],
+ "icon/f-image": [
+  384,
+  0,
+  64,
+  64
+ ],
+ "icon/f-text": [
+  448,
+  0,
+  64,
+  64
+ ],
+ "icon/f-video": [
+  512,
+  0,
+  64,
+  64
+ ],
+ "icon/files": [
+  576,
+  0,
+  64,
+  64
+ ],
+ "icon/gallery": [
+  640,
+  0,
+  64,
+  64
+ ],
+ "icon/launcher": [
+  704,
+  0,
+  64,
+  64
+ ],
+ "icon/notes": [
+  0,
+  64,
+  64,
+  64
+ ],
+ "icon/notices": [
+  64,
+  64,
+  64,
+  64
+ ],
+ "icon/player": [
+  128,
+  64,
+  64,
+  64
+ ],
+ "icon/settings": [
+  192,
+  64,
+  64,
+  64
+ ],
+ "icon/terminal": [
+  256,
+  64,
+  64,
+  64
+ ],
+ "icon/trash": [
+  320,
+  64,
+  64,
+  64
+ ],
+ "icon/trash-full": [
+  384,
+  64,
+  64,
+  64
+ ],
+ "symbol/search": [
+  0,
+  128,
+  32,
+  32
+ ],
+ "small symbol/search": [
+  0,
+  288,
+  32,
+  32
+ ],
+ "symbol/x": [
+  32,
+  128,
+  32,
+  32
+ ],
+ "small symbol/x": [
+  32,
+  288,
+  32,
+  32
+ ],
+ "symbol/minus": [
+  64,
+  128,
+  32,
+  32
+ ],
+ "small symbol/minus": [
+  64,
+  288,
+  32,
+  32
+ ],
+ "symbol/plus": [
+  96,
+  128,
+  32,
+  32
+ ],
+ "small symbol/plus": [
+  96,
+  288,
+  32,
+  32
+ ],
+ "symbol/max": [
+  128,
+  128,
+  32,
+  32
+ ],
+ "small symbol/max": [
+  128,
+  288,
+  32,
+  32
+ ],
+ "symbol/restore": [
+  160,
+  128,
+  32,
+  32
+ ],
+ "small symbol/restore": [
+  160,
+  288,
+  32,
+  32
+ ],
+ "symbol/left": [
+  192,
+  128,
+  32,
+  32
+ ],
+ "small symbol/left": [
+  192,
+  288,
+  32,
+  32
+ ],
+ "symbol/right": [
+  224,
+  128,
+  32,
+  32
+ ],
+ "small symbol/right": [
+  224,
+  288,
+  32,
+  32
+ ],
+ "symbol/down": [
+  256,
+  128,
+  32,
+  32
+ ],
+ "small symbol/down": [
+  256,
+  288,
+  32,
+  32
+ ],
+ "symbol/up": [
+  288,
+  128,
+  32,
+  32
+ ],
+ "small symbol/up": [
+  288,
+  288,
+  32,
+  32
+ ],
+ "symbol/arrowUp": [
+  320,
+  128,
+  32,
+  32
+ ],
+ "small symbol/arrowUp": [
+  320,
+  288,
+  32,
+  32
+ ],
+ "symbol/refresh": [
+  352,
+  128,
+  32,
+  32
+ ],
+ "small symbol/refresh": [
+  352,
+  288,
+  32,
+  32
+ ],
+ "symbol/check": [
+  384,
+  128,
+  32,
+  32
+ ],
+ "small symbol/check": [
+  384,
+  288,
+  32,
+  32
+ ],
+ "symbol/more": [
+  416,
+  128,
+  32,
+  32
+ ],
+ "small symbol/more": [
+  416,
+  288,
+  32,
+  32
+ ],
+ "symbol/home": [
+  448,
+  128,
+  32,
+  32
+ ],
+ "small symbol/home": [
+  448,
+  288,
+  32,
+  32
+ ],
+ "symbol/desktop": [
+  480,
+  128,
+  32,
+  32
+ ],
+ "small symbol/desktop": [
+  480,
+  288,
+  32,
+  32
+ ],
+ "symbol/doc": [
+  512,
+  128,
+  32,
+  32
+ ],
+ "small symbol/doc": [
+  512,
+  288,
+  32,
+  32
+ ],
+ "symbol/download": [
+  544,
+  128,
+  32,
+  32
+ ],
+ "small symbol/download": [
+  544,
+  288,
+  32,
+  32
+ ],
+ "symbol/image": [
+  576,
+  128,
+  32,
+  32
+ ],
+ "small symbol/image": [
+  576,
+  288,
+  32,
+  32
+ ],
+ "symbol/video": [
+  608,
+  128,
+  32,
+  32
+ ],
+ "small symbol/video": [
+  608,
+  288,
+  32,
+  32
+ ],
+ "symbol/music": [
+  640,
+  128,
+  32,
+  32
+ ],
+ "small symbol/music": [
+  640,
+  288,
+  32,
+  32
+ ],
+ "symbol/trash": [
+  672,
+  128,
+  32,
+  32
+ ],
+ "small symbol/trash": [
+  672,
+  288,
+  32,
+  32
+ ],
+ "symbol/folder": [
+  704,
+  128,
+  32,
+  32
+ ],
+ "small symbol/folder": [
+  704,
+  288,
+  32,
+  32
+ ],
+ "symbol/newFolder": [
+  736,
+  128,
+  32,
+  32
+ ],
+ "small symbol/newFolder": [
+  736,
+  288,
+  32,
+  32
+ ],
+ "symbol/grid": [
+  768,
+  128,
+  32,
+  32
+ ],
+ "small symbol/grid": [
+  768,
+  288,
+  32,
+  32
+ ],
+ "symbol/list": [
+  0,
+  160,
+  32,
+  32
+ ],
+ "small symbol/list": [
+  0,
+  320,
+  32,
+  32
+ ],
+ "symbol/sun": [
+  32,
+  160,
+  32,
+  32
+ ],
+ "small symbol/sun": [
+  32,
+  320,
+  32,
+  32
+ ],
+ "symbol/moon": [
+  64,
+  160,
+  32,
+  32
+ ],
+ "small symbol/moon": [
+  64,
+  320,
+  32,
+  32
+ ],
+ "symbol/auto": [
+  96,
+  160,
+  32,
+  32
+ ],
+ "small symbol/auto": [
+  96,
+  320,
+  32,
+  32
+ ],
+ "symbol/wifi": [
+  128,
+  160,
+  32,
+  32
+ ],
+ "small symbol/wifi": [
+  128,
+  320,
+  32,
+  32
+ ],
+ "symbol/wifiOff": [
+  160,
+  160,
+  32,
+  32
+ ],
+ "small symbol/wifiOff": [
+  160,
+  320,
+  32,
+  32
+ ],
+ "symbol/bt": [
+  192,
+  160,
+  32,
+  32
+ ],
+ "small symbol/bt": [
+  192,
+  320,
+  32,
+  32
+ ],
+ "symbol/vol": [
+  224,
+  160,
+  32,
+  32
+ ],
+ "small symbol/vol": [
+  224,
+  320,
+  32,
+  32
+ ],
+ "symbol/volLow": [
+  256,
+  160,
+  32,
+  32
+ ],
+ "small symbol/volLow": [
+  256,
+  320,
+  32,
+  32
+ ],
+ "symbol/mute": [
+  288,
+  160,
+  32,
+  32
+ ],
+ "small symbol/mute": [
+  288,
+  320,
+  32,
+  32
+ ],
+ "symbol/bell": [
+  320,
+  160,
+  32,
+  32
+ ],
+ "small symbol/bell": [
+  320,
+  320,
+  32,
+  32
+ ],
+ "symbol/bellOff": [
+  352,
+  160,
+  32,
+  32
+ ],
+ "small symbol/bellOff": [
+  352,
+  320,
+  32,
+  32
+ ],
+ "symbol/gear": [
+  384,
+  160,
+  32,
+  32
+ ],
+ "small symbol/gear": [
+  384,
+  320,
+  32,
+  32
+ ],
+ "symbol/sliders": [
+  416,
+  160,
+  32,
+  32
+ ],
+ "small symbol/sliders": [
+  416,
+  320,
+  32,
+  32
+ ],
+ "symbol/power": [
+  448,
+  160,
+  32,
+  32
+ ],
+ "small symbol/power": [
+  448,
+  320,
+  32,
+  32
+ ],
+ "symbol/lock": [
+  480,
+  160,
+  32,
+  32
+ ],
+ "small symbol/lock": [
+  480,
+  320,
+  32,
+  32
+ ],
+ "symbol/restart": [
+  512,
+  160,
+  32,
+  32
+ ],
+ "small symbol/restart": [
+  512,
+  320,
+  32,
+  32
+ ],
+ "symbol/play": [
+  544,
+  160,
+  32,
+  32
+ ],
+ "small symbol/play": [
+  544,
+  320,
+  32,
+  32
+ ],
+ "symbol/pause": [
+  576,
+  160,
+  32,
+  32
+ ],
+ "small symbol/pause": [
+  576,
+  320,
+  32,
+  32
+ ],
+ "symbol/next": [
+  608,
+  160,
+  32,
+  32
+ ],
+ "small symbol/next": [
+  608,
+  320,
+  32,
+  32
+ ],
+ "symbol/prev": [
+  640,
+  160,
+  32,
+  32
+ ],
+ "small symbol/prev": [
+  640,
+  320,
+  32,
+  32
+ ],
+ "symbol/shuffle": [
+  672,
+  160,
+  32,
+  32
+ ],
+ "small symbol/shuffle": [
+  672,
+  320,
+  32,
+  32
+ ],
+ "symbol/repeat": [
+  704,
+  160,
+  32,
+  32
+ ],
+ "small symbol/repeat": [
+  704,
+  320,
+  32,
+  32
+ ],
+ "symbol/star": [
+  736,
+  160,
+  32,
+  32
+ ],
+ "small symbol/star": [
+  736,
+  320,
+  32,
+  32
+ ],
+ "symbol/copy": [
+  768,
+  160,
+  32,
+  32
+ ],
+ "small symbol/copy": [
+  768,
+  320,
+  32,
+  32
+ ],
+ "symbol/cut": [
+  0,
+  192,
+  32,
+  32
+ ],
+ "small symbol/cut": [
+  0,
+  352,
+  32,
+  32
+ ],
+ "symbol/paste": [
+  32,
+  192,
+  32,
+  32
+ ],
+ "small symbol/paste": [
+  32,
+  352,
+  32,
+  32
+ ],
+ "symbol/edit": [
+  64,
+  192,
+  32,
+  32
+ ],
+ "small symbol/edit": [
+  64,
+  352,
+  32,
+  32
+ ],
+ "symbol/info": [
+  96,
+  192,
+  32,
+  32
+ ],
+ "small symbol/info": [
+  96,
+  352,
+  32,
+  32
+ ],
+ "symbol/open": [
+  128,
+  192,
+  32,
+  32
+ ],
+ "small symbol/open": [
+  128,
+  352,
+  32,
+  32
+ ],
+ "symbol/pin": [
+  160,
+  192,
+  32,
+  32
+ ],
+ "small symbol/pin": [
+  160,
+  352,
+  32,
+  32
+ ],
+ "symbol/terminal": [
+  192,
+  192,
+  32,
+  32
+ ],
+ "small symbol/terminal": [
+  192,
+  352,
+  32,
+  32
+ ],
+ "symbol/globe": [
+  224,
+  192,
+  32,
+  32
+ ],
+ "small symbol/globe": [
+  224,
+  352,
+  32,
+  32
+ ],
+ "symbol/calendar": [
+  256,
+  192,
+  32,
+  32
+ ],
+ "small symbol/calendar": [
+  256,
+  352,
+  32,
+  32
+ ],
+ "symbol/clock": [
+  288,
+  192,
+  32,
+  32
+ ],
+ "small symbol/clock": [
+  288,
+  352,
+  32,
+  32
+ ],
+ "symbol/timer": [
+  320,
+  192,
+  32,
+  32
+ ],
+ "small symbol/timer": [
+  320,
+  352,
+  32,
+  32
+ ],
+ "symbol/stopwatch": [
+  352,
+  192,
+  32,
+  32
+ ],
+ "small symbol/stopwatch": [
+  352,
+  352,
+  32,
+  32
+ ],
+ "symbol/zoomIn": [
+  384,
+  192,
+  32,
+  32
+ ],
+ "small symbol/zoomIn": [
+  384,
+  352,
+  32,
+  32
+ ],
+ "symbol/zoomOut": [
+  416,
+  192,
+  32,
+  32
+ ],
+ "small symbol/zoomOut": [
+  416,
+  352,
+  32,
+  32
+ ],
+ "symbol/rotate": [
+  448,
+  192,
+  32,
+  32
+ ],
+ "small symbol/rotate": [
+  448,
+  352,
+  32,
+  32
+ ],
+ "symbol/wall": [
+  480,
+  192,
+  32,
+  32
+ ],
+ "small symbol/wall": [
+  480,
+  352,
+  32,
+  32
+ ],
+ "symbol/halfL": [
+  512,
+  192,
+  32,
+  32
+ ],
+ "small symbol/halfL": [
+  512,
+  352,
+  32,
+  32
+ ],
+ "symbol/halfR": [
+  544,
+  192,
+  32,
+  32
+ ],
+ "small symbol/halfR": [
+  544,
+  352,
+  32,
+  32
+ ],
+ "symbol/keyboard": [
+  576,
+  192,
+  32,
+  32
+ ],
+ "small symbol/keyboard": [
+  576,
+  352,
+  32,
+  32
+ ],
+ "symbol/palette": [
+  608,
+  192,
+  32,
+  32
+ ],
+ "small symbol/palette": [
+  608,
+  352,
+  32,
+  32
+ ],
+ "symbol/user": [
+  640,
+  192,
+  32,
+  32
+ ],
+ "small symbol/user": [
+  640,
+  352,
+  32,
+  32
+ ],
+ "symbol/disk": [
+  672,
+  192,
+  32,
+  32
+ ],
+ "small symbol/disk": [
+  672,
+  352,
+  32,
+  32
+ ],
+ "symbol/windows": [
+  704,
+  192,
+  32,
+  32
+ ],
+ "small symbol/windows": [
+  704,
+  352,
+  32,
+  32
+ ],
+ "symbol/upload": [
+  736,
+  192,
+  32,
+  32
+ ],
+ "small symbol/upload": [
+  736,
+  352,
+  32,
+  32
+ ],
+ "symbol/save": [
+  768,
+  192,
+  32,
+  32
+ ],
+ "small symbol/save": [
+  768,
+  352,
+  32,
+  32
+ ],
+ "symbol/bookmark": [
+  0,
+  224,
+  32,
+  32
+ ],
+ "small symbol/bookmark": [
+  0,
+  384,
+  32,
+  32
+ ],
+ "symbol/sort": [
+  32,
+  224,
+  32,
+  32
+ ],
+ "small symbol/sort": [
+  32,
+  384,
+  32,
+  32
+ ],
+ "symbol/history": [
+  64,
+  224,
+  32,
+  32
+ ],
+ "small symbol/history": [
+  64,
+  384,
+  32,
+  32
+ ],
+ "symbol/cloud": [
+  96,
+  224,
+  32,
+  32
+ ],
+ "small symbol/cloud": [
+  96,
+  384,
+  32,
+  32
+ ],
+ "symbol/target": [
+  128,
+  224,
+  32,
+  32
+ ],
+ "small symbol/target": [
+  128,
+  384,
+  32,
+  32
+ ],
+ "symbol/wifi1": [
+  160,
+  224,
+  32,
+  32
+ ],
+ "small symbol/wifi1": [
+  160,
+  384,
+  32,
+  32
+ ],
+ "symbol/wifi2": [
+  192,
+  224,
+  32,
+  32
+ ],
+ "small symbol/wifi2": [
+  192,
+  384,
+  32,
+  32
+ ],
+ "symbol/phones": [
+  224,
+  224,
+  32,
+  32
+ ],
+ "small symbol/phones": [
+  224,
+  384,
+  32,
+  32
+ ],
+ "symbol/speaker": [
+  256,
+  224,
+  32,
+  32
+ ],
+ "small symbol/speaker": [
+  256,
+  384,
+  32,
+  32
+ ],
+ "symbol/screen": [
+  288,
+  224,
+  32,
+  32
+ ],
+ "small symbol/screen": [
+  288,
+  384,
+  32,
+  32
+ ],
+ "symbol/mic": [
+  320,
+  224,
+  32,
+  32
+ ],
+ "small symbol/mic": [
+  320,
+  384,
+  32,
+  32
+ ],
+ "symbol/micOff": [
+  352,
+  224,
+  32,
+  32
+ ],
+ "small symbol/micOff": [
+  352,
+  384,
+  32,
+  32
+ ],
+ "symbol/phone": [
+  384,
+  224,
+  32,
+  32
+ ],
+ "small symbol/phone": [
+  384,
+  384,
+  32,
+  32
+ ],
+ "symbol/pad": [
+  416,
+  224,
+  32,
+  32
+ ],
+ "small symbol/pad": [
+  416,
+  384,
+  32,
+  32
+ ],
+ "symbol/mouse": [
+  448,
+  224,
+  32,
+  32
+ ],
+ "small symbol/mouse": [
+  448,
+  384,
+  32,
+  32
+ ],
+ "symbol/eq": [
+  480,
+  224,
+  32,
+  32
+ ],
+ "small symbol/eq": [
+  480,
+  384,
+  32,
+  32
+ ],
+ "symbol/spot": [
+  512,
+  224,
+  32,
+  32
+ ],
+ "small symbol/spot": [
+  512,
+  384,
+  32,
+  32
+ ],
+ "symbol/eye": [
+  544,
+  224,
+  32,
+  32
+ ],
+ "small symbol/eye": [
+  544,
+  384,
+  32,
+  32
+ ],
+ "symbol/eyeOff": [
+  576,
+  224,
+  32,
+  32
+ ],
+ "small symbol/eyeOff": [
+  576,
+  384,
+  32,
+  32
+ ],
+ "symbol/key": [
+  608,
+  224,
+  32,
+  32
+ ],
+ "small symbol/key": [
+  608,
+  384,
+  32,
+  32
+ ],
+ "symbol/users": [
+  640,
+  224,
+  32,
+  32
+ ],
+ "small symbol/users": [
+  640,
+  384,
+  32,
+  32
+ ],
+ "symbol/logout": [
+  672,
+  224,
+  32,
+  32
+ ],
+ "small symbol/logout": [
+  672,
+  384,
+  32,
+  32
+ ],
+ "symbol/access": [
+  704,
+  224,
+  32,
+  32
+ ],
+ "small symbol/access": [
+  704,
+  384,
+  32,
+  32
+ ],
+ "symbol/back": [
+  736,
+  224,
+  32,
+  32
+ ],
+ "small symbol/back": [
+  736,
+  384,
+  32,
+  32
+ ],
+ "symbol/fWave": [
+  768,
+  224,
+  32,
+  32
+ ],
+ "small symbol/fWave": [
+  768,
+  384,
+  32,
+  32
+ ],
+ "symbol/fSail": [
+  0,
+  256,
+  32,
+  32
+ ],
+ "small symbol/fSail": [
+  0,
+  416,
+  32,
+  32
+ ],
+ "symbol/fLight": [
+  32,
+  256,
+  32,
+  32
+ ],
+ "small symbol/fLight": [
+  32,
+  416,
+  32,
+  32
+ ],
+ "symbol/fLeaf": [
+  64,
+  256,
+  32,
+  32
+ ],
+ "small symbol/fLeaf": [
+  64,
+  416,
+  32,
+  32
+ ],
+ "symbol/fShell": [
+  96,
+  256,
+  32,
+  32
+ ],
+ "small symbol/fShell": [
+  96,
+  416,
+  32,
+  32
+ ],
+ "symbol/fFish": [
+  128,
+  256,
+  32,
+  32
+ ],
+ "small symbol/fFish": [
+  128,
+  416,
+  32,
+  32
+ ],
+ "outline/button": [
+  0,
+  448,
+  128,
+  64
+ ],
+ "outline/field": [
+  128,
+  448,
+  128,
+  64
+ ],
+ "outline/switch": [
+  256,
+  448,
+  128,
+  64
+ ]
+}

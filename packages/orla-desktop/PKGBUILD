@@ -1,0 +1,60 @@
+# Orla Desktop for Arch Linux and CachyOS. packages/build.sh makes the source from this folder of the repository; it does
+# not install anything. See packages/README.md.
+
+pkgname=orla-desktop
+pkgver=0.1.0
+# Another one when the same version is built again for a new KWin.
+pkgrel=${ORLA_RELEASE:-1}
+pkgdesc="The Orla desktop environment: a Wayland session of its own over an unmodified KWin"
+arch=(x86_64)
+# Orla itself, the description of a protocol of KDE, and the two fonts: docs/recursos-e-licencas.md.
+license=(GPL-3.0-or-later LGPL-2.1-or-later OFL-1.1)
+depends=(
+    # What the programs are linked with.
+    glib2 glibc gmp icu kconfig kcoreaddons kdbusaddons kdecoration kglobalaccel kguiaddons kidletime kio kservice
+    kwayland kwindowsystem layer-shell-qt libgcc libglvnd libical libkscreen libpipewire libpulse libstdc++ libx11
+    libxcrypt libxkbcommon mpfr polkit polkit-qt6 qt6-base qt6-declarative qt6-multimedia systemd-libs taglib wayland
+    # The compositor, with the lock and the keys that it brings. No version is fixed, because that would stop the updates of
+    # the whole system: orla-fit tells when Orla has to be built again.
+    'kwin>=6.8' kglobalacceld kscreenlocker
+    # What is only loaded or called: pictures, sound and video, the password, the types of files and the portals.
+    qt6-multimedia-ffmpeg qt6-svg shadow shared-mime-info systemd xdg-desktop-portal
+    # The calculator has √, π, ʸ and ⌫, which Onest does not.
+    hicolor-icon-theme ttf-dejavu
+)
+makedepends=(cmake ninja qt6-shadertools qt6-tools wayland-protocols)
+optdepends=(
+    'accountsservice: accounts of the computer'
+    'alacritty: the terminal that Orla proposes'
+    'bluez: Bluetooth devices'
+    'firefox: the browser that Orla proposes'
+    'greetd: the login screen of Orla, instead of the one in use: /usr/share/doc/orla-desktop'
+    'kimageformats: AVIF, HEIF and JPEG XL pictures'
+    'kio-extras: folders of other computers'
+    'networkmanager: networks and Wi-Fi'
+    'pipewire-pulse: sound'
+    'power-profiles-daemon: modes of energy'
+    'qt6-imageformats: WebP and TIFF pictures'
+    'udisks2: removable discs'
+    'upower: battery'
+    'wireplumber: sound'
+)
+# Without the package of the symbols, which is larger than Orla.
+options=(!debug)
+source=("$pkgname-$pkgver.tar.zst" orla-fit orla-fit.hook)
+# Made from the working tree a moment before: there is nothing to compare them with.
+sha256sums=(SKIP SKIP SKIP)
+
+build() {
+    # Without the tests, which "tools/check.sh" runs before.
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF -Wno-dev
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm755 orla-fit "$pkgdir/usr/lib/orla/orla-fit"
+    install -Dm644 orla-fit.hook "$pkgdir/usr/share/libalpm/hooks/orla-fit.hook"
+    # The one that the corners, the overview and the frame were built for.
+    LC_ALL=C pacman -Q kwin > "$pkgdir/usr/lib/orla/built-for"
+}

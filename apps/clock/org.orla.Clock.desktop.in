@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Name[pt_BR]=Relógio
+Comment=World time, stopwatch and timer
+Comment[pt_BR]=Hora mundial, cronômetro e temporizador
+Keywords=time;world;zone;stopwatch;timer;countdown;
+Keywords[pt_BR]=hora;hora mundial;fuso;cronômetro;temporizador;contagem;
+Exec="@ORLA_PROGRAM@"
+Icon=org.orla.Clock
+Categories=Utility;Clock;
+OnlyShowIn=Orla;OrlaDev;
+SingleMainWindow=true
+StartupNotify=true

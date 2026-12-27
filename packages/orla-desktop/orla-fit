@@ -1,0 +1,22 @@
+#!/bin/sh
+# Whether Orla fits the system as it is now. Only tells, and never fails.
+folder=${0%/*}
+
+# KWin compares the number of its version, and refuses the corners, the overview and the frame of another one. The same
+# number built again is the same program, so a new release alone is no reason to worry anybody.
+built=$(cat "$folder/built-for" 2> /dev/null)
+installed=$(LC_ALL=C pacman -Q kwin 2> /dev/null)
+if [ -n "$installed" ] && [ "${built%-*}" != "${installed%-*}" ]; then
+    echo "Orla was built for ${built:-another version of KWin}, and $installed is installed."
+    echo "Its corners, overview and frame of windows stay away until orla-desktop is built again."
+fi
+
+missing=$(for file in "$folder"/../../bin/orla-* "$folder"/*; do
+    LC_ALL=C ldd "$file" 2> /dev/null
+done | sed -n 's/^[[:space:]]*\(.*\) => not found$/\1/p' | sort -u)
+if [ -n "$missing" ]; then
+    echo "Orla does not open until orla-desktop is built again, because these libraries are of another version now:"
+    echo "$missing" | sed 's/^/  /'
+    echo "The other sessions of this computer are not affected."
+fi
+exit 0

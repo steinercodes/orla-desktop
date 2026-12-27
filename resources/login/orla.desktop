@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Orla
+Comment=The desktop environment of Orla
+Comment[pt_BR]=O ambiente de trabalho Orla
+Exec=/usr/bin/orla-start
+TryExec=/usr/bin/orla-start
+DesktopNames=Orla

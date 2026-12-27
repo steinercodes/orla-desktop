@@ -1,0 +1,3 @@
+#%PAM-1.0
+# The locker always starts this service too. By default it reports that there is no reader.
+auth	required	/orla/tests/session-lock/build/dev/pam_orla_lab.so	script=/run/orla-lab/fingerprint

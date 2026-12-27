@@ -1,0 +1,1019 @@
+{
+ "text": {
+  "window": [
+   0,
+   0,
+   780,
+   540
+  ],
+  "search": [
+   10,
+   46,
+   158,
+   36
+  ],
+  "add": [
+   174,
+   46,
+   34,
+   34
+  ],
+  "files": [
+   {
+    "place": [
+     10,
+     92,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     104,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Comece aqui",
+      [
+       54,
+       99.15,
+       82.98,
+       17
+      ]
+     ],
+     [
+      "Boas-vindas ao Orla",
+      [
+       54,
+       117.27,
+       107.92,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     142,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     154,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Ideias",
+      [
+       54,
+       149.15,
+       36.72,
+       17
+      ]
+     ],
+     [
+      "– Um papel de parede para cada estação",
+      [
+       54,
+       167.27,
+       219.7,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     192,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     204,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Atalhos de teclado",
+      [
+       54,
+       199.15,
+       118.23,
+       17
+      ]
+     ],
+     [
+      "Atalhos do Orla",
+      [
+       54,
+       217.27,
+       82.58,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     242,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     254,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Lista de compras",
+      [
+       54,
+       249.15,
+       107.7,
+       17
+      ]
+     ],
+     [
+      "Café em grãos",
+      [
+       54,
+       267.27,
+       77.68,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     292,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     304,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "O que levar",
+      [
+       54,
+       299.15,
+       71.68,
+       17
+      ]
+     ],
+     [
+      "Protetor solar",
+      [
+       54,
+       317.27,
+       74.07,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     342,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     354,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Guia do Terminal",
+      [
+       54,
+       349.15,
+       103.63,
+       17
+      ]
+     ],
+     [
+      "Comandos do Terminal do Orla",
+      [
+       54,
+       367.27,
+       163.6,
+       15
+      ]
+     ]
+    ]
+   }
+  ],
+  "contents": [
+   [
+    "Comece aqui.txt",
+    "Boas-vindas ao Orla\n\nEste é um ambiente de trabalho que funciona de verdade: as janelas se movem e se encaixam, os arquivos são salvos e as preferências ficam guardadas neste navegador.\n\nPara começar\n– Clique no símbolo da onda, no canto superior esquerdo, para abrir o menu do sistema.\n– Pressione Ctrl + K para procurar aplicativos e arquivos.\n– Arraste uma janela até a lateral da tela para encaixá-la em metade do espaço.\n– Arraste arquivos para pastas, para a área de trabalho ou para a lixeira.\n– Pare o cursor sobre o botão de maximizar para ver os encaixes.\n– Em Configurações, Estilos, mude todo o arranjo com um clique.\n– Clique com o botão direito em quase qualquer lugar.\n\nEste texto é seu. Edite à vontade."
+   ],
+   [
+    "Ideias.txt",
+    "Ideias soltas\n\n– Um papel de parede para cada estação\n– Lista de músicas para escrever\n– Organizar as fotos por lugar"
+   ],
+   [
+    "Atalhos de teclado.txt",
+    "Atalhos do Orla\n\nCtrl + K        Menu de aplicativos\nAlt + Q         Visão geral das janelas\nAlt + PgDn/PgUp Trocar de área de trabalho\nAlt + 1 a 9     Ir direto para uma área\nAlt + G         Organizar em grade\nAlt + W         Alternar entre janelas\nAlt + X         Fechar janela\nAlt + M         Minimizar\nAlt + setas     Encaixar, maximizar e restaurar\nAlt + D         Mostrar a área de trabalho\nAlt + E         Arquivos\nAlt + T         Terminal\nAlt + L         Bloquear"
+   ],
+   [
+    "Lista de compras.txt",
+    "Café em grãos\nLimão\nPão de fermentação natural\nPilhas AA"
+   ],
+   [
+    "O que levar.txt",
+    "Protetor solar\nCarregador\nChapéu\nLivro\nGarrafa de água"
+   ],
+   [
+    "Guia do Terminal.txt",
+    "Comandos do Terminal do Orla\n\najuda       lista todos os comandos\nls, cd      navegar pelas pastas\ncat         ler um arquivo de texto\nmkdir       criar uma pasta\nabrir       abrir um arquivo ou aplicativo\ntema        trocar entre claro e escuro\norla        informações do sistema"
+   ]
+  ],
+  "sheet": [
+   218,
+   42,
+   556,
+   492
+  ],
+  "name": [
+   "Comece aqui.txt",
+   [
+    228,
+    49.62,
+    376,
+    33.75
+   ]
+  ],
+  "state": null,
+  "tools": [
+   [
+    610,
+    49.5,
+    34,
+    34
+   ],
+   [
+    650,
+    49.5,
+    34,
+    34
+   ],
+   [
+    690,
+    49.5,
+    34,
+    34
+   ],
+   [
+    730,
+    49.5,
+    34,
+    34
+   ]
+  ],
+  "area": [
+   218,
+   92,
+   556,
+   410
+  ],
+  "scroll": 550,
+  "padding": [
+   24,
+   24
+  ],
+  "strip": null,
+  "fields": [],
+  "hits": null,
+  "buttons": [],
+  "foot": [
+   218,
+   502,
+   556,
+   32
+  ],
+  "counts": [
+   [
+    "129 palavras, 719 caracteres",
+    [
+     232,
+     510.98,
+     161.23,
+     15
+    ]
+   ],
+   [
+    "~/Área de trabalho",
+    [
+     587.7,
+     510.98,
+     100.78,
+     15
+    ]
+   ],
+   [
+    "Lin 1, col 1",
+    [
+     700.48,
+     510.98,
+     59.52,
+     15
+    ]
+   ]
+  ],
+  "empty": []
+ },
+ "find": {
+  "window": [
+   0,
+   0,
+   780,
+   540
+  ],
+  "search": [
+   10,
+   46,
+   158,
+   36
+  ],
+  "add": [
+   174,
+   46,
+   34,
+   34
+  ],
+  "files": [
+   {
+    "place": [
+     10,
+     92,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     104,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Comece aqui",
+      [
+       54,
+       99.15,
+       82.98,
+       17
+      ]
+     ],
+     [
+      "Boas-vindas ao Orla",
+      [
+       54,
+       117.27,
+       107.92,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     142,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     154,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Ideias",
+      [
+       54,
+       149.15,
+       36.72,
+       17
+      ]
+     ],
+     [
+      "– Um papel de parede para cada estação",
+      [
+       54,
+       167.27,
+       219.7,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     192,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     204,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Atalhos de teclado",
+      [
+       54,
+       199.15,
+       118.23,
+       17
+      ]
+     ],
+     [
+      "Atalhos do Orla",
+      [
+       54,
+       217.27,
+       82.58,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     242,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     254,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Lista de compras",
+      [
+       54,
+       249.15,
+       107.7,
+       17
+      ]
+     ],
+     [
+      "Café em grãos",
+      [
+       54,
+       267.27,
+       77.68,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     292,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     304,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "O que levar",
+      [
+       54,
+       299.15,
+       71.68,
+       17
+      ]
+     ],
+     [
+      "Protetor solar",
+      [
+       54,
+       317.27,
+       74.07,
+       15
+      ]
+     ]
+    ]
+   },
+   {
+    "place": [
+     10,
+     342,
+     198,
+     48
+    ],
+    "picture": [
+     20,
+     354,
+     24,
+     24
+    ],
+    "lines": [
+     [
+      "Guia do Terminal",
+      [
+       54,
+       349.15,
+       103.63,
+       17
+      ]
+     ],
+     [
+      "Comandos do Terminal do Orla",
+      [
+       54,
+       367.27,
+       163.6,
+       15
+      ]
+     ]
+    ]
+   }
+  ],
+  "contents": [
+   [
+    "Comece aqui.txt",
+    "Boas-vindas ao Orla\n\nEste é um ambiente de trabalho que funciona de verdade: as janelas se movem e se encaixam, os arquivos são salvos e as preferências ficam guardadas neste navegador.\n\nPara começar\n– Clique no símbolo da onda, no canto superior esquerdo, para abrir o menu do sistema.\n– Pressione Ctrl + K para procurar aplicativos e arquivos.\n– Arraste uma janela até a lateral da tela para encaixá-la em metade do espaço.\n– Arraste arquivos para pastas, para a área de trabalho ou para a lixeira.\n– Pare o cursor sobre o botão de maximizar para ver os encaixes.\n– Em Configurações, Estilos, mude todo o arranjo com um clique.\n– Clique com o botão direito em quase qualquer lugar.\n\nEste texto é seu. Edite à vontade."
+   ],
+   [
+    "Ideias.txt",
+    "Ideias soltas\n\n– Um papel de parede para cada estação\n– Lista de músicas para escrever\n– Organizar as fotos por lugar"
+   ],
+   [
+    "Atalhos de teclado.txt",
+    "Atalhos do Orla\n\nCtrl + K        Menu de aplicativos\nAlt + Q         Visão geral das janelas\nAlt + PgDn/PgUp Trocar de área de trabalho\nAlt + 1 a 9     Ir direto para uma área\nAlt + G         Organizar em grade\nAlt + W         Alternar entre janelas\nAlt + X         Fechar janela\nAlt + M         Minimizar\nAlt + setas     Encaixar, maximizar e restaurar\nAlt + D         Mostrar a área de trabalho\nAlt + E         Arquivos\nAlt + T         Terminal\nAlt + L         Bloquear"
+   ],
+   [
+    "Lista de compras.txt",
+    "Café em grãos\nLimão\nPão de fermentação natural\nPilhas AA"
+   ],
+   [
+    "O que levar.txt",
+    "Protetor solar\nCarregador\nChapéu\nLivro\nGarrafa de água"
+   ],
+   [
+    "Guia do Terminal.txt",
+    "Comandos do Terminal do Orla\n\najuda       lista todos os comandos\nls, cd      navegar pelas pastas\ncat         ler um arquivo de texto\nmkdir       criar uma pasta\nabrir       abrir um arquivo ou aplicativo\ntema        trocar entre claro e escuro\norla        informações do sistema"
+   ]
+  ],
+  "sheet": [
+   218,
+   42,
+   556,
+   492
+  ],
+  "name": [
+   "Comece aqui.txt",
+   [
+    228,
+    49.62,
+    376,
+    33.75
+   ]
+  ],
+  "state": null,
+  "tools": [
+   [
+    610,
+    49.5,
+    34,
+    34
+   ],
+   [
+    650,
+    49.5,
+    34,
+    34
+   ],
+   [
+    690,
+    49.5,
+    34,
+    34
+   ],
+   [
+    730,
+    49.5,
+    34,
+    34
+   ]
+  ],
+  "area": [
+   218,
+   145,
+   556,
+   357
+  ],
+  "scroll": 550,
+  "padding": [
+   24,
+   24
+  ],
+  "strip": [
+   218,
+   92,
+   556,
+   53
+  ],
+  "fields": [
+   [
+    228,
+    100,
+    132.7,
+    36
+   ],
+   [
+    366.7,
+    100,
+    132.7,
+    36
+   ]
+  ],
+  "hits": [
+   "8 vezes",
+   [
+    509.4,
+    110,
+    45.67,
+    16
+   ]
+  ],
+  "buttons": [
+   [
+    "Próximo",
+    [
+     565.07,
+     100,
+     81.4,
+     36
+    ]
+   ],
+   [
+    "Trocar todos",
+    [
+     652.47,
+     100,
+     111.53,
+     36
+    ]
+   ]
+  ],
+  "foot": [
+   218,
+   502,
+   556,
+   32
+  ],
+  "counts": [
+   [
+    "129 palavras, 719 caracteres",
+    [
+     232,
+     510.98,
+     161.23,
+     15
+    ]
+   ],
+   [
+    "~/Área de trabalho",
+    [
+     587.7,
+     510.98,
+     100.78,
+     15
+    ]
+   ],
+   [
+    "Lin 1, col 1",
+    [
+     700.48,
+     510.98,
+     59.52,
+     15
+    ]
+   ]
+  ],
+  "empty": []
+ },
+ "narrow": {
+  "window": [
+   0,
+   0,
+   380,
+   420
+  ],
+  "search": null,
+  "add": [
+   8,
+   46,
+   34,
+   34
+  ],
+  "files": [
+   {
+    "place": [
+     8,
+     90,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     102,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   },
+   {
+    "place": [
+     8,
+     140,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     152,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   },
+   {
+    "place": [
+     8,
+     190,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     202,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   },
+   {
+    "place": [
+     8,
+     240,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     252,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   },
+   {
+    "place": [
+     8,
+     290,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     302,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   },
+   {
+    "place": [
+     8,
+     340,
+     38,
+     48
+    ],
+    "picture": [
+     15,
+     352,
+     24,
+     24
+    ],
+    "lines": [
+     null,
+     null
+    ]
+   }
+  ],
+  "contents": [
+   [
+    "Comece aqui.txt",
+    "Boas-vindas ao Orla\n\nEste é um ambiente de trabalho que funciona de verdade: as janelas se movem e se encaixam, os arquivos são salvos e as preferências ficam guardadas neste navegador.\n\nPara começar\n– Clique no símbolo da onda, no canto superior esquerdo, para abrir o menu do sistema.\n– Pressione Ctrl + K para procurar aplicativos e arquivos.\n– Arraste uma janela até a lateral da tela para encaixá-la em metade do espaço.\n– Arraste arquivos para pastas, para a área de trabalho ou para a lixeira.\n– Pare o cursor sobre o botão de maximizar para ver os encaixes.\n– Em Configurações, Estilos, mude todo o arranjo com um clique.\n– Clique com o botão direito em quase qualquer lugar.\n\nEste texto é seu. Edite à vontade."
+   ],
+   [
+    "Ideias.txt",
+    "Ideias soltas\n\n– Um papel de parede para cada estação\n– Lista de músicas para escrever\n– Organizar as fotos por lugar"
+   ],
+   [
+    "Atalhos de teclado.txt",
+    "Atalhos do Orla\n\nCtrl + K        Menu de aplicativos\nAlt + Q         Visão geral das janelas\nAlt + PgDn/PgUp Trocar de área de trabalho\nAlt + 1 a 9     Ir direto para uma área\nAlt + G         Organizar em grade\nAlt + W         Alternar entre janelas\nAlt + X         Fechar janela\nAlt + M         Minimizar\nAlt + setas     Encaixar, maximizar e restaurar\nAlt + D         Mostrar a área de trabalho\nAlt + E         Arquivos\nAlt + T         Terminal\nAlt + L         Bloquear"
+   ],
+   [
+    "Lista de compras.txt",
+    "Café em grãos\nLimão\nPão de fermentação natural\nPilhas AA"
+   ],
+   [
+    "O que levar.txt",
+    "Protetor solar\nCarregador\nChapéu\nLivro\nGarrafa de água"
+   ],
+   [
+    "Guia do Terminal.txt",
+    "Comandos do Terminal do Orla\n\najuda       lista todos os comandos\nls, cd      navegar pelas pastas\ncat         ler um arquivo de texto\nmkdir       criar uma pasta\nabrir       abrir um arquivo ou aplicativo\ntema        trocar entre claro e escuro\norla        informações do sistema"
+   ]
+  ],
+  "sheet": [
+   54,
+   42,
+   320,
+   372
+  ],
+  "name": [
+   "Comece aqui.txt",
+   [
+    64,
+    49.62,
+    220,
+    33.75
+   ]
+  ],
+  "state": null,
+  "tools": [
+   [
+    290,
+    49.5,
+    34,
+    34
+   ],
+   [
+    330,
+    49.5,
+    34,
+    34
+   ]
+  ],
+  "area": [
+   54,
+   92,
+   320,
+   290
+  ],
+  "scroll": 761,
+  "padding": [
+   24,
+   24
+  ],
+  "strip": null,
+  "fields": [],
+  "hits": null,
+  "buttons": [],
+  "foot": [
+   54,
+   382,
+   320,
+   32
+  ],
+  "counts": [
+   [
+    "129 palavras, 719 caracteres",
+    [
+     68,
+     390.98,
+     161.23,
+     15
+    ]
+   ],
+   [
+    "Lin 1, col 1",
+    [
+     300.48,
+     390.98,
+     59.52,
+     15
+    ]
+   ]
+  ],
+  "empty": []
+ },
+ "none": {
+  "window": [
+   0,
+   0,
+   780,
+   540
+  ],
+  "search": [
+   10,
+   46,
+   158,
+   36
+  ],
+  "add": [
+   174,
+   46,
+   34,
+   34
+  ],
+  "files": [],
+  "contents": [],
+  "sheet": [
+   218,
+   42,
+   556,
+   492
+  ],
+  "name": null,
+  "state": null,
+  "tools": [],
+  "area": null,
+  "scroll": null,
+  "padding": null,
+  "strip": null,
+  "fields": [],
+  "hits": null,
+  "buttons": [],
+  "foot": null,
+  "counts": [],
+  "empty": [
+   [
+    [
+     "Nenhum documento aberto",
+     [
+      398.18,
+      238.2,
+      195.63,
+      20
+     ]
+    ],
+    [
+     426.07,
+     302.67,
+     139.87,
+     36
+    ]
+   ]
+  ]
+ }
+}

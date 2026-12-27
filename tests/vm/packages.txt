@@ -1,0 +1,7 @@
+base linux-cachyos mkinitcpio cachyos-keyring cachyos-mirrorlist cachyos-v3-mirrorlist archlinux-keyring sudo openssh nano which less
+mesa vulkan-swrast libva-mesa-driver
+gdm gnome-shell gnome-session gnome-control-center xdg-desktop-portal xdg-desktop-portal-gnome xdg-user-dirs orca
+kwin kglobalacceld kscreenlocker layer-shell-qt libkscreen polkit-qt6 qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-wayland qt6-imageformats kimageformats
+kio kio-extras kservice libical taglib ttf-dejavu noto-fonts adwaita-icon-theme hicolor-icon-theme shared-mime-info
+networkmanager bluez bluez-utils pipewire pipewire-pulse pipewire-alsa wireplumber power-profiles-daemon udisks2 upower accountsservice polkit
+greetd alacritty firefox flatpak xorg-xwayland libnotify wl-clipboard dosfstools ntfs-3g exfatprogs iw wpa_supplicant hostapd dnsmasq python python-gobject qemu-guest-agent xkeyboard-config

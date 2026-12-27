@@ -1,0 +1,24 @@
+# Orla has parts that only fit the version of KWin that they were built for, and libraries that change their number now
+# and then. No update is stopped because of that: whoever updates is told that Orla has to be built again.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = orla-desktop
+Target = kwin
+Target = kdecoration
+Target = icu
+Target = kwayland
+Target = layer-shell-qt
+Target = libical
+Target = libkscreen
+Target = libpipewire
+Target = libxcrypt
+Target = mpfr
+Target = polkit-qt6
+Target = taglib
+
+[Action]
+Description = Checking whether Orla fits the system...
+When = PostTransaction
+Exec = /usr/lib/orla/orla-fit

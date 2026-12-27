@@ -1,0 +1,416 @@
+[
+  {
+    "id": "launch",
+    "nome": "Menu de aplicativos",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+K",
+      "Meta"
+    ],
+    "noPrototipo": "Ctrl+KeyK"
+  },
+  {
+    "id": "overview",
+    "nome": "Visão geral",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+Q"
+    ],
+    "noPrototipo": "Alt+KeyQ"
+  },
+  {
+    "id": "settings",
+    "nome": "Configurações",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+,"
+    ],
+    "noPrototipo": "Alt+Comma"
+  },
+  {
+    "id": "cal",
+    "nome": "Calendário e avisos",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+N"
+    ],
+    "noPrototipo": "Alt+KeyN"
+  },
+  {
+    "id": "files",
+    "nome": "Abrir Arquivos",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+E"
+    ],
+    "noPrototipo": "Alt+KeyE"
+  },
+  {
+    "id": "terminal",
+    "nome": "Abrir Terminal",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+T"
+    ],
+    "noPrototipo": "Alt+KeyT"
+  },
+  {
+    "id": "lock",
+    "nome": "Bloquear",
+    "grupo": "Sistema",
+    "teclas": [
+      "Meta+L"
+    ],
+    "noPrototipo": "Alt+KeyL"
+  },
+  {
+    "id": "deskNext",
+    "nome": "Próxima área",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+PgDown"
+    ],
+    "noPrototipo": "Alt+PageDown"
+  },
+  {
+    "id": "deskPrev",
+    "nome": "Área anterior",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+PgUp"
+    ],
+    "noPrototipo": "Alt+PageUp"
+  },
+  {
+    "id": "sendNext",
+    "nome": "Levar janela para a próxima área",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+PgDown"
+    ],
+    "noPrototipo": "Alt+Shift+PageDown"
+  },
+  {
+    "id": "sendPrev",
+    "nome": "Levar janela para a área anterior",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+PgUp"
+    ],
+    "noPrototipo": "Alt+Shift+PageUp"
+  },
+  {
+    "id": "deskNew",
+    "nome": "Nova área",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+N"
+    ],
+    "noPrototipo": "Alt+Shift+KeyN"
+  },
+  {
+    "id": "cycle",
+    "nome": "Alternar entre janelas",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+W",
+      "Alt+Tab"
+    ],
+    "noPrototipo": "Alt+KeyW"
+  },
+  {
+    "id": "close",
+    "nome": "Fechar janela",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+X",
+      "Alt+F4"
+    ],
+    "noPrototipo": "Alt+KeyX"
+  },
+  {
+    "id": "min",
+    "nome": "Minimizar",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+M"
+    ],
+    "noPrototipo": "Alt+KeyM"
+  },
+  {
+    "id": "up",
+    "nome": "Maximizar",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+Up"
+    ],
+    "noPrototipo": "Alt+ArrowUp"
+  },
+  {
+    "id": "down",
+    "nome": "Restaurar ou minimizar",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+Down"
+    ],
+    "noPrototipo": "Alt+ArrowDown"
+  },
+  {
+    "id": "snapL",
+    "nome": "Encaixar à esquerda",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+Left"
+    ],
+    "noPrototipo": "Alt+ArrowLeft"
+  },
+  {
+    "id": "snapR",
+    "nome": "Encaixar à direita",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+Right"
+    ],
+    "noPrototipo": "Alt+ArrowRight"
+  },
+  {
+    "id": "volUp",
+    "nome": "Aumentar volume",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+=",
+      "Volume Up"
+    ],
+    "noPrototipo": "Alt+Equal"
+  },
+  {
+    "id": "volDown",
+    "nome": "Diminuir volume",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+-",
+      "Volume Down"
+    ],
+    "noPrototipo": "Alt+Minus"
+  },
+  {
+    "id": "mute",
+    "nome": "Silenciar",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+0",
+      "Volume Mute"
+    ],
+    "noPrototipo": "Alt+Digit0"
+  },
+  {
+    "id": "mic",
+    "nome": "Ligar ou desligar o microfone",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+Shift+M",
+      "Microphone Mute"
+    ],
+    "noPrototipo": "Alt+Shift+KeyM"
+  },
+  {
+    "id": "lightUp",
+    "nome": "Aumentar brilho",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+Shift+=",
+      "Monitor Brightness Up"
+    ],
+    "noPrototipo": "Alt+Shift+Equal"
+  },
+  {
+    "id": "lightDown",
+    "nome": "Diminuir brilho",
+    "grupo": "Som e luz",
+    "teclas": [
+      "Meta+Shift+-",
+      "Monitor Brightness Down"
+    ],
+    "noPrototipo": "Alt+Shift+Minus"
+  },
+  {
+    "id": "tile",
+    "nome": "Organizar em grade",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+G"
+    ],
+    "noPrototipo": "Alt+KeyG"
+  },
+  {
+    "id": "showDesk",
+    "nome": "Mostrar a área de trabalho",
+    "grupo": "Janelas",
+    "teclas": [
+      "Meta+D"
+    ],
+    "noPrototipo": "Alt+KeyD"
+  },
+  {
+    "id": "area1",
+    "nome": "Ir para a área 1",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+1"
+    ],
+    "noPrototipo": "Alt+Digit1"
+  },
+  {
+    "id": "area2",
+    "nome": "Ir para a área 2",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+2"
+    ],
+    "noPrototipo": "Alt+Digit2"
+  },
+  {
+    "id": "area3",
+    "nome": "Ir para a área 3",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+3"
+    ],
+    "noPrototipo": "Alt+Digit3"
+  },
+  {
+    "id": "area4",
+    "nome": "Ir para a área 4",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+4"
+    ],
+    "noPrototipo": "Alt+Digit4"
+  },
+  {
+    "id": "area5",
+    "nome": "Ir para a área 5",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+5"
+    ],
+    "noPrototipo": "Alt+Digit5"
+  },
+  {
+    "id": "area6",
+    "nome": "Ir para a área 6",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+6"
+    ],
+    "noPrototipo": "Alt+Digit6"
+  },
+  {
+    "id": "area7",
+    "nome": "Ir para a área 7",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+7"
+    ],
+    "noPrototipo": "Alt+Digit7"
+  },
+  {
+    "id": "area8",
+    "nome": "Ir para a área 8",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+8"
+    ],
+    "noPrototipo": "Alt+Digit8"
+  },
+  {
+    "id": "area9",
+    "nome": "Ir para a área 9",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+9"
+    ],
+    "noPrototipo": "Alt+Digit9"
+  },
+  {
+    "id": "levar1",
+    "nome": "Levar janela para a área 1",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+1"
+    ],
+    "noPrototipo": "Alt+Shift+Digit1"
+  },
+  {
+    "id": "levar2",
+    "nome": "Levar janela para a área 2",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+2"
+    ],
+    "noPrototipo": "Alt+Shift+Digit2"
+  },
+  {
+    "id": "levar3",
+    "nome": "Levar janela para a área 3",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+3"
+    ],
+    "noPrototipo": "Alt+Shift+Digit3"
+  },
+  {
+    "id": "levar4",
+    "nome": "Levar janela para a área 4",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+4"
+    ],
+    "noPrototipo": "Alt+Shift+Digit4"
+  },
+  {
+    "id": "levar5",
+    "nome": "Levar janela para a área 5",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+5"
+    ],
+    "noPrototipo": "Alt+Shift+Digit5"
+  },
+  {
+    "id": "levar6",
+    "nome": "Levar janela para a área 6",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+6"
+    ],
+    "noPrototipo": "Alt+Shift+Digit6"
+  },
+  {
+    "id": "levar7",
+    "nome": "Levar janela para a área 7",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+7"
+    ],
+    "noPrototipo": "Alt+Shift+Digit7"
+  },
+  {
+    "id": "levar8",
+    "nome": "Levar janela para a área 8",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+8"
+    ],
+    "noPrototipo": "Alt+Shift+Digit8"
+  },
+  {
+    "id": "levar9",
+    "nome": "Levar janela para a área 9",
+    "grupo": "Áreas de trabalho",
+    "teclas": [
+      "Meta+Shift+9"
+    ],
+    "noPrototipo": "Alt+Shift+Digit9"
+  }
+]
