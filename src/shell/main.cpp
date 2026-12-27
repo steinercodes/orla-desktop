@@ -15,6 +15,7 @@
 #include "thumbnails.h"
 
 #include <QCommandLineParser>
+#include <QDeadlineTimer>
 #include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QQmlApplicationEngine>
@@ -135,6 +136,21 @@ int main(int argc, char **argv)
                                   const QString &token) { shell->showFiles(files, withProperties, token); }},
             shell);
         if (parser.isSet(first)) {
+            // Once there is an output, which the sound server only finds after it starts. Unless it takes so long that
+            // the person is already doing something else.
+            auto *sound = engine.singletonInstance<Orla::Sound *>("Orla.Services", "Sound");
+            auto *greeting = new QObject(shell);
+            QObject::connect(sound, &Orla::Sound::changed, greeting,
+                             [sound, greeting, limit = QDeadlineTimer(std::chrono::seconds(10))] {
+                                 if (!limit.hasExpired() && sound->output().id.isEmpty()) {
+                                     return;
+                                 }
+                                 QObject::disconnect(sound, nullptr, greeting, nullptr);
+                                 greeting->deleteLater();
+                                 if (!limit.hasExpired()) {
+                                     sound->play(u"enter"_s);
+                                 }
+                             });
             shell->openAtStart();
         }
     }

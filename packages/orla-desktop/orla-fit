@@ -11,11 +11,17 @@ if [ -n "$installed" ] && [ "${built%-*}" != "${installed%-*}" ]; then
     echo "Its corners, overview and frame of windows stay away until orla-desktop is built again."
 fi
 
-missing=$(for file in "$folder"/../../bin/orla-* "$folder"/*; do
-    LC_ALL=C ldd "$file" 2> /dev/null
-done | sed -n 's/^[[:space:]]*\(.*\) => not found$/\1/p' | sort -u)
+said=$(for file in "$folder"/../../bin/orla-* "$folder"/*; do
+    LC_ALL=C ldd -r "$file" 2> /dev/null
+done)
+missing=$(echo "$said" | sed -n 's/^[[:space:]]*\(.*\) => not found$/\1/p' | sort -u)
+# What the code that Qt makes from QML uses is not promised to stay from one version to the next. Without a library, all of
+# its own are missing too, and that is told already.
+if [ -z "$missing" ]; then
+    missing=$(echo "$said" | sed -n 's/^undefined symbol: \([^[:space:],]*\).*/\1/p' | sort -u | head -n 5)
+fi
 if [ -n "$missing" ]; then
-    echo "Orla does not open until orla-desktop is built again, because these libraries are of another version now:"
+    echo "Orla does not open until orla-desktop is built again, because these parts of the system are of another version now:"
     echo "$missing" | sed 's/^/  /'
     echo "The other sessions of this computer are not affected."
 fi

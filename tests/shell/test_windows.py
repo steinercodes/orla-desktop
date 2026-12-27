@@ -142,6 +142,24 @@ class WindowsTest(PlacedWindows):
         x, _, width, _ = self.area(window)
         self.assertTrue(x < 700 < x + width)
 
+    def test_window_that_opened_maximized(self):
+        """Nobody ever saw its own size, and it still goes out of a place."""
+        self.open_windows(0)
+        source = self.session.home / "whole.qml"
+        source.write_text("import QtQuick\nWindow { width: 640; height: 400; visible: true; visibility: Window.Maximized }")
+        window = self.start_application("qml6", source)
+        x, y, width, height = self.reference()["area"]
+        self.check_area(window, [x, y, width, height], "maximized")
+        self.drop(window, 1437, 450)
+        self.check_area(window, self.zone("ilhas", RIGHT))
+        self.drop(window, 700, 500)
+        self.pause(0.4)
+        *_, own_width, own_height = self.area(window)
+        self.assertLess(own_width, width)
+        self.assertLess(own_height, height)
+        self.assertGreater(min(own_width, own_height), 200)
+        self.assertEqual(self.complaints(), [])
+
     def test_windows_follow_the_style(self):
         placed, free = self.open_windows(2)
         self.drop(placed, 1437, 60)
@@ -264,6 +282,17 @@ class WindowsTest(PlacedWindows):
                     self.check_area(window, self.zone_of(name, place))
             self.drop(window, x + width / 2, 2)
             self.check_area(window, self.scene.work_area(name), "maximized")
+        # Held by its end, so that most of it is still on the monitor where it was.
+        (first, (start, *_)), (second, (edge, *_)), *_ = monitors.items()
+        self.scene.in_window(window, "w.setMaximize(false, false)")
+        for point, area in {(edge + 100, 2): self.scene.work_area(second), (edge + 3, 450): self.zone_of(second, LEFT)}.items():
+            with self.subTest(end=point):
+                self.scene.place(window, start + 100, 200, 1200, 500)
+                self.check_area(window, [start + 100, 200, 1200, 500], "on the first one")
+                self.grab(window, *point, part=0.8)
+                self.pointer.release()
+                self.check_area(window, area, "on the second one")
+                self.scene.in_window(window, "w.setMaximize(false, false)")
         # The monitor goes away with a window in a place, which it then has on another one.
         first, second, last = monitors
         self.drop(window, monitors[last][0] + 3, 450)

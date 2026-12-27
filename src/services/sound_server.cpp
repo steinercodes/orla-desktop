@@ -57,7 +57,7 @@ QString firstOf(std::initializer_list<QString> texts)
 
 pa_volume_t volumeOf(int percent)
 {
-    return static_cast<pa_volume_t>(PA_VOLUME_NORM / 100.0 * std::clamp(percent, 0, 100));
+    return static_cast<pa_volume_t>(PA_VOLUME_NORM / 100.0 * percent);
 }
 
 int percentOf(const pa_cvolume &volume)
@@ -276,8 +276,9 @@ void SoundServer::readServer(pa_context *, const pa_server_info *info, void *sel
 
 void SoundServer::readOutput(pa_context *, const pa_sink_info *info, int end, void *self)
 {
-    // The server itself puts a "smart" filter, as the equalizer, before the output that is in use.
-    if (end != 0 || pa_proplist_contains(info->proplist, "filter.smart")) {
+    // The server itself puts a "smart" filter, as the equalizer, before the output that is in use. And without any
+    // device it has one of its own, that nobody hears.
+    if (end != 0 || pa_proplist_contains(info->proplist, "filter.smart") || qstrcmp(info->name, "auto_null") == 0) {
         return;
     }
     Reading &reading = static_cast<SoundServer *>(self)->m_reading;
@@ -409,7 +410,7 @@ void SoundServer::show(const Change &change)
 
 void SoundServer::setVolume(Target target, const QString &id, int percent)
 {
-    change({.target = target, .id = id, .volume = std::clamp(percent, 0, 100)});
+    change({.target = target, .id = id, .volume = std::clamp(percent, 0, target == Target::Output ? loudest : 100)});
 }
 
 void SoundServer::setMuted(Target target, const QString &id, bool muted)

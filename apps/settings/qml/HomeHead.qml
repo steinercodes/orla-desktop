@@ -8,6 +8,12 @@ Column {
     id: root
 
     spacing: Theme.pageSpacing
+    // Again each time that the person comes back.
+    onVisibleChanged: {
+        if (visible) {
+            Storage.look()
+        }
+    }
     Component.onCompleted: Storage.look()
 
     Rectangle {

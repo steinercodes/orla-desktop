@@ -141,14 +141,15 @@ class GalleryTest(unittest.TestCase):
 
     def test_change_reaches_another_open_program(self):
         scene = self.scene(2560, 1080)
+        # Before the programs, that lose what it does until they know that there is one.
+        pointer = Pointer(scene.session)
+        self.addCleanup(pointer.close)
         first, second = scene.open(), scene.open(1)
         scene.move(first, 100, 100)
         scene.move(second, 1300, 100)
         for window in (first, second):
             scene.wait_for_sheet(window, LIGHT_SHEET)
         x, y, *_ = scene.content(first)
-        pointer = Pointer(scene.session)
-        self.addCleanup(pointer.close)
         pointer.click(x + 910, y + 132)  # "Escuro".
         for window in (first, second):
             scene.wait_for_sheet(window, DARK_SHEET)
@@ -161,10 +162,10 @@ class GalleryTest(unittest.TestCase):
 
     def test_only_with_the_keyboard(self):
         scene = self.scene(1280, 800)
-        window = scene.open()
-        scene.wait_for_sheet(window, LIGHT_SHEET)
         keyboard = Keyboard(scene.session)
         self.addCleanup(keyboard.close)
+        window = scene.open()
+        scene.wait_for_sheet(window, LIGHT_SHEET)
         for _ in range(len(PAGES) + 1):
             keyboard.press("tab")
         keyboard.press("right")

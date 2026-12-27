@@ -2,7 +2,7 @@
 # not install anything. See packages/README.md.
 
 pkgname=orla-desktop
-pkgver=0.1.0
+pkgver=0.1.1
 # Another one when the same version is built again for a new KWin.
 pkgrel=${ORLA_RELEASE:-1}
 pkgdesc="The Orla desktop environment: a Wayland session of its own over an unmodified KWin"
@@ -27,6 +27,7 @@ optdepends=(
     'accountsservice: accounts of the computer'
     'alacritty: the terminal that Orla proposes'
     'bluez: Bluetooth devices'
+    'dnsmasq: to share the connection by Wi-Fi'
     'firefox: the browser that Orla proposes'
     'greetd: the login screen of Orla, instead of the one in use: /usr/share/doc/orla-desktop'
     'kimageformats: AVIF, HEIF and JPEG XL pictures'

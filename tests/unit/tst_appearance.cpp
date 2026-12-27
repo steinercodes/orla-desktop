@@ -1,5 +1,6 @@
 #include "appearance_settings.h"
 #include "theme_hours.h"
+#include "time_zone.h"
 
 #include <QDir>
 #include <QFile>
@@ -175,6 +176,12 @@ private slots:
         hours.look();
         QVERIFY(!hours.isDark());
         QCOMPARE(changed.count(), 2);
+        // The clock goes to another time zone, with nothing else to say it.
+        now = QDateTime(now.date(), QTime(22, 0));
+        Q_EMIT Orla::TimeZone::ofThisComputer().changed();
+        QVERIFY(hours.isDark());
+        QCOMPARE(changed.count(), 3);
+        QCOMPARE(hours.nextChange(), QDateTime(now.date().addDays(1), QTime(6, 0)));
         hours.follow(u"light"_s);
         QVERIFY(!hours.nextChange().isValid());
     }

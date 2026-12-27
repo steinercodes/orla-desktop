@@ -156,9 +156,16 @@ Flickable {
         }
         Keys.onPressed: event => {
             const by = event.key === Qt.Key_PageDown ? 1 : event.key === Qt.Key_PageUp ? -1 : 0
-            event.accepted = by !== 0
+            // Qt would write another sign for it, which other programs do not take for the end of a line.
+            const breaks = !readOnly && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers & Qt.ShiftModifier
+            event.accepted = by !== 0 || breaks
             if (by !== 0) {
                 root.turnPage(by, event.modifiers & Qt.ShiftModifier)
+            } else if (breaks) {
+                if (selectedText !== "") {
+                    remove(selectionStart, selectionEnd)
+                }
+                insert(cursorPosition, "\n")
             }
         }
 

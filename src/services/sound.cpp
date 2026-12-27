@@ -97,8 +97,9 @@ void Sound::watchOutput()
     if (!m_portable.id.isEmpty()) {
         const auto same = std::ranges::find(state.outputs, m_portable.id, &SoundDevice::id);
         // The same card has the phones and the speakers of many computers.
-        const bool isLost = same == state.outputs.end() ? !m_sincePortable.hasExpired(longestFarewell)
-                                                        : same->inUse && !isPortable(*same);
+        const bool isLost = same == state.outputs.end()
+                                ? !m_sincePortable.isValid() || !m_sincePortable.hasExpired(longestFarewell)
+                                : same->inUse && !isPortable(*same);
         if (isLost) {
             m_portable = {};
             Q_EMIT outputLost();
@@ -106,6 +107,8 @@ void Sound::watchOutput()
     }
     if (const SoundDevice now = output(); isPortable(now)) {
         m_portable = now;
+        m_sincePortable.invalidate();
+    } else if (!m_portable.id.isEmpty() && !m_sincePortable.isValid()) {
         m_sincePortable.start();
     }
 }
@@ -116,7 +119,15 @@ void Sound::setVolume(int percent)
     if (isMuted()) {
         m_server.setMuted(SoundServer::Target::Output, id, false);
     }
-    m_server.setVolume(SoundServer::Target::Output, id, percent);
+    m_server.setVolume(SoundServer::Target::Output, id, std::min(percent, volumeLimit()));
+}
+
+void Sound::setAmplified(bool amplified)
+{
+    change(&SoundPreferences::amplified, amplified);
+    if (volume() > volumeLimit()) {
+        m_server.setVolume(SoundServer::Target::Output, output().id, volumeLimit());
+    }
 }
 
 void Sound::setMuted(bool muted)
@@ -202,12 +213,36 @@ void Sound::save(const SoundPreferences &next)
 
 void Sound::play(const QString &effect)
 {
-    if (!hasEffects() || isMuted() ||
+    if (!hasEffects() || isMuted() || silenced().contains(effect) ||
         (effect == m_played && m_sincePlayed.isValid() && m_sincePlayed.elapsed() < shortestPause)) {
         return;
     }
     m_played = effect;
     m_sincePlayed.start();
     m_server.play(soundEffect(effect, timbre()), effectsVolume());
+}
+
+void Sound::listen(const QStringList &effects)
+{
+    if (isMuted()) {
+        return;
+    }
+    QByteArray samples;
+    for (const QString &effect : effects) {
+        if (!samples.isEmpty()) {
+            samples.append(soundPause());
+        }
+        samples.append(soundEffect(effect, timbre()));
+    }
+    m_server.play(samples, effectsVolume());
+}
+
+void Sound::setSilenced(const QStringList &effects, bool silenced)
+{
+    const QStringList before = this->silenced();
+    QStringList next = soundEffects();
+    next.removeIf(
+        [&](const QString &effect) { return !(effects.contains(effect) ? silenced : before.contains(effect)); });
+    change(&SoundPreferences::silenced, next);
 }
 } // namespace Orla

@@ -68,6 +68,11 @@ class Sound : public QObject
     Q_PROPERTY(bool effects READ hasEffects WRITE setEffects NOTIFY preferencesChanged)
     Q_PROPERTY(QString timbre READ timbre WRITE setTimbre NOTIFY preferencesChanged)
     Q_PROPERTY(int effectsVolume READ effectsVolume WRITE setEffectsVolume NOTIFY preferencesChanged)
+    // Of soundEffects(): those that are not heard, also when the others are.
+    Q_PROPERTY(QStringList silenced READ silenced NOTIFY preferencesChanged)
+    // Whether the volume of the output can go above 100%, and the most that it can have now.
+    Q_PROPERTY(bool amplified READ isAmplified WRITE setAmplified NOTIFY preferencesChanged)
+    Q_PROPERTY(int volumeLimit READ volumeLimit NOTIFY preferencesChanged)
 
 public:
     explicit Sound(const KSharedConfig::Ptr &config, QObject *parent = nullptr);
@@ -154,6 +159,18 @@ public:
     {
         return m_preferences.values().effectsVolume;
     }
+    [[nodiscard]] QStringList silenced() const
+    {
+        return m_preferences.values().silenced;
+    }
+    [[nodiscard]] bool isAmplified() const
+    {
+        return m_preferences.values().amplified;
+    }
+    [[nodiscard]] int volumeLimit() const
+    {
+        return isAmplified() ? SoundServer::loudest : 100;
+    }
 
     // A volume that is chosen also ends the silence, as in the prototype.
     void setVolume(int percent);
@@ -179,6 +196,8 @@ public:
     {
         change(&SoundPreferences::effectsVolume, percent);
     }
+    // Without it, an output that was above 100% goes back there.
+    void setAmplified(bool amplified);
 
     // The applications have better names than those that their programs give to the server.
     void setRecognize(Recognize recognize);
@@ -186,8 +205,11 @@ public:
     Q_INVOKABLE void useOutput(const QString &id);
     Q_INVOKABLE void useInput(const QString &id);
     Q_INVOKABLE void setProgramVolume(const QString &program, int percent);
-    // One of soundEffects(). Nothing is heard when the person does not want them, or while the output is silent.
+    // One of soundEffects(). Nothing is heard when the person does not want it, or while the output is silent.
     Q_INVOKABLE void play(const QString &effect);
+    // One after the other, because the person asked to hear how they are. Also those that they do not want.
+    Q_INVOKABLE void listen(const QStringList &effects);
+    Q_INVOKABLE void setSilenced(const QStringList &effects, bool silenced);
 
 Q_SIGNALS:
     void changed();
@@ -222,7 +244,7 @@ private:
     KConfigWatcher::Ptr m_watcher;
     // The last output in use that somebody can take away.
     SoundDevice m_portable;
-    QElapsedTimer m_sincePortable;
+    QElapsedTimer m_sincePortable; // Since another one took its place. Not valid while it is in use.
     double m_level = 0;
     bool m_metering = false;
     QString m_played;

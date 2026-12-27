@@ -168,6 +168,10 @@ class FakeNetwork(FakeObjects):
             entry.get_child_value(0).unpack(): entry.get_child_value(1).get_variant()
             for entry in (group.get_child_value(1).get_child_value(i) for i in range(group.get_child_value(1).n_children()))}
             for group in (news.get_child_value(i) for i in range(news.n_children()))}
+        for group in ("ipv4", "ipv6"):
+            values = self.settings[path].get(group, {})
+            if "dns-data" in values and values.get("method", GLib.Variant("s", "auto")).unpack() in ("disabled", "ignore"):
+                raise FakeError(f"{NAME}.Settings.Connection.InvalidProperty", f"{group}.dns-data: not allowed")
         security = self.settings[path].get("802-11-wireless-security")
         if security is not None and "psk" not in security and old:
             security["psk"] = old
@@ -388,7 +392,7 @@ class FakeNetwork(FakeObjects):
     def obey(self, command, *arguments):
         """"save NAME SECURITY", "join NAME", "leave", "strength NAME PERCENT", "network JSON", "gone NAME", "plug", "unplug",
         "refuse", "allow", "page" and "entered" for a network that wants the person to enter on a page, "check ADDRESS" for
-        that page, and "pace MILLISECONDS"."""
+        that page, "method NAME GROUP METHOD" and "pace MILLISECONDS"."""
         match command:
             case "save":
                 self.save(arguments[0], arguments[1] if arguments[1] != "open" else None)
@@ -429,6 +433,10 @@ class FakeNetwork(FakeObjects):
                 security = self.settings[path]["802-11-wireless-security"]
                 security["psk-flags"] = GLib.Variant("u", 1)
                 del security["psk"]
+            case "method":
+                [path] = [one for one in self.settings if self.identifier(one) == arguments[0]]
+                self.settings[path].setdefault(arguments[1], {})["method"] = GLib.Variant("s", arguments[2])
+                self.emit(path, f"{NAME}.Settings.Connection", "Updated", None)
             case "pace":
                 self.pace = int(arguments[0])
             case _:

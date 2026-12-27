@@ -72,7 +72,7 @@ Nada precisa ser instalado: `libpulse`, `libpipewire` e `libkscreen` já estão 
 ## Riscos e recuperação
 
 - **Mexer no som da máquina por engano:** a sessão aninhada recebe endereços próprios de som e de serviços do sistema. Um teste confere isso.
-- **Volume alto de repente:** cada saída guarda seu próprio volume, no servidor de som. O Orla não passa de 100%.
+- **Volume alto de repente:** cada saída guarda seu próprio volume, no servidor de som. O Orla não passa de 100%, a não ser que a pessoa peça (SPEC 0044).
 - **Equalizador que falha:** o som segue direto para a saída.
 - **Brilho em zero:** o mínimo é 20%, como no protótipo.
 

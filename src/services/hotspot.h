@@ -64,5 +64,7 @@ private:
     bool m_asked = false;
     bool m_unwanted = false;
     bool m_stopping = false;
+    // The service accepted it, and it did not work yet.
+    bool m_beginning = false;
 };
 } // namespace Orla

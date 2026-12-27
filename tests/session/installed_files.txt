@@ -90,7 +90,6 @@ usr/share/orla/help/Onest.ttf
 usr/share/orla/help/guide.html
 usr/share/orla/help/orla-d.jpg
 usr/share/orla/help/orla-l.jpg
-usr/share/orla/help/welcome.txt
 usr/share/plasma/shells/org.orla.shell/contents/lockscreen/Language.qml
 usr/share/plasma/shells/org.orla.shell/contents/lockscreen/LockScreen.qml
 usr/share/plasma/shells/org.orla.shell/contents/lockscreen/LockSession.qml

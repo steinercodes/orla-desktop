@@ -57,10 +57,14 @@ FocusScope {
     }
     // The keyboard stays in the list when the one that has it leaves, for any reason.
     function follow(place, row) {
-        if (!row?.activeFocus) {
+        // While another window is in use, this one gets the keyboard back later, and remembers whether the focus came from
+        // it: see FocusKeeper.
+        const has = Window.active ? row?.activeFocus : root.focus && row?.focus
+        if (!has) {
             return
         }
-        const reason = (Window.activeFocusItem as T.Control)?.visualFocus ? Qt.TabFocusReason : Qt.OtherFocusReason
+        const reason = !Window.active ? Qt.ActiveWindowFocusReason
+            : (Window.activeFocusItem as T.Control)?.visualFocus ? Qt.TabFocusReason : Qt.OtherFocusReason
         if (rows.count > 0) {
             moveKeyboard(place, reason)
         } else {

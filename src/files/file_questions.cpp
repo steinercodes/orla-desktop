@@ -39,7 +39,9 @@ public:
             const QFileInfo info(folder.toLocalFile() + other);
             return info.exists() || info.isSymLink();
         });
-        const bool isItself = options.testFlag(KIO::RenameDialog_OverwriteItself);
+        // KIO only knows it when both have the same path, and would ask again and again.
+        const bool isItself = options.testFlag(KIO::RenameDialog_OverwriteItself) ||
+                              (src.isLocalFile() && isSameFile(src.toLocalFile(), dest.toLocalFile()));
         const FileQuestion question{.kind = u"conflict"_s,
                                     .from = from,
                                     .to = to,

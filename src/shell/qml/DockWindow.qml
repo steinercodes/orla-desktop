@@ -80,9 +80,20 @@ Window {
     }
     // The pins with this one before another, or at the end.
     function moved(pin, next) {
-        const others = Desktop.pins.filter(one => one !== pin)
-        const place = others.indexOf(next)
-        return place < 0 ? [...others, pin] : [...others.slice(0, place), pin, ...others.slice(place)]
+        const others = Desktop.pins.filter(one => Shell.nameOfPin(one) !== pin)
+        const own = Desktop.pins.filter(one => Shell.nameOfPin(one) === pin)
+        const place = others.findIndex(one => Shell.nameOfPin(one) === next)
+        return place < 0 ? [...others, ...own] : [...others.slice(0, place), ...own, ...others.slice(place)]
+    }
+    // Outside of the dock, from the end where its button is.
+    function openSession(item) {
+        const { anchor, passage: dock } = placeOf(item)
+        menu.openAt(root, {
+            x: side === "left" ? dock.right + Theme.menuGap : side === "right" ? dock.left - Theme.menuGap : anchor.x,
+            y: metrics.vertical ? anchor.bottom : side === "top" ? dock.bottom + Theme.menuGap : dock.top - Theme.menuGap,
+            up: side !== "top",
+            leftwards: side === "right"
+        }, lists.ofSession(), "session", item)
     }
     function openMenu(items, point) {
         menu.openAt(root, { x: point.x + origin.x, y: point.y + origin.y }, items, "",
@@ -195,6 +206,7 @@ Window {
         charging: Battery.charging
         quickOpen: root.quick.owner === root
         calendarOpen: root.calendar.owner === root
+        sessionOpen: root.menu.owner === root && root.menu.kind === "session"
         unread: Notices.unread
         onPinMoved: (pin, next) => Desktop.pins = root.moved(pin, next)
         onUsed: entry => {
@@ -216,6 +228,7 @@ Window {
         }
         onQuickRequested: item => root.quick.toggle(root, root.placeOf(item), item)
         onCalendarRequested: item => root.openCalendar(item)
+        onSessionRequested: item => root.openSession(item)
         onVolumeStepped: step => {
             if (!root.quick.visible) {
                 root.levels.stepVolume(4 * step)

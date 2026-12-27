@@ -28,6 +28,13 @@ Section {
             rows: [
                 button(qsTr("Introduction to Orla"), qsTr("The first steps of Orla, to choose again"), qsTr("See again"), () => ShellRequests.showWelcome())
             ]
+        },
+        {
+            title: qsTr("Credits"),
+            rows: [
+                fact(qsTr("Created by"), "", System.creator),
+                button(qsTr("Project on GitHub"), System.homepage.replace("https://", ""), qsTr("Open"), from => Programs.openAddress(System.homepage, from))
+            ]
         }
     ]
 }

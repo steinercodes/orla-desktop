@@ -23,7 +23,7 @@ Um ambiente gráfico para Linux, calmo e completo, feito em Qt 6 sobre o KWin. B
 
 No Arch Linux, no CachyOS e em outras derivadas em dia com os repositórios do Arch: [guia de instalação](docs/instalar.md). Leva quatro passos, não muda o ambiente que você usa, e sai com um comando.
 
-O que já foi testado, e o que falta, está na [matriz de compatibilidade](docs/compatibilidade.md).
+O que mudou em cada versão está nas [novidades](docs/novidades.md). O que já foi testado, e o que falta, na [matriz de compatibilidade](docs/compatibilidade.md).
 
 ## Participar
 

@@ -359,6 +359,41 @@ KScreen::ConfigPtr withChange(const KScreen::ConfigPtr &config, const DisplayCha
     return next;
 }
 
+KScreen::ConfigPtr withValuesOf(const KScreen::ConfigPtr &before, const KScreen::ConfigPtr &now)
+{
+    KScreen::ConfigPtr result = before->clone();
+    // Its number, and the one that it had.
+    QHash<int, int> numbers;
+    const KScreen::OutputList all = before->outputs();
+    for (const KScreen::OutputPtr &old : all) {
+        if (now->output(old->id())) {
+            continue;
+        }
+        result->removeOutput(old->id());
+        const KScreen::OutputPtr returned = named(now, old->name());
+        if (!returned || before->output(returned->id())) {
+            continue;
+        }
+        const KScreen::OutputPtr output = returned->clone();
+        if (const KScreen::ModePtr mode = old->currentMode(); mode && setSize(output, text(mode->size()))) {
+            setRate(output, mode->refreshRate());
+        }
+        output->setEnabled(old->isEnabled());
+        output->setScale(old->scale());
+        output->setRotation(old->rotation());
+        output->setPos(old->pos());
+        output->setPriority(old->priority());
+        output->setReplicationSource(old->replicationSource());
+        result->addOutput(output);
+        numbers.insert(old->id(), output->id());
+    }
+    const KScreen::OutputList changed = result->outputs();
+    for (const KScreen::OutputPtr &output : changed) {
+        output->setReplicationSource(numbers.value(output->replicationSource(), output->replicationSource()));
+    }
+    return result;
+}
+
 Displays::Displays(QObject *parent, const ScreenAccess &access) : QObject(parent)
 {
     connect(KScreen::ConfigMonitor::instance(), &KScreen::ConfigMonitor::configurationChanged, this, &Displays::show);

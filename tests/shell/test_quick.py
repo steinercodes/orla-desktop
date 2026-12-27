@@ -10,6 +10,7 @@ import unittest
 
 from quick_panel import QuickPanel
 from shell_scene import REFERENCE, ROOT, STYLES, near, wait_for
+from listener import Listener
 import kscreen
 
 FAKE_PLAYER = ROOT / "tests/support/fake_player.py"
@@ -178,6 +179,54 @@ class QuickTest(QuickPanel):
         self.keyboard.press("volumeup")
         self.pause(0.5)
         self.assertEqual(self.volume(), 100)
+        self.assertEqual(self.complaints(), [])
+
+    def test_volume_above_the_usual(self):
+        """Spec 0044: the keys and the wheel stop at 100% once, and go on up to 150% when the person wants it."""
+        self.open()
+        self.check_closed()
+        subprocess.run(["kwriteconfig6", "--notify", "--file", "orlarc", "--group", "Sound", "--key", "Amplified", "true"],
+                       env=self.session.environment, check=True, timeout=10)
+        self.services.pactl("set-sink-volume", "orla.speakers", "98%")
+        self.pause(0.5)
+        for expected in (100, 100 + STEP):
+            self.keyboard.press("volumeup")
+            self.check_volume(expected)
+            self.capture(f"quick-meter-volume-{expected}")
+        for _ in range(12):
+            self.keyboard.press("volumeup")
+        self.check_volume(150)
+        self.pause(0.3)
+        self.capture("quick-meter-volume-150")
+        self.services.pactl("set-sink-volume", "orla.speakers", "103%")
+        self.pause(0.3)
+        self.keyboard.press("volumedown")
+        self.check_volume(100)
+        self.keyboard.press("volumedown")
+        self.check_volume(100 - STEP)
+        self.assertEqual(self.complaints(), [])
+
+    def test_sound_of_a_window_that_opens(self):
+        """Spec 0045: once for each window, not for what happens to it afterwards, nor when the person wants no sounds."""
+        self.open()
+        self.pause(3)  # What is there from the start has none.
+        listener = Listener(self.session.environment)
+        self.pause(0.5)
+        first = self.start_application()
+        self.pause(1)
+        self.start_application()
+        self.pause(1)
+        self.scene.in_window(first, "workspace.activeWindow = w")
+        self.pause(1)
+        self.assertEqual(listener.stop(), ["open", "open"])
+        subprocess.run(["kwriteconfig6", "--notify", "--file", "orlarc", "--group", "Sound", "--key", "Effects", "false"],
+                       env=self.session.environment, check=True, timeout=10)
+        self.pause(0.5)
+        listener = Listener(self.session.environment)
+        self.pause(0.5)
+        self.start_application()
+        self.pause(1)
+        self.assertEqual(listener.stop(), [])
         self.assertEqual(self.complaints(), [])
 
     def test_key_that_is_held(self):

@@ -142,11 +142,18 @@ class ShellScene:
             f"workspace.windowList().filter(w => String(w.internalId) === '{window}').map(w => {{ {action}; return 1; }})")
 
     def place(self, window, *area):
-        """Asks again when needed: a window that is still changing its size keeps an older place."""
+        """Until it stays there. While its program has not answered to an earlier change, even to becoming active, KWin puts
+        the window back when the answer comes, and a busy computer makes that late."""
+        there = 0
+
         def placed():
-            self.in_window(window, "w.frameGeometry = {x: %d, y: %d, width: %d, height: %d}" % area)
-            time.sleep(0.2)
-            return near(next(w["area"] for w in self.applications() if w["id"] == window), area)
+            nonlocal there
+            if not near(next(w["area"] for w in self.applications() if w["id"] == window), area):
+                there = 0
+                self.in_window(window, "w.frameGeometry = {x: %d, y: %d, width: %d, height: %d}" % area)
+            elif not there:
+                there = time.monotonic()
+            return there and time.monotonic() - there > (1 if SANITIZED else 0.5)
         wait_for(placed, f"the window at {area}")
 
     def work_area(self, output=None):

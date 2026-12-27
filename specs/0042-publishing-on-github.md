@@ -1,6 +1,6 @@
 # SPEC 0042 — Publicação no GitHub
 
-- Estado: preparada e verificada em 2026-12-26 fora do GitHub; a publicação aguarda o proprietário
+- Estado: publicada em 2026-12-27, com autorização do proprietário, como versão alfa 0.1.0
 - Data: 2026-12-26
 - Etapa do roteiro: 8 (Distribuição e qualidade)
 - Depende de: SPEC 0041
@@ -64,5 +64,13 @@ O arquivo do GitHub passou no `actionlint` 1.7.12, e as opções usadas foram co
 
 **Limitações**
 
-- **Nada rodou no GitHub de verdade.** O contêiner, os segredos, o ambiente `packages` e as três ações dele só serão provados na primeira publicação.
+- No GitHub de verdade, só a primeira publicação e um dia sem nada novo aconteceram. A troca por um KWin novo foi provada na simulação, e o horário diário ainda não chegou.
 - Trocar a chave exige que cada pessoa aceite a nova. Um pacote de chaves, como o das distribuições, resolveria isso e fica para quando houver público.
+
+## A primeira publicação, em 2026-12-27
+
+- **Chave:** a primeira tentativa parou, porque o GnuPG queria um terminal para uma pergunta dele, e a segunda venceu o prazo da janela do GNOME, de um minuto. Os testes pulavam essa parte. Agora a senha é pedida no terminal e o mesmo comando a entrega ao GitHub, depois de provar que está certa (`tests/package/test_signing_key.py`, também em `tools/check.sh`). O GitHub tem só a parte que assina.
+- **Código:** 1.666 arquivos num commit só, em nome de "Orla Desktop", sem e-mail particular, pasta pessoal ou endereço de sessão.
+- **Montagem:** 20 minutos nas máquinas do GitHub, e menos de um para assinar e publicar. O pacote tem a mesma lista de arquivos e permissões do que foi montado aqui, e a assinatura confere.
+- **Um dia sem nada novo:** uma segunda execução, pedida à mão, terminou sem montar nem publicar.
+- **Como uma pessoa:** `ORLA_PUBLISHED=1 tests/vm/test_vm.py PublishedTest` seguiu o guia numa máquina limpa, com o endereço e a chave de verdade e a atualização completa do sistema. O Orla abriu, um aplicativo também, e a remoção o tirou da tela de entrada.

@@ -509,10 +509,15 @@ TestCase {
             "Papel de parede…", "Nova área de trabalho"])
         verify(lists.ofBackground(null).find(item => item.label === "Colar").disabled)
         compare(labels(lists.ofBar("go", null)), ["Início", "Área de trabalho", "Documentos", "Downloads", "Imagens", "Vídeos", "Música", "Lixeira"])
-        compare(labels(lists.ofBar("help", null)), ["Apresentação do Orla", "Atalhos de teclado", "Guia do Orla", "Texto de boas-vindas"])
+        compare(labels(lists.ofBar("system", null)), ["Sobre o Orla", "Configurações…", "-", "Menu de aplicativos", "Visão geral", "-", "Ajuda"])
+        const help = lists.ofBar("system", null).pop().items
+        compare(labels(help), ["Apresentação do Orla", "Atalhos de teclado", "Guia do Orla"])
         const welcomed = spyOn(lists, "welcomeRequested")
-        lists.ofBar("help", null)[0].run()
+        help[0].run()
         compare(welcomed.count, 1)
+        // What this computer cannot do is not there, but anybody may leave.
+        const session = labels(lists.ofBar("session", null))
+        verify(session.some(label => label.startsWith("Sair de ")), session)
         compare(labels(lists.ofBar("application", null)), ["Nova pasta", "Novo documento de texto", "-", "Papel de parede…"])
         // Without the icons there is nothing to arrange, and the new ones still have a folder.
         works.icons = null

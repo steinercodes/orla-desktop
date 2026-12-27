@@ -194,6 +194,8 @@ TestCase {
         keyClick(Qt.Key_A, Qt.ControlModifier)
         keyClick(Qt.Key_Tab)
         compare(page.field.text, "    ")
+        keyClick(Qt.Key_Return, Qt.ShiftModifier)
+        compare(page.field.text, "    \n")
         page.field.text = "line\n".repeat(100)
         page.field.cursorPosition = 0
         compare(page.contentY, 0)

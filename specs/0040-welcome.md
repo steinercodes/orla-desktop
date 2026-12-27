@@ -14,7 +14,7 @@ Quem entrava no Orla pela primeira vez caía direto na área de trabalho, sem sa
 Uma cena que ocupa o monitor principal: um mar na cor de destaque da pessoa, com sol de dia e lua e estrelas à noite. Sobre ela:
 
 1. **Início.** O símbolo do Orla se desenha, e a pessoa é chamada pelo nome. "Começar" ou "Agora não".
-2. **Passos**, em um painel de vidro: imagem da conta; tema e cor de destaque; estilo da área de trabalho; papel de parede; conforto (tamanho do texto, alto contraste, cursor, foco e animações); rede sem fio; quatro gestos para lembrar.
+2. **Passos**, em um painel de vidro: imagem da conta; tema e cor de destaque; estilo da área de trabalho; papel de parede; conforto (tamanho do texto, alto contraste, cursor, foco e animações); sons (SPEC 0046); rede sem fio; quatro gestos para lembrar.
 3. **Fim.** A maré sobe, cobre tudo e baixa, deixando à vista a área de trabalho já do jeito escolhido.
 
 O que se escolhe vale na hora: o mar, o painel e a área de trabalho atrás já mudam. O sol sobe um pouco a cada passo.
@@ -31,7 +31,7 @@ O que se escolhe vale na hora: o mar, o painel e a área de trabalho atrás já 
 | R4 | Usa-se toda pelo teclado; um leitor de tela ouve o título do passo, o andamento e cada opção | `qml_shell` (`welcomeByKeyboard`) | Atendido |
 | R5 | Os gestos são experimentados ali: as teclas, o arrasto e o botão direito marcam o que foi feito e não abrem nada por cima | `shell_welcome_moves_are_tried`, `qml_shell` (`welcomeTakesTheKeys`) | Atendido |
 | R6 | Volta quando a pessoa pede, em Ajuda ou em Configurações, Sobre. A janela que estava em uso continua em uso no fim | `shell_welcome_refused_and_asked_for`, `qml_desktop` (`menus`) | Atendido |
-| R7 | O passo da rede só existe com Wi-Fi e sem cabo ligado | `shell_welcome_network`, `qml_shell` (`welcomeWithNetwork`) | Atendido |
+| R7 | O passo da rede só existe com Wi-Fi e sem cabo ligado, e o dos sons, com uma saída de som | `shell_welcome_network`, `qml_shell` (`welcomeWithNetwork`) | Atendido |
 | R8 | Se o monitor sai, ela continua no outro, no mesmo passo | `shell_welcome_monitor_that_goes_away` | Atendido |
 | R9 | Nenhum texto cortado ou fora do lugar, com letra de 85% a 135%, de 1024 × 768 a 1440 × 900 | `qml_shell` (`welcomeFits`) | Atendido |
 | R10 | Sem animações, tudo é imediato e o mar fica parado. Em alto contraste, o painel é sólido e o céu é o mais escuro | `shell_welcome_first_session`; capturas | Atendido |

@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QFutureWatcher>
+#include <QSet>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -505,6 +506,18 @@ void FileList::recount()
         Q_EMIT dataChanged(index(0), index(count() - 1), {Items});
         Q_EMIT itemsChanged();
     }
+}
+
+void FileList::replace(const QList<FileEntry> &entries)
+{
+    QSet<QUrl> still;
+    for (const FileEntry &entry : entries) {
+        still.insert(entry.url);
+    }
+    QList<QUrl> gone = m_all.keys();
+    gone.removeIf([&still](const QUrl &url) { return still.contains(url); });
+    remove(gone);
+    put(entries);
 }
 
 void FileList::await(const QList<QUrl> &urls)

@@ -1,7 +1,9 @@
 #include "night_light.h"
 
 #include "appearance_settings.h"
+#include "clock.h"
 #include "compositor_config.h"
+#include "time_zone.h"
 
 #include <QLoggingCategory>
 #include <QQmlEngine>
@@ -74,6 +76,7 @@ NightLight::NightLight(const KSharedConfig::Ptr &config, QObject *parent, std::f
       m_watcher(KConfigWatcher::create(config))
 {
     connect(&m_timer, &WallTimer::reached, this, &NightLight::look);
+    connect(&TimeZone::ofThisComputer(), &TimeZone::changed, this, &NightLight::look);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == m_preferences.name() && m_preferences.reload()) {
             look();
@@ -115,14 +118,18 @@ void NightLight::setScheduled(bool scheduled)
 void NightLight::setFrom(const QString &text)
 {
     NightPreferences next = m_preferences.values();
-    next.from = parseTime(text).value_or(next.from);
+    if (const QTime time = timeFrom(text); time.isValid()) {
+        next.from = time;
+    }
     save(next);
 }
 
 void NightLight::setTo(const QString &text)
 {
     NightPreferences next = m_preferences.values();
-    next.to = parseTime(text).value_or(next.to);
+    if (const QTime time = timeFrom(text); time.isValid()) {
+        next.to = time;
+    }
     save(next);
 }
 
@@ -174,6 +181,8 @@ void NightLight::save(const NightPreferences &next)
 NightLightKeeper::NightLightKeeper(QObject *parent) : QObject(parent)
 {
     connect(this, &NightLightKeeper::changed, this, &NightLightKeeper::write);
+    // Also when nothing changes: the session before may have ended at night, and KWin would go on with it.
+    QMetaObject::invokeMethod(this, &NightLightKeeper::write, Qt::QueuedConnection);
 }
 
 void NightLightKeeper::write() const

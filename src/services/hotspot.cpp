@@ -9,6 +9,8 @@
 #include <QSysInfo>
 #include <QUuid>
 
+#include <utility>
+
 using namespace Qt::StringLiterals;
 
 namespace Orla
@@ -42,7 +44,10 @@ Hotspot *Hotspot::create(QQmlEngine *engine, QJSEngine *)
 
 void Hotspot::look()
 {
-    const bool there = !active().isEmpty();
+    const QString now = active();
+    const bool there = !now.isEmpty();
+    const bool ended = !there && std::exchange(m_beginning, false);
+    m_beginning = there && m_tree.value(now, activeInterface, u"State"_s).toUInt() == stateActivating;
     if (!m_tree.isAvailable()) {
         m_asked = m_unwanted = m_stopping = false;
     } else if (m_stopping && !there) {
@@ -55,6 +60,9 @@ void Hotspot::look()
         if (m_unwanted) {
             stop();
         }
+    } else if (ended && !m_unwanted) {
+        // As without the program that gives the addresses to the others.
+        Q_EMIT failed(u"other"_s);
     }
     Q_EMIT changed();
 }

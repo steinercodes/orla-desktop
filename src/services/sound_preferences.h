@@ -17,6 +17,8 @@ struct SoundPreferences {
     bool effects = true;                      // The short sounds of the desktop.
     QString timbre = QStringLiteral("water"); // Or "wood" or "crystal".
     int effectsVolume = 80;
+    QStringList silenced;   // Of soundEffects(), in that order: those that the person does not want to hear.
+    bool amplified = false; // The volume of the output can go above 100%.
 
     [[nodiscard]] bool isFlat() const
     {

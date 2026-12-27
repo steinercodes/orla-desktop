@@ -33,6 +33,7 @@ private Q_SLOTS:
     void staysWhenThePersonSaysSo();
     void twoChangesGoBackTogether();
     void unpluggedInTheMeantime();
+    void unpluggedAndBack();
     void withoutRisk();
     void asItAlreadyIs();
     void afterAnError();
@@ -88,6 +89,11 @@ private:
         const QList<DisplayInfo> all = displaysOf(m_config);
         const auto found = std::ranges::find(all, id, &DisplayInfo::id);
         return found == all.end() ? DisplayInfo() : *found;
+    }
+    [[nodiscard]] KScreen::OutputPtr named(const QString &id) const
+    {
+        const KScreen::OutputList all = m_config->outputs();
+        return *std::ranges::find(all, id, &KScreen::Output::name);
     }
     void apply(const QString &id, const QString &what, const QVariant &value)
     {
@@ -320,6 +326,41 @@ void DisplaysTest::unpluggedInTheMeantime()
     keeper.undo();
     QVERIFY(!keeper.isWaiting());
     QCOMPARE(m_writes.last()->outputs().keys(), all.first(all.size() - 1));
+}
+
+// A monitor that the person turned off and on, because it had no picture. The compositor gives it another number.
+void DisplaysTest::unpluggedAndBack()
+{
+    Displays displays(nullptr, access());
+    DisplayKeeper keeper(&displays, access());
+    const auto comesBack = [this](int number, const QString &mode) {
+        const KScreen::OutputPtr old = named(u"HDMI-A-1"_s);
+        const QPoint place = old->pos();
+        m_config->removeOutput(old->id());
+        const KScreen::OutputPtr other = monitor(number, u"HDMI-A-1"_s, u"B 24"_s, place);
+        other->setCurrentModeId(mode);
+        return other;
+    };
+    const QString before = one(u"HDMI-A-1"_s).size;
+    QVERIFY(keeper.Change(u"HDMI-A-1"_s, u"size"_s, QDBusVariant(u"1280x720"_s)));
+    QCOMPARE(one(u"HDMI-A-1"_s).size, u"1280x720"_s);
+    m_config->addOutput(comesBack(7, u"6"_s));
+    keeper.undo();
+    QCOMPARE(one(u"HDMI-A-1"_s).size, before);
+    QCOMPARE(one(u"HDMI-A-1"_s).rate, 143.97);
+
+    // It is only there again after the time is over.
+    QVERIFY(keeper.Change(u"HDMI-A-1"_s, u"size"_s, QDBusVariant(u"1280x720"_s)));
+    const KScreen::OutputPtr later = comesBack(8, u"6"_s);
+    keeper.undo();
+    QVERIFY(one(u"HDMI-A-1"_s).id.isEmpty());
+    const qsizetype writes = m_writes.size();
+    m_config->addOutput(later);
+    Q_EMIT displays.changed();
+    QCOMPARE(m_writes.size(), writes + 1);
+    QCOMPARE(one(u"HDMI-A-1"_s).size, before);
+    Q_EMIT displays.changed();
+    QCOMPARE(m_writes.size(), writes + 1);
 }
 
 void DisplaysTest::withoutRisk()

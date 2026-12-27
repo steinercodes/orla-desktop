@@ -9,8 +9,10 @@ import unittest
 
 from placed_windows import PlacedWindows
 from shell_scene import BUILD, RIGHT_BUTTON, SANITIZED, near, wait_for
+from simulated_services import SimulatedServices
 from test_session import own_preferences
 import kscreen
+from listener import Listener
 import screen
 
 PROGRAM = BUILD / "bin/orla-settings"
@@ -492,6 +494,39 @@ class SettingsTest(PlacedWindows):
                 wait_for(lambda: near(self.session.evaluate("[workspace.activeScreen.geometry.width]"), [2560 / scale]), "the scale")
                 self.pause(0.5)
                 self.capture(f"settings-scale-{scale}", output)
+        self.assertEqual(self.complaints(), [])
+
+    def test_sounds(self):
+        """Spec 0046: each one can be heard and turned off, and the desktop does it at once."""
+        services = SimulatedServices()
+        self.addCleanup(services.close)
+        self.open(appearance={"Motion": False}, services=services, loaded={"LANGUAGE": "pt_BR"})
+
+        def heard(act):
+            listener = Listener(self.session.environment)
+            self.pause(0.5)
+            act()
+            self.pause(1.2)
+            return listener.stop()
+
+        window = self.show("sound")
+        self.find("Uma janela abre")
+        self.capture("settings-sounds")
+        self.assertEqual(heard(lambda: self.keyboard.press("space")), ["open"])
+        self.keyboard.press("tab")
+        self.keyboard.press("space")
+        wait_for(lambda: "Silenced=open\n" in self.stored(), "the choice", 5)
+        self.assertEqual(heard(self.start_application), [])
+        # Only that one, and it can still be heard there.
+        self.assertEqual(heard(lambda: self.keyboard.press("volumeup")), ["volume"])
+        self.scene.in_window(window, "workspace.activeWindow = w")
+        self.pause(0.3)
+        self.keyboard.press("shift", "tab")
+        self.assertEqual(heard(lambda: self.keyboard.press("space")), ["open"])
+        self.keyboard.press("tab")
+        self.keyboard.press("space")
+        wait_for(lambda: "Silenced=open\n" not in self.stored(), "the other choice", 5)
+        self.assertEqual(heard(self.start_application), ["open"])
         self.assertEqual(self.complaints(), [])
 
 

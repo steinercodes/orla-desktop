@@ -34,6 +34,15 @@ QuickPage {
                 }
             }
         }
+        QuickRow {
+            width: parent.width
+            text: qsTr("Volume above 100%")
+            note: qsTr("Up to 150%. The sound may distort")
+            symbol: "plus"
+            on: Sound.amplified
+            toggles: true
+            onClicked: Sound.amplified = !Sound.amplified
+        }
     }
     QuickSection {
         title: qsTr("Volume of each application")
@@ -61,8 +70,27 @@ QuickPage {
             acts: false
             hasLevel: true
             level: Sound.effectsVolume
-            onLevelChosen: percent => Sound.effectsVolume = percent
-            onLevelLeft: Sound.play("notice")
+            onLevelChosen: percent => {
+                later.percent = percent
+                later.start()
+            }
+            onLevelLeft: {
+                if (later.running) {
+                    later.stop()
+                    Sound.effectsVolume = later.percent
+                }
+                Sound.play("notice")
+            }
+
+            // It is a preference: each one goes to the disk, and to every program.
+            Timer {
+                id: later
+
+                property int percent: 0
+
+                interval: 60
+                onTriggered: Sound.effectsVolume = percent
+            }
         }
     }
     QuickSection {

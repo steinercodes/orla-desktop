@@ -23,10 +23,15 @@ Item {
         chosen = Qt.binding(() => Agenda.today)
     }
     // As in every calendar, the arrows go from day to day, also to another month.
-    function step(days) {
-        chosen = Agenda.daysAfter(chosen, days)
+    function step(from, days) {
+        chosen = Agenda.daysAfter(from, days)
         months = Agenda.monthsUntil(chosen)
         const place = root.days.findIndex(day => day.id === chosen)
+        cells.itemAt(place)?.forceActiveFocus(Qt.TabFocusReason)
+    }
+    // The days are made again, and one of them has the keyboard.
+    function turn(count, place) {
+        months += count
         cells.itemAt(place)?.forceActiveFocus(Qt.TabFocusReason)
     }
 
@@ -140,14 +145,14 @@ Item {
                         onClicked: root.chosen = modelData.id
                         Keys.onReturnPressed: event => { if (!event.isAutoRepeat) click() }
                         Keys.onEnterPressed: event => { if (!event.isAutoRepeat) click() }
-                        Keys.onLeftPressed: root.step(-1)
-                        Keys.onRightPressed: root.step(1)
-                        Keys.onUpPressed: root.step(-7)
-                        Keys.onDownPressed: root.step(7)
+                        Keys.onLeftPressed: root.step(modelData.id, -1)
+                        Keys.onRightPressed: root.step(modelData.id, 1)
+                        Keys.onUpPressed: root.step(modelData.id, -7)
+                        Keys.onDownPressed: root.step(modelData.id, 7)
                         Keys.onPressed: event => {
                             if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
-                                root.months += event.key === Qt.Key_PageUp ? -1 : 1
                                 event.accepted = true
+                                root.turn(event.key === Qt.Key_PageUp ? -1 : 1, index)
                             }
                         }
                         background: Rectangle {

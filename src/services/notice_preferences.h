@@ -3,6 +3,7 @@
 #include "stored_values.h"
 
 #include <QObject>
+#include <QTimer>
 #include <QtQmlIntegration/qqmlintegration.h>
 
 class QJSEngine;
@@ -56,7 +57,7 @@ public:
         return muted().contains(sender);
     }
     Q_INVOKABLE void setMuted(const QString &sender, bool muted);
-    // It sent something.
+    // It sent something. Those that are new are stored together, a moment later.
     void meet(const QString &sender);
 
 Q_SIGNALS:
@@ -64,8 +65,11 @@ Q_SIGNALS:
 
 private:
     void save(const NoticeChoices &next);
+    void storeMet();
 
     StoredValues<NoticeChoices> m_choices;
     KConfigWatcher::Ptr m_watcher;
+    QStringList m_met;
+    QTimer m_pause;
 };
 } // namespace Orla

@@ -22,7 +22,7 @@ FocusScope {
     property bool showsDate: true
     property bool showsDesktops: true
     property bool overviewOpen: false
-    // The menu that is open now: "system", "application", "go", "window" or "help".
+    // The menu that is open now: "system", "application", "go", "window" or "session".
     property string openedMenu: ""
     property alias stateButton: states
     // The state of the computer, on the button of the quick panel.
@@ -128,7 +128,7 @@ FocusScope {
 
         // What a long name leaves for the others, up to the time in the middle.
         readonly property real nameRoom: middleIsland.x - Theme.barMargin - x - 2 * Theme.islandPadding
-            - [systemButton, goButton, windowButton, helpButton].reduce((sum, button) => sum + (button.visible ? button.width + Theme.islandSpacing : 0), 0)
+            - [systemButton, goButton, windowButton].reduce((sum, button) => sum + (button.visible ? button.width + Theme.islandSpacing : 0), 0)
 
         x: root.full ? Theme.fullBarPadding : Theme.barMargin
 
@@ -180,13 +180,6 @@ FocusScope {
             kind: "window"
             visible: root.showsMenus
             text: qsTr("Window")
-        }
-        MenuButton {
-            id: helpButton
-
-            kind: "help"
-            visible: root.showsMenus
-            text: qsTr("Help")
         }
     }
     Island {
@@ -283,6 +276,12 @@ FocusScope {
             opened: root.quickOpen
             onClicked: root.quickRequested(this)
             onVolumeStepped: step => root.volumeStepped(step)
+        }
+        MenuButton {
+            kind: "session"
+            symbol: "gear"
+            showsText: false
+            text: qsTr("Session and power")
         }
     }
 }

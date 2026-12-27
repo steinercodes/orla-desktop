@@ -447,7 +447,18 @@ TestCase {
         compare(field("Título").error, "")
         keyClick(Qt.Key_Return)
         compare(focused(), "Data")
-        type("1/3") // It was selected.
+        // What is half taken away is not another year.
+        field("Data").text = "27/12/2026"
+        for (let i = 0; i < 5; ++i) {
+            keyClick(Qt.Key_Backspace)
+        }
+        compare(field("Data").text, "27/12")
+        keyClick(Qt.Key_Tab)
+        compare(field("Data").text, "27/12/2026")
+        keyClick(Qt.Key_Tab, Qt.ShiftModifier)
+        compare(focused(), "Data")
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        type("1/3")
         compare(field("Data").error, "")
         keyClick(Qt.Key_Return)
         compare(focused(), "Horário")

@@ -373,7 +373,7 @@ private slots:
         // The usual file, which only Orla opens.
         const QStringList written = read(directory + "/orla-one.desktop"_L1);
         for (const char *line : {"[Desktop Entry]", "Type=Application", "Name=Óne", "Exec=/bin/true",
-                                 "OnlyShowIn=Orla;", "X-Orla-Application=one.desktop"}) {
+                                 "OnlyShowIn=Orla;", "X-Orla-Application=one.desktop", "X-systemd-skip=true"}) {
             QVERIFY2(written.contains(QString::fromUtf8(line)), line);
         }
         // Those of others are not of Orla, and neither is one that the person hid.
@@ -386,11 +386,18 @@ private slots:
         hidden.write("[Desktop Entry]\nType=Application\nHidden=true\nX-Orla-Application=zebra.desktop\n");
         hidden.close();
         QCOMPARE(autostart.applications(), QStringList({u"firefox.desktop"_s, u"one.desktop"_s}));
+        // One of an older version, which systemd opened too.
+        QVERIFY(hidden.open(QIODevice::WriteOnly));
+        hidden.write("[Desktop Entry]\nType=Application\nX-Orla-Application=zebra.desktop\n");
+        hidden.close();
+        autostart.repair();
+        QVERIFY(read(hidden.fileName()).contains(u"X-systemd-skip=true"_s));
+        QVERIFY(!read(other.fileName()).contains(u"X-systemd-skip=true"_s));
         QVERIFY(autostart.remove(u"one.desktop"_s));
         QVERIFY(autostart.remove(u"one.desktop"_s));
+        QVERIFY(autostart.remove(u"zebra.desktop"_s));
         QCOMPARE(autostart.applications(), QStringList{u"firefox.desktop"_s});
         QVERIFY(QFile::exists(other.fileName()));
-        QVERIFY(QFile::remove(hidden.fileName()));
         // A directory that cannot be written.
         const Orla::Autostart nowhere(u"/proc/orla"_s);
         QVERIFY(!nowhere.add(catalog, u"one.desktop"_s));

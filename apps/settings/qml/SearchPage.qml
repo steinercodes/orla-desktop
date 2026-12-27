@@ -25,21 +25,22 @@ Page {
         label: qsTr("Results")
 
         Repeater {
-            model: root.results
+            model: Count { wanted: root.results.length }
 
             T.AbstractButton {
                 id: result
 
-                required property var modelData
                 required property int index
+                // The time is one of them, and changes each second.
+                readonly property var found: root.results[index]
 
                 width: parent?.width ?? 0
                 implicitHeight: line.implicitHeight
                 hoverEnabled: true
-                text: modelData.title
+                text: found?.title ?? ""
                 Accessible.name: text
-                Accessible.description: modelData.where
-                onClicked: root.chosen(modelData, visualFocus)
+                Accessible.description: found?.where ?? ""
+                onClicked: root.chosen(found, visualFocus)
                 Keys.onReturnPressed: event => { if (!event.isAutoRepeat) click() }
                 Keys.onEnterPressed: event => { if (!event.isAutoRepeat) click() }
 
@@ -53,8 +54,8 @@ Page {
                         id: line
 
                         title: result.text
-                        note: result.modelData.where
-                        symbol: result.modelData.symbol
+                        note: result.found?.where ?? ""
+                        symbol: result.found?.symbol ?? ""
                         last: result.index === root.results.length - 1
 
                         Icon {

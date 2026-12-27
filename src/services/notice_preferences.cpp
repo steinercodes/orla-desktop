@@ -6,6 +6,10 @@
 #include <QJsonDocument>
 #include <QQmlEngine>
 
+#include <algorithm>
+#include <chrono>
+#include <utility>
+
 using namespace Qt::StringLiterals;
 
 namespace Orla
@@ -14,6 +18,7 @@ namespace
 {
 constexpr qsizetype mostSenders = 100;
 constexpr qsizetype longestSender = 200;
+constexpr std::chrono::seconds pauseToStore{1};
 
 bool isSender(const QString &sender)
 {
@@ -66,6 +71,9 @@ NoticePreferences::NoticePreferences(const KSharedConfig::Ptr &config, QObject *
             Q_EMIT changed();
         }
     });
+    m_pause.setSingleShot(true);
+    m_pause.setInterval(pauseToStore);
+    connect(&m_pause, &QTimer::timeout, this, &NoticePreferences::storeMet);
 }
 
 NoticePreferences *NoticePreferences::create(QQmlEngine *engine, QJSEngine *)
@@ -96,14 +104,33 @@ void NoticePreferences::setMuted(const QString &sender, bool muted)
 
 void NoticePreferences::meet(const QString &sender)
 {
-    NoticeChoices next = m_choices.values();
-    if (!isSender(sender) || next.known.contains(sender)) {
+    if (!isSender(sender) || known().contains(sender) || m_met.contains(sender)) {
         return;
     }
-    if (next.known.size() >= mostSenders) {
-        next.known.removeFirst();
+    if (m_met.size() >= mostSenders) {
+        m_met.removeFirst();
     }
-    next.known.append(sender);
+    m_met.append(sender);
+    if (!m_pause.isActive()) {
+        m_pause.start();
+    }
+}
+
+void NoticePreferences::storeMet()
+{
+    NoticeChoices next = m_choices.values();
+    for (const QString &sender : std::exchange(m_met, {})) {
+        if (next.known.contains(sender)) {
+            continue;
+        }
+        if (next.known.size() >= mostSenders) {
+            // A script may have another name each time. The applications of the person are worth more than it.
+            const auto script =
+                std::ranges::find_if(next.known, [](const QString &one) { return one.startsWith("name:"_L1); });
+            next.known.erase(script == next.known.end() ? next.known.begin() : script);
+        }
+        next.known.append(sender);
+    }
     save(next);
 }
 

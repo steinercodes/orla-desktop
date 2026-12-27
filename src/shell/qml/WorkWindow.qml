@@ -13,12 +13,13 @@ Window {
     required property screenLayout metrics
     // It waits for an answer of the person.
     property bool waits: false
+    readonly property bool wanted: surface.ready && FileOperations.busy && !waits
     readonly property int taken: visible ? content.height + Theme.messageGap : 0
 
     title: qsTr("Work with files")
     color: "transparent"
     flags: Qt.FramelessWindowHint
-    visible: surface.ready && FileOperations.busy && !waits
+    visible: wanted
     onVisibleChanged: {
         if (visible) {
             content.Accessible.announce(Errands.task, Accessible.Polite)
@@ -35,6 +36,7 @@ Window {
         edges: Qt.LeftEdge | Qt.RightEdge | Qt.BottomEdge
         thickness: content.height + content.gap + Theme.shadowRoom
     }
+    WindowReturn { window: root; wanted: root.wanted }
     WindowShape {
         window: root
         input: glass

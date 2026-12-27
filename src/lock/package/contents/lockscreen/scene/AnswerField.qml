@@ -77,9 +77,16 @@ FocusScope {
         onAccepted: root.session.submit()
         Keys.onPressed: event => {
             root.watchCapsLock(event)
-            // Qt would type the letter of a shortcut of the session, which does not work here.
-            event.accepted = event.matches(StandardKey.Copy) || event.matches(StandardKey.Cut)
+            // What was copied in the session is not for who is here, and with the eye they would read it. And Qt would type
+            // the letter of a shortcut of the session, which does not work here.
+            event.accepted = [StandardKey.Copy, StandardKey.Cut, StandardKey.Paste].some(key => event.matches(key))
                 || Boolean(event.modifiers & Qt.MetaModifier)
+        }
+
+        // It would paste what is selected in the session.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.MiddleButton
         }
     }
     LockLabel {

@@ -254,6 +254,10 @@ class SystemTest(PackageCase):
         said = self.system.run("sh", "-c", "rm /usr/lib/libical.so.4.0 && /usr/lib/orla/orla-fit")
         self.assertIn("\n  libical.so.4.0\n", said)
         self.assertIn("orla-desktop is built again", said)
+        # It is there, but does not have everything anymore.
+        said = self.system.run("sh", "-c", "echo 'int other;' | cc -shared -x c - -Wl,-soname,libical.so.4.0 -o /usr/lib/libical.so.4.0"
+                                           " && /usr/lib/orla/orla-fit")
+        self.assertRegex(said, r"another version now:\n(  ical\w+\n){5}The other sessions")
 
     def test_no_version_is_fixed(self):
         """An update of the whole system never has to wait for Orla."""

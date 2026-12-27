@@ -26,6 +26,8 @@ TestCase {
     visible: true
 
     Component { id: windowType; Main {} }
+    Component { id: controlType; SettingControl {} }
+    Component { id: spyType; SignalSpy {} }
 
     function initTestCase() {
         samples.startShell(2)
@@ -411,6 +413,39 @@ TestCase {
         compare(Appearance.font, "onest")
     }
 
+    // The rows of the programs that play move when one of them stops.
+    function test_rowsThatMove() {
+        open("access")
+        const heard = []
+        const about = name => ({
+            kind: "range", from: 0, to: 100, step: 1, unit: "%", value: 50, set: value => heard.push([name, value]), done: () => heard.push([name, "done"])
+        })
+        const control = createTemporaryObject(controlType, app.contentItem, { spec: about("first"), title: "x", room: 300, menu: null, z: 9 })
+        waitForPolish(app)
+        const slider = focusable(control)
+        mousePress(slider, slider.width / 2, slider.height / 2)
+        control.spec = about("second")
+        mouseMove(slider, slider.width * .75, slider.height / 2)
+        mouseRelease(slider, slider.width * .75, slider.height / 2)
+        verify(heard.length > 1 && heard.every(([name]) => name === "first"), JSON.stringify(heard))
+        wait(0)
+        heard.length = 0
+        slider.forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Right)
+        verify(heard.length > 0 && heard.every(([name]) => name === "second"), JSON.stringify(heard))
+        // As for the one that opens something.
+        const press = name => ({ kind: "action", text: "Go", run: () => heard.push(name) })
+        const other = createTemporaryObject(controlType, app.contentItem, { spec: press("first"), title: "y", room: 300, menu: null, y: 60, z: 9 })
+        waitForPolish(app)
+        heard.length = 0
+        const pressed = focusable(other)
+        mousePress(pressed)
+        other.spec = press("second")
+        waitForPolish(app)
+        mouseRelease(focusable(other))
+        verify(!heard.includes("second"), JSON.stringify(heard))
+    }
+
     // From the option in use, as in any list.
     function test_listByKeyboard() {
         const menu = () => descendants(app.contentItem, item => item instanceof MenuItemButton)
@@ -459,6 +494,22 @@ TestCase {
             const place = line.mapToItem(page(), 0, 0)
             verify(place.y >= 0 && place.y + line.height <= page().height)
         }
+    }
+    // One of the things that may be found is the time, that is another one each second.
+    function test_searchKeepsTheFocus() {
+        open("home")
+        keyClick(Qt.Key_F, Qt.ControlModifier)
+        type("a")
+        verify(page().results.length > 5)
+        const isResult = () => descendants(page(), item => item === focused()).length === 1
+        for (let i = 0; i < 30 && !isResult(); ++i) {
+            keyClick(Qt.Key_Tab)
+        }
+        const one = focused()
+        verify(isResult(), `${one}`)
+        wait(1200)
+        compare(focused(), one)
+        keyClick(Qt.Key_Escape)
     }
     function test_searchWithoutResults() {
         open("bar")
@@ -744,7 +795,8 @@ TestCase {
         return rowsOf(page()).map(line => line.title)
     }
     function toggleOf(title) {
-        return controlsOf(row(title))[0]
+        const controls = controlsOf(row(title))
+        return controls.find(control => control.kind === "switch") ?? controls[0]
     }
     // As the other tests find it.
     function isBack() {
@@ -1127,8 +1179,11 @@ TestCase {
         compare(row("Lixeira").row.note, "1 item")
         focusOn(controlsOf(row("Lixeira"))[0])
         keyClick(Qt.Key_Space)
+        // And how much is free is asked again.
+        const told = createTemporaryObject(spyType, app, { target: Storage, signalName: "changed" })
         confirm("Esvaziar")
         tryVerify(() => row("Lixeira").row.note === "Vazia")
+        tryVerify(() => told.count > 0)
     }
 
     // Spec 0028, R8: what the shell keeps, and only while there is one.
@@ -1412,6 +1467,44 @@ TestCase {
         for (const [title, value] of Object.entries(wanted)) {
             compare(String(facts.find(fact => fact[0] === title)?.[1]), value, title)
         }
+    }
+
+    // Spec 0046: each sound can be heard and turned off.
+    function test_soundsOfTheSystem() {
+        open("sound")
+        const [listen, option] = controlsOf(row("Uma janela abre"))
+        compare([listen.kind, option.kind], ["action", "switch"])
+        compare(reader.read(focusable(option)).name, "Uma janela abre")
+        flip("Uma janela abre")
+        compare(Sound.silenced, ["open"])
+        flip("Um aparelho Bluetooth conecta ou sai")
+        compare(Sound.silenced, ["link", "open", "unlink"])
+        // Without any of them there is nothing to choose.
+        flip("Tocar sons")
+        verify(!toggleOf("Uma janela abre").enabled)
+        flip("Tocar sons")
+        verify(toggleOf("Uma janela abre").enabled)
+        flip("Uma janela abre")
+        flip("Um aparelho Bluetooth conecta ou sai")
+        compare(Sound.silenced, [])
+        // Nobody would hear it, and here it says why.
+        services.pactl(["set-sink-volume", "@DEFAULT_SINK@", "0%"])
+        tryVerify(() => row("Tocar sons").row.note === "O volume está em 0%")
+        verify(!focusable(controlsOf(row("Uma janela abre"))[0]).enabled)
+        services.pactl(["set-sink-volume", "@DEFAULT_SINK@", "60%"])
+        tryVerify(() => row("Tocar sons").row.note !== "O volume está em 0%")
+    }
+
+    // Who created Orla, and its page, which opens in the browser that the person chose.
+    function test_credits() {
+        open("about")
+        compare(controlsOf(row("Criado por"))[0].value, "Steiner")
+        const project = row("Projeto no GitHub")
+        compare(project.note, "github.com/steinercodes/orla-desktop")
+        compare(reader.read(focusable(controlsOf(project)[0])).name, "Abrir")
+        button(project)
+        keyClick(Qt.Key_Space)
+        tryVerify(() => samples.contentOf(samples.file(".opened")).trim() === "https://github.com/steinercodes/orla-desktop")
     }
 
     // What stays in memory is the same after many changes of section.

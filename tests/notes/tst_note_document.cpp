@@ -266,6 +266,19 @@ private Q_SLOTS:
         type(u"!"_s);
         QTRY_COMPARE(read(), "um dois!");
     }
+    // What was written meanwhile goes to the file as soon as there is one again.
+    void backWithSomethingWritten()
+    {
+        open("um");
+        QVERIFY(QFile::remove(path()));
+        QTRY_COMPARE(m_note->trouble(), NoteDocument::Gone);
+        type(u" dois"_s);
+        write("um");
+        QTRY_COMPARE(m_note->trouble(), NoteDocument::NoTrouble);
+        QTRY_COMPARE(read(), "um dois");
+        QTRY_VERIFY(m_note->isSaved());
+        QCOMPARE(drafts(), QStringList());
+    }
     void goneWithItsFolder()
     {
         m_home.write(u"home/Documentos/Viagem/nota.txt"_s, "um");

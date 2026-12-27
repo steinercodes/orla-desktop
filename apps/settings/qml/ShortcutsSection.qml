@@ -18,6 +18,8 @@ Section {
             ["mic", qsTr("Turn the microphone on or off")], ["lightUp", qsTr("Raise the brightness")],
             ["lightDown", qsTr("Lower the brightness")]]]
     ]
+    // Each reading asks the compositor for all of the keys.
+    readonly property list<string> changed: GlobalKeys.customized
     readonly property string away: GlobalKeys.available ? "" : qsTr("The compositor is not answering")
     property Binding names: Binding {
         target: GlobalKeys
@@ -33,7 +35,7 @@ Section {
         ...actions.map(([title, list]) => ({
             title: title,
             rows: list.map(([id, name]) => Object.assign(
-                row(name, GlobalKeys.customized.includes(id) ? qsTr("Changed by you") : "", { kind: "keys", value: id }),
+                row(name, changed.includes(id) ? qsTr("Changed by you") : "", { kind: "keys", value: id }),
                 { reason: away || (id === "lock" && !ScreenLock.available ? qsTr("This session has no lock screen") : "") }))
         })),
         {

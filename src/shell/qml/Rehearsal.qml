@@ -24,6 +24,12 @@ QtObject {
     }
 
     onOutputChanged: goOn()
+    // It may go away with its monitor, before it is done.
+    onCurrentChanged: {
+        if (current === null) {
+            Qt.callLater(goOn)
+        }
+    }
 
     // The others get their turn in between.
     property Timer wait: Timer {
@@ -33,7 +39,11 @@ QtObject {
             const surface = root.waiting.find(one => one !== null) ?? null
             root.waiting = root.waiting.slice(root.waiting.indexOf(surface) + 1)
             root.current = surface
-            surface?.rehearse(root.output)
+            if (root.current !== null) {
+                root.current.rehearse(root.output)
+            } else {
+                root.goOn()
+            }
         }
     }
     property Connections watch: Connections {

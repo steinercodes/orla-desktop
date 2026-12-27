@@ -7,6 +7,11 @@ T.Slider {
 
     // The name for assistive programs, always needed.
     property string label: ""
+    // The values above this one are not the usual ones: a mark shows where they begin, and their part has another color.
+    property real usual: to
+    readonly property bool goesOn: usual < to
+    // The middle of the knob, when it is there.
+    readonly property real markPosition: goesOn ? (usual - from) / (to - from) * (width - Theme.sliderKnobSize) + Theme.sliderKnobSize / 2 : width
 
     implicitWidth: 200
     // The drawing keeps its 22 pixels, and the pointer gets the 24 of spec 0011.
@@ -43,6 +48,25 @@ T.Slider {
             topRightRadius: root.visualPosition < 1 ? 0 : radius
             bottomRightRadius: topRightRadius
             color: Theme.accent
+        }
+        Rectangle {
+            visible: root.goesOn && root.value > root.usual
+            x: root.markPosition
+            width: parent.width * root.visualPosition - x
+            height: parent.height
+            topRightRadius: root.visualPosition < 1 ? 0 : parent.radius
+            bottomRightRadius: topRightRadius
+            color: Theme.danger
+        }
+        Rectangle {
+            visible: root.goesOn
+            z: -1
+            x: root.markPosition - width / 2
+            y: (parent.height - height) / 2
+            width: Theme.sliderMarkWidth
+            height: Theme.sliderMarkHeight
+            radius: width / 2
+            color: Theme.ink3
         }
     }
     handle: Rectangle {

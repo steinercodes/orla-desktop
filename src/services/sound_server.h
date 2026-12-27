@@ -22,6 +22,8 @@ class SoundServer : public QObject
 
 public:
     enum class Target : std::uint8_t { Output, Input, Program };
+    // Percent, only for an output. The others go up to 100.
+    static constexpr int loudest = 150;
 
     explicit SoundServer(QObject *parent = nullptr);
     ~SoundServer() override;

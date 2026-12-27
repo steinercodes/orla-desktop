@@ -224,8 +224,10 @@ class Person(Machine):
 
 if __name__ == "__main__":
     # To look at it by hand, with Orla installed: python3 tests/vm/person.py [DISK TO KEEP]
-    seen = Person(disk=sys.argv[1] if len(sys.argv) > 1 else None, show=True)
+    seen = Person(disk=sys.argv[1] if len(sys.argv) > 1 else None, show=True, heard=True)
     print(f"pessoa: {PASSWORDS['pessoa']}\nvisita: {PASSWORDS['visita']}", flush=True)
+    if len(sys.argv) > 1:
+        print("On a disk that is kept, the ones that were chosen there are what counts.", flush=True)
     try:
         seen.process.wait()
     finally:

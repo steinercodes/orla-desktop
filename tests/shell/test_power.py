@@ -10,8 +10,8 @@ from quick_panel import OVERLAY, QuickPanel
 from shell_scene import ROOT, wait_for
 
 STUBBORN = ROOT / "tests/support/stubborn_window.py"
-# In the menu of Orla, from its first entry.
-LEAVE, SUSPEND, RESTART, TURN_OFF = range(4, 8)
+# In the menu of the gear, from its first entry. Nothing can lock here.
+LEAVE, SUSPEND, RESTART, TURN_OFF = range(4)
 
 
 class PowerTest(QuickPanel):
@@ -29,8 +29,8 @@ class PowerTest(QuickPanel):
         self.assertIsNone(self.services.was_asked("power", *wanted, patience=1), f"somebody asked for {wanted}")
 
     def choose(self, entry):
-        """In the menu of Orla, by the keyboard."""
-        self.pointer.click(30, 25)
+        """In the menu of the gear, by the keyboard."""
+        self.pointer.click(1410, 25)
         self.pause()
         for _ in range(entry + 1):
             self.keyboard.press("down")

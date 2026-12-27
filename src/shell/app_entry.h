@@ -64,4 +64,7 @@ struct Surroundings {
 // reason. Another pin whose application is gone is only skipped, and comes back when it is installed again.
 [[nodiscard]] std::optional<AppEntry> entryOfPlace(const Surroundings &around, const QString &pin);
 [[nodiscard]] AppEntry entryOfWindow(const Surroundings &around, const WindowInfo &window);
+// The preferences may have the same application twice: by itself, and as the place "browser" or "terminal" that it came
+// to be later. This is the name that its entry has.
+[[nodiscard]] QString nameOfPin(const AppCatalog &catalog, const QString &pin);
 } // namespace Orla

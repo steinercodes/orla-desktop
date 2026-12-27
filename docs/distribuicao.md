@@ -47,13 +47,13 @@ A montagem e a assinatura são separadas: quem monta não vê a chave nem pode p
    ```
 
 6. **Marcar a versão** (publica os pacotes): `git tag v0.1.0` e `git push origin v0.1.0`, na cópia pública.
-7. **Conferir como uma pessoa:** seguir o guia numa máquina virtual limpa.
+7. **Conferir como uma pessoa:** `ORLA_PUBLISHED=1 python3 tests/vm/test_vm.py PublishedTest` segue o guia numa máquina virtual limpa.
 
 A opção *immutable releases* do GitHub tem de ficar desligada, porque a lista de pacotes muda a cada publicação.
 
 ## A cada versão
 
-1. Mude o número em `CMakeLists.txt` e em `packages/orla-desktop/PKGBUILD`.
+1. Mude o número em `CMakeLists.txt` e em `packages/orla-desktop/PKGBUILD`, e conte em [novidades.md](novidades.md) o que muda para as pessoas. Uma falha de segurança vem primeiro.
 2. Prove tudo aqui:
 
    ```bash
@@ -63,7 +63,7 @@ A opção *immutable releases* do GitHub tem de ficar desligada, porque a lista 
    python3 tests/package/test_workflow.py ARQUIVO
    ```
 
-3. Leve o código para a cópia pública com `tools/public_copy.sh`, envie e marque `vNÚMERO` (publica).
+3. Leve o código para a cópia pública com `tools/public_copy.sh`, envie e marque `vNÚMERO` (publica). Depois, confira com `PublishedTest`.
 
 O `tools/public_copy.sh` faz um commit só, recusa-se a levar o e-mail particular, a pasta pessoal ou endereços de sessões, e não envia nada.
 

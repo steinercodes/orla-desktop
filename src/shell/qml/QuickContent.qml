@@ -237,6 +237,8 @@ FocusScope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: levels.sliderWidth
                             label: qsTr("Volume")
+                            to: Sound.volumeLimit
+                            usual: 100
                             level: Sound.muted ? 0 : Sound.volume
                             onChosen: percent => Sound.volume = percent
                             onSettled: Sound.play("volume")

@@ -41,6 +41,13 @@ def wait_for(condition, what, timeout=30, pause=0.2):
     raise AssertionError(f"Not within {timeout} s: {what}")
 
 
+def sound_card(heard):
+    """Speakers and a microphone that go nowhere, or the speakers of the sound server around it. These come without a
+    microphone: nobody would expect to be recorded."""
+    return ["-audiodev", f"{'pipewire' if heard else 'none'},id=sound", "-device", "intel-hda",
+            "-device", f"{'hda-output' if heard else 'hda-duplex'},audiodev=sound"]
+
+
 class Picture:
     """What the monitor shows, as rows of red, green, blue and nothing."""
 
@@ -144,10 +151,10 @@ class Machine:
     "base".
 
     The usual card draws with the one of this computer, but forgets its pictures when the machine sleeps. "VGA" is a simple
-    one that remembers them; KWin then draws with the processor.
+    one that remembers them; KWin then draws with the processor. "heard" plays its sound outside.
     """
 
-    def __init__(self, disk=None, base=DISK, size=(1440, 900), show=False, card="virtio-vga-gl", options=()):
+    def __init__(self, disk=None, base=DISK, size=(1440, 900), show=False, heard=False, card="virtio-vga-gl", options=()):
         self.folder = Path(tempfile.mkdtemp(prefix="orla-vm-", dir=PLACE))
         self.desk = size  # Where the pointer goes: that of all the monitors together.
         self.monitor = None
@@ -175,7 +182,7 @@ class Machine:
             "-display", display,
             "-device", "qemu-xhci,id=usb", "-device", "usb-tablet", "-device", "virtio-keyboard-pci",
             "-netdev", f"user,id=net,hostfwd=tcp:127.0.0.1:{self.port}-:22", "-device", "virtio-net-pci,netdev=net,id=card",
-            "-audiodev", "none,id=sound", "-device", "intel-hda", "-device", "hda-duplex,audiodev=sound",
+            *sound_card(heard),
             # Sleep to memory. The watchdog of the board, that nobody feeds after it, would start the machine again.
             "-global", "ICH9-LPC.disable_s3=0", "-action", "watchdog=none",
             "-serial", f"file:{self.folder / 'serial.log'}", "-monitor", "none",

@@ -83,6 +83,17 @@
             document.querySelector(`[aria-label='Opções de ${page}']`).click()
             await drawn()
         }
+        if (what === "sound") {
+            // Under the outputs there is an option that the prototype did not have: spec 0044.
+            const last = document.querySelectorAll(".panel .qrow")[1]
+            const option = last.cloneNode(true)
+            const [text, note] = [...option.querySelectorAll("*")].filter((one) => one.children.length === 0 && one.textContent.trim() !== "" && !one.closest("svg"))
+            text.textContent = "Volume acima de 100%"
+            note.textContent = "Até 150%. O som pode distorcer"
+            option.querySelector("svg").innerHTML = '<path d="M12 5v14M5 12h14"/>'
+            last.after(option)
+            await drawn()
+        }
     }
     // The calendar with the notices, or three cards.
     const openNotices = async (what) => {
@@ -689,6 +700,17 @@
             bell.style.cssText = "height: auto; padding: 0; background: none"
             document.querySelector(".isl [data-anchor=cal]").append(bell)
         }
+        // On the next day the help went from the bar into the menu of the wave, and the lock, the accounts and the power into
+        // a button of their own, at the end.
+        const help = [...document.querySelectorAll(".isl button")].find((button) => button.textContent === "Ajuda")
+        if (help) {
+            help.style.display = "none"
+        }
+        const overview = document.querySelector(".isl [aria-label='Visão geral das janelas'], .dst > .ib")
+        const gear = overview.cloneNode(true)
+        gear.classList.add("gear")
+        gear.querySelector("path").setAttribute("d", window.Orla.I.gear)
+        overview.parentElement.append(gear)
         if (options.get("launcher")) {
             document.querySelector("[aria-label='Menu de aplicativos'].dk").click()
         }
@@ -746,7 +768,7 @@
                 area: ((r) => [r.x, r.y, r.w, r.h])(window.Orla.wm.rect(w)) })),
             desktops: visible(".ovt"), marks: visible(".ovm"), names: visible(".ovn"), add: visible(".ova"), cells: visible(".ov"),
             titles: visible(".ovl"), tools: visible(".os > .isl.glass"), tool: visible(".os > .isl.glass button"),
-            texts: visible(".strip .num, .strip .dim, .strip .nm"),
+            texts: visible(".strip .num, .strip .dim, .strip .nm"), gears: visible("button.gear"),
             states: visible("[data-anchor=quick]"), bells: [...document.querySelectorAll("button.bl svg")].map(rect), badges: visible(".bdg, button.bl .num"),
             times: visible("[data-anchor=cal]"), cards: visible(".tn"), rows: visible(".panel .app .scroll > div:not(.cap):not(.empty)"),
             days: visible(".panel[aria-label^=Calend] button.num"), openCalendar: visible(".panel[aria-label^=Calend] .btn"), quickTiles: visible(".panel > div:first-child > .tile"),

@@ -70,6 +70,7 @@ Window {
         active: Overview.requested
         onChanged: Overview.setPlaces(output, places())
     }
+    FocusKeeper { window: root }
     LayerSurface {
         id: surface
 

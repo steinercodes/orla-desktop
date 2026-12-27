@@ -315,6 +315,17 @@ private Q_SLOTS:
         search.setShowsHidden(true);
         QTRY_VERIFY(!search.isLoading());
         QCOMPARE(search.count(), 4);
+        // After something changed, the ones that are still there do not leave in the meantime.
+        QVERIFY(QFile::remove(m_home.path(u"home/lista/viagem/fundo/agua.png"_s)));
+        const QSignalSpy reset(&search, &QAbstractItemModel::modelReset);
+        search.look();
+        QCOMPARE(search.count(), 4);
+        QTRY_COMPARE(search.count(), 3);
+        QCOMPARE(reset.count(), 0);
+        write(u"viagem/agua nova.txt"_s);
+        search.look();
+        QTRY_COMPARE(search.count(), 4);
+        QVERIFY(namesOf(search).contains(u"agua nova.txt"_s));
         search.setText(u"nenhum"_s);
         QTRY_VERIFY(!search.isLoading());
         QCOMPARE(search.count(), 0);

@@ -18,6 +18,8 @@ Rectangle {
     property Picture front: first
 
     function change() {
+        // The one that would get the next picture may still be seen under the other.
+        appear.complete()
         const back = front === first ? second : first
         back.source = root.source
         root.reveal(back)

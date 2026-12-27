@@ -9,6 +9,8 @@ Glass {
     property string text: ""
     // Percent, or -1 when there is nothing to change.
     property int value: 0
+    // The bar is full there. What is above 100 has another color.
+    property int limit: 100
     property string unit: ""
     // Of the button that ends it. Without it there is none.
     property string stop: ""
@@ -70,10 +72,28 @@ Glass {
             color: Theme.fill2
 
             Rectangle {
-                width: parent.width * Math.max(0, Math.min(100, root.value)) / 100
+                width: parent.width * Math.max(0, Math.min(root.limit, root.value)) / root.limit
                 height: parent.height
                 radius: parent.radius
                 color: Theme.accent
+            }
+            Rectangle {
+                visible: root.limit > 100 && root.value > 100
+                x: parent.width * 100 / root.limit
+                width: parent.width * Math.min(root.limit, root.value) / root.limit - x
+                height: parent.height
+                topRightRadius: parent.radius
+                bottomRightRadius: parent.radius
+                color: Theme.danger
+            }
+            Rectangle {
+                visible: root.limit > 100
+                x: parent.width * 100 / root.limit - width / 2
+                y: (parent.height - height) / 2
+                width: Theme.sliderMarkWidth
+                height: Theme.sliderMarkHeight
+                radius: width / 2
+                color: Theme.ink3
             }
         }
     }

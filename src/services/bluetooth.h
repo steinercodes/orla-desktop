@@ -86,6 +86,7 @@ Q_SIGNALS:
     // What this object was asked for. The reason is "away", "refused", "blocked" or "other". The name is empty when it
     // is about Bluetooth itself.
     void joined(const QString &name);
+    void left(const QString &name);
     void failed(const QString &name, const QString &reason);
 
 private:

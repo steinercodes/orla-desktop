@@ -126,11 +126,11 @@ class ConsentTest(unittest.TestCase):
     def test_questions_wait_for_each_other(self):
         first, second = self.scene.client, self.scene.application()
         requests = [first.screenshot(interactive=True), second.screenshot(interactive=True)]
-        self.scene.dialog()
+        question = self.scene.dialog()
         self.scene.keyboard.press("escape")
         requests[0].wait()
         self.assertFalse(requests[1].answered())
-        self.scene.dialog()
+        self.scene.dialog(after=question["id"])
         self.scene.keyboard.press("escape")
         self.assertEqual(requests[1].wait()[0], CANCELLED)
 

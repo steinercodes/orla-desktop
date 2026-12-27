@@ -133,6 +133,8 @@ protected:
     // New ones, and new facts about the ones that are here.
     void put(const QList<FileEntry> &entries);
     void remove(const QList<QUrl> &urls);
+    // Only these, and those that are here already stay as they are.
+    void replace(const QList<FileEntry> &entries);
     void setLoading(bool loading);
 
 private:

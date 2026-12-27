@@ -5,9 +5,11 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMimeDatabase>
 #include <QStandardPaths>
+#include <qplatformdefs.h>
 
 using namespace Qt::StringLiterals;
 
@@ -97,6 +99,15 @@ QString nameOfType(const QString &mimeType)
     return name;
 }
 
+bool isSameFile(const QString &one, const QString &other)
+{
+    QT_STATBUF first;
+    QT_STATBUF second;
+    return QT_LSTAT(QFile::encodeName(one).constData(), &first) == 0 &&
+           QT_LSTAT(QFile::encodeName(other).constData(), &second) == 0 && first.st_dev == second.st_dev &&
+           first.st_ino == second.st_ino;
+}
+
 FileEntry fileEntry(const QFileInfo &info)
 {
     if (!info.exists() && !info.isSymLink()) {
@@ -131,7 +142,24 @@ FileEntry fileEntry(const QFileInfo &info)
 FileEntry fileEntry(const KFileItem &item)
 {
     if (item.isLocalFile()) {
-        return fileEntry(QFileInfo(item.localPath()));
+        FileEntry entry = fileEntry(QFileInfo(item.localPath()));
+        if (!entry.name.isEmpty() || !item.name().contains(QChar::ReplacementCharacter)) {
+            return entry;
+        }
+        // Its name was written in another way, by an old disc or by another system. Neither Qt nor KIO finds it by what
+        // is left of that name, but the person has to know that it is there.
+        entry = {.url = item.url(),
+                 .name = item.name(),
+                 .modified = item.time(KFileItem::ModificationTime),
+                 .hidden = item.isHidden()};
+        if (item.isDir()) {
+            setFolder(entry);
+        } else {
+            entry.size = static_cast<qint64>(item.size());
+            setType(entry);
+        }
+        entry.typeName = text(QT_TRANSLATE_NOOP("Orla::FileEntry", "Name that cannot be read"));
+        return entry;
     }
     // In the trash.
     FileEntry entry{.url = item.url(),

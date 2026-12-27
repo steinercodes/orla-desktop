@@ -15,7 +15,8 @@ namespace Orla
 {
 // What the session tells the lock screen, read by the program that guards the password. The shell only has the rights
 // of the account, so nothing of it is believed: what is too long, too big or of another kind stays out, and the lock
-// screen goes on without it. Nothing about the password ever goes to the shell.
+// screen goes on without it. Nothing about the password ever goes to the shell, only that an answer was refused, which
+// has a sound.
 class LockContent : public QObject
 {
     Q_OBJECT
@@ -88,7 +89,7 @@ public:
     }
 
     // One of "actions", or "media:toggle", "media:next" and "media:previous", or "notice:ID" for a notice to open when
-    // the session does. "notice:" gives up on it.
+    // the session does. "notice:" gives up on it. Or "refused", after a wrong password.
     Q_INVOKABLE void act(const QString &action);
 
     // Takes what the shell answered. Anything else leaves nothing.

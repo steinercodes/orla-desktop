@@ -32,6 +32,7 @@ FocusScope {
     property bool charging: false
     property bool quickOpen: false
     property bool calendarOpen: false
+    property bool sessionOpen: false
     // Notices that nobody read.
     property int unread: 0
     readonly property Item calendarButton: timeButton
@@ -69,6 +70,7 @@ FocusScope {
     signal overviewRequested()
     signal quickRequested(item: Item)
     signal calendarRequested(item: Item)
+    signal sessionRequested(item: Item)
     signal volumeStepped(step: int)
 
     // Where something of it is while it is not hidden.
@@ -390,7 +392,7 @@ FocusScope {
             readonly property real length: root.vertical ? implicitHeight : implicitWidth
 
             visible: root.metrics.joined
-            columns: root.vertical ? 1 : 4
+            columns: root.vertical ? 1 : 5
             spacing: Theme.dockStateSpacing
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter
@@ -487,6 +489,13 @@ FocusScope {
                         count: root.unread
                     }
                 }
+            }
+            IconButton {
+                symbol: "gear"
+                text: qsTr("Session and power")
+                checked: root.sessionOpen
+                Accessible.role: Accessible.ButtonMenu
+                onClicked: root.sessionRequested(this)
             }
         }
     }

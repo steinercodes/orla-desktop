@@ -18,6 +18,7 @@ TestCase {
     visible: true
 
     Component { id: spyType; SignalSpy {} }
+    Component { id: otherType; Window { width: 10; height: 10; visible: true; transientParent: null } }
     Component { id: panelType; CalendarContent { width: implicitWidth; height: implicitHeight } }
     Component { id: cardsType
         NoticeCards {
@@ -51,6 +52,16 @@ TestCase {
         verify(item)
         waitForRendering(item)
         return item
+    }
+    // Another window is in use while "action" happens, as when a program takes its notice back.
+    function meanwhile(action) {
+        const other = createTemporaryObject(otherType, suite)
+        other.requestActivate()
+        tryVerify(() => !suite.Window.active)
+        action()
+        wait(0)
+        suite.Window.window.requestActivate()
+        tryVerify(() => suite.Window.active)
     }
     function spyOn(target, signalName) {
         return createTemporaryObject(spyType, suite, { target: target, signalName: signalName })
@@ -138,11 +149,16 @@ TestCase {
         go(Qt.Key_Right, "24 de dezembro")
         go(Qt.Key_Right, "25 de dezembro")
         verify(outline(panel).includes("StaticText: Natal, feriado"), outline(panel).join("\n"))
-        // Another month, without changing the day.
-        keyClick(Qt.Key_PageDown)
+        // Another month, without changing the day, and the keyboard goes on from what is seen there.
+        go(Qt.Key_PageDown, "de janeiro")
         verify(outline(panel).includes("Heading: Janeiro de 2027"))
         verify(outline(panel).includes("StaticText: Natal, feriado"))
-        keyClick(Qt.Key_PageUp)
+        go(Qt.Key_PageDown, "de fevereiro")
+        go(Qt.Key_PageUp, "de janeiro")
+        go(Qt.Key_PageUp, "25 de dezembro")
+        go(Qt.Key_PageDown, "de janeiro")
+        const next = Number(focused().match(/(\d+) de janeiro/)[1]) + 1
+        go(Qt.Key_Right, `${next} de janeiro`)
         // The next time it begins at today.
         panel.reset()
         verify(outline(panel).includes("Heading: Hoje"))
@@ -239,6 +255,19 @@ TestCase {
         verify(NoticePreferences.quiet)
         verify(outline(panel).includes("StaticText: O modo Não perturbe está ligado."))
         verify(reader.read(named(panel, "Limpar avisos")).disabled)
+    }
+
+    function test_listByKeyboardMeanwhile() {
+        receive("Um", "Dois", "Três")
+        const panel = make(panelType)
+        named(panel, "Abrir Três").forceActiveFocus(Qt.TabFocusReason)
+        meanwhile(() => Notices.remove(rows(panel)[0].entry.id))
+        // Without the ring, which is the matter of the whole window.
+        compare(reader.read(suite.Window.activeFocusItem).name, "Abrir Dois")
+        // The list does not take the keyboard from what is beside it.
+        named(panel, "Não perturbe").forceActiveFocus(Qt.TabFocusReason)
+        meanwhile(() => Notices.remove(rows(panel)[0].entry.id))
+        compare(reader.read(suite.Window.activeFocusItem).name, "Não perturbe")
     }
 
     function test_clear() {

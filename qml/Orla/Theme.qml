@@ -220,6 +220,9 @@ QtObject {
     readonly property int sliderTrackHeight: 6
     readonly property int sliderKnobSize: 18
     readonly property real sliderPressedScale: 1.12
+    // Where the usual values of a slider end, when it goes on after them. Not in the design: spec 0044.
+    readonly property int sliderMarkWidth: 2
+    readonly property int sliderMarkHeight: 14
 
     // Segmented choice: .seg.
     readonly property int segmentHeight: 30
@@ -678,6 +681,9 @@ QtObject {
     readonly property int menuLineMargin: 5
     readonly property int menuLineInset: 8
     readonly property real menuDisabledOpacity: .4
+    // The prototype has no menu inside of another one. It waits as the panel of the layouts does, so that the pointer may
+    // cross other lines on its way.
+    readonly property int menuBranchDelay: layoutsLeaveDelay
     readonly property real popScale: .98
     readonly property int menuGap: 9
     readonly property int screenMargin: 8

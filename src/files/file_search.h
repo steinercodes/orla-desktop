@@ -44,6 +44,8 @@ public:
     }
     // Again, because something may have changed.
     Q_INVOKABLE void repeat();
+    // The same, without a pause and without taking away what is still there.
+    Q_INVOKABLE void look();
 
 Q_SIGNALS:
     void textChanged();
@@ -52,7 +54,7 @@ Q_SIGNALS:
     void firstChanged();
 
 private:
-    void begin();
+    void begin(bool isAnother);
     void setFirst(const QList<FileEntry> &entries);
 
     QString m_text;

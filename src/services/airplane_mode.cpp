@@ -33,7 +33,7 @@ AirplaneMode::AirplaneMode(Network *network, Bluetooth *bluetooth, const KShared
 {
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == m_preferences.name() && m_preferences.reload()) {
-            m_quiet = false;
+            m_wifiQuiet = m_bluetoothQuiet = false;
             m_patience.start();
             Q_EMIT changed();
         }
@@ -44,7 +44,7 @@ AirplaneMode::AirplaneMode(Network *network, Bluetooth *bluetooth, const KShared
     m_patience.setInterval(patience);
     // Another program turned something on, maybe before this one began, or a service refused.
     connect(&m_patience, &QTimer::timeout, this, [this] {
-        if (isOn() && !isQuiet()) {
+        if (isOn() && (m_network->isEnabled() || m_bluetooth->isEnabled())) {
             RadioPreferences next = m_preferences.values();
             next.airplane = false;
             save(next);
@@ -60,20 +60,23 @@ AirplaneMode *AirplaneMode::create(QQmlEngine *engine, QJSEngine *)
                             AppearanceSettings::openConfig(), engine);
 }
 
-bool AirplaneMode::isQuiet() const
-{
-    return !m_network->isEnabled() && !m_bluetooth->isEnabled();
-}
-
 void AirplaneMode::look()
 {
     if (!isOn()) {
         return;
     }
-    if (isQuiet()) {
-        m_quiet = true;
-    } else if (m_quiet) {
+    const auto wasChosen = [](bool available, bool enabled, bool &quiet) {
+        const bool chosen = quiet && enabled;
+        quiet = available && !enabled;
+        return chosen;
+    };
+    const bool wifi = wasChosen(m_network->isAvailable(), m_network->isEnabled(), m_wifiQuiet);
+    const bool bluetooth = wasChosen(m_bluetooth->isAvailable(), m_bluetooth->isEnabled(), m_bluetoothQuiet);
+    if (wifi || bluetooth) {
         setOn(false);
+    } else if ((m_network->isEnabled() || m_bluetooth->isEnabled()) && !m_patience.isActive()) {
+        // One that appeared like that, which is not what the person asked now.
+        m_patience.start();
     }
 }
 
@@ -84,7 +87,7 @@ void AirplaneMode::setOn(bool on)
     }
     RadioPreferences next = m_preferences.values();
     next.airplane = on;
-    m_quiet = false;
+    m_wifiQuiet = m_bluetoothQuiet = false;
     if (on) {
         next.wifi = m_network->isEnabled();
         next.bluetooth = m_bluetooth->isEnabled();

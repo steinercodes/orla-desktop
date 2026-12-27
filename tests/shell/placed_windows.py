@@ -21,11 +21,11 @@ class PlacedWindows(ShellTest):
     def check_area(self, window, expected, description="its place", distance=1):
         wait_for(lambda: near(self.area(window), expected, distance), f"{description}: {expected}, not {self.area(window)}", 5)
 
-    def grab(self, window, *point):
-        """Drags it by the title to this point, and holds it there."""
+    def grab(self, window, *point, part=1 / 3):
+        """Drags it by this part of the title to this point, and holds it there."""
         self.scene.in_window(window, "workspace.activeWindow = w; workspace.raiseWindow(w)")
         x, y, width, _ = self.area(window)
-        start = x + width / 3, y + 12
+        start = x + width * part, y + 12
         self.pointer.move(*start)
         self.pause(0.1)
         self.pointer.press()

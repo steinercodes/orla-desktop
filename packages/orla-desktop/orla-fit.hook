@@ -16,6 +16,8 @@ Target = libpipewire
 Target = libxcrypt
 Target = mpfr
 Target = polkit-qt6
+Target = qt6-base
+Target = qt6-declarative
 Target = taglib
 
 [Action]

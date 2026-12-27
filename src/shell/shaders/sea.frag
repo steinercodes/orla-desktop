@@ -108,7 +108,8 @@ void main()
         // The path of the light on the water.
         float far = max(point.y - HORIZON + level, 0.0);
         float width = 0.045 + 0.42 * far;
-        float path = exp(-pow((point.x - light.x) / width, 2.0));
+        float aside = (point.x - light.x) / width;
+        float path = exp(-aside * aside);
         float ripple = sin(point.y * (300.0 - 170.0 * near) + sin(point.x * 13.0 + phase * 0.8 + number) * 2.4 - phase * 1.7);
         water += warm.rgb * path * mix(0.09, smoothstep(0.45, 1.0, ripple) * 0.3, fine) * exp(-far * 3.2) * mix(1.0, 0.7, night);
 

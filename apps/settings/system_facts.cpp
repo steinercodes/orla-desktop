@@ -29,6 +29,16 @@ QString SystemFacts::version()
     return QStringLiteral(ORLA_VERSION);
 }
 
+QString SystemFacts::homepage()
+{
+    return QStringLiteral(ORLA_HOMEPAGE);
+}
+
+QString SystemFacts::creator()
+{
+    return u"Steiner"_s;
+}
+
 QString SystemFacts::product()
 {
     return QSysInfo::prettyProductName();

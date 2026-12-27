@@ -10,7 +10,10 @@ T.AbstractButton {
     property string keys: ""
     property bool danger: false
     property bool followsPointer: true
-    readonly property bool lit: activeFocus && enabled
+    // It has a menu of its own beside it, which may be open.
+    property bool branches: false
+    property bool opened: false
+    readonly property bool lit: (activeFocus || opened) && enabled
 
     function follow() {
         if (hovered && followsPointer) {
@@ -19,12 +22,12 @@ T.AbstractButton {
     }
 
     implicitWidth: 2 * Theme.menuItemPadding + Theme.iconSize + Theme.menuItemGap + Math.ceil(label.implicitWidth)
-        + Theme.menuItemGap + Math.ceil(hint.implicitWidth)
+        + Theme.menuItemGap + (branches ? Theme.iconSize : Math.ceil(hint.implicitWidth))
     implicitHeight: Theme.menuItemHeight
     hoverEnabled: true
     opacity: enabled ? 1 : Theme.menuDisabledOpacity
     layer.enabled: !enabled
-    Accessible.role: checkable ? Accessible.CheckBox : Accessible.MenuItem
+    Accessible.role: branches ? Accessible.ButtonMenu : checkable ? Accessible.CheckBox : Accessible.MenuItem
     Accessible.name: text
     Accessible.description: keys
     Accessible.checkable: checkable
@@ -50,7 +53,7 @@ T.AbstractButton {
             id: label
 
             x: Theme.menuItemPadding + Theme.iconSize + Theme.menuItemGap
-            width: hint.x - Theme.menuItemGap - x
+            width: (root.branches ? arrow.x : hint.x) - Theme.menuItemGap - x
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
             color: root.lit ? Theme.accentInk : root.danger ? Theme.danger : Theme.ink
@@ -67,6 +70,16 @@ T.AbstractButton {
             tabularDigits: true
             color: root.lit ? Theme.accentInk : Theme.frameInk3
             Accessible.ignored: true
+        }
+        Icon {
+            id: arrow
+
+            x: parent.width - Theme.menuItemPadding - width
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.branches
+            name: "right"
+            iconSize: Theme.iconSize
+            iconColor: root.lit ? Theme.accentInk : Theme.frameInk3
         }
     }
 }

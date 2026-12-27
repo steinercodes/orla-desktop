@@ -17,7 +17,7 @@ endforeach()
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
 qt_add_executable(tst_appearance tst_appearance.cpp)
 target_compile_definitions(tst_appearance PRIVATE ORLA_DATA_DIR="${PROJECT_SOURCE_DIR}/dados")
-target_link_libraries(tst_appearance PRIVATE orla_settings Qt6::Test)
+target_link_libraries(tst_appearance PRIVATE orla_settings Qt6::DBus Qt6::Test)
 add_test(NAME appearance
     COMMAND ${DBUS_RUN_SESSION} --config-file=${PROJECT_SOURCE_DIR}/tools/nested-session-bus.conf
         -- $<TARGET_FILE:tst_appearance>

@@ -27,7 +27,7 @@ FileSearch::FileSearch(QObject *parent) : FileList(parent)
 {
     m_pause.setSingleShot(true);
     m_pause.setInterval(pauseOfWriting);
-    connect(&m_pause, &QTimer::timeout, this, &FileSearch::begin);
+    connect(&m_pause, &QTimer::timeout, this, [this] { begin(true); });
     connect(this, &FileList::showsHiddenChanged, this, &FileSearch::repeat);
     connect(this, &FileList::filterChanged, this, &FileSearch::repeat);
 }
@@ -83,10 +83,22 @@ void FileSearch::setFirst(const QList<FileEntry> &entries)
     }
 }
 
-void FileSearch::begin()
+void FileSearch::look()
 {
-    clearEntries();
-    m_work = std::jthread([this, round = m_round, folder = m_folder.toLocalFile(), hidden = showsHidden(),
+    if (isLoading()) {
+        repeat();
+    } else if (!m_text.trimmed().isEmpty() && m_folder.isLocalFile()) {
+        ++m_round;
+        begin(false);
+    }
+}
+
+void FileSearch::begin(bool isAnother)
+{
+    if (isAnother) {
+        clearEntries();
+    }
+    m_work = std::jthread([this, isAnother, round = m_round, folder = m_folder.toLocalFile(), hidden = showsHidden(),
                            limit = m_limit, filter = filter(), onlyFolders = showsOnlyFolders(),
                            wanted = folded(m_text.trimmed())](const std::stop_token &stop) {
         QList<FileEntry> found;
@@ -96,9 +108,9 @@ void FileSearch::begin()
         const auto send = [&](bool isLast) {
             QMetaObject::invokeMethod(
                 this,
-                [this, round, found, isLast, isCut = total >= limit] {
+                [this, isAnother, round, found, isLast, isCut = total >= limit] {
                     if (round == m_round) {
-                        put(found);
+                        isAnother ? put(found) : replace(found);
                         if (isLast || count() > m_first.size()) {
                             QList<FileEntry> first;
                             for (int row = 0; row < count(); ++row) {
@@ -120,7 +132,7 @@ void FileSearch::begin()
                 found.append(fileEntry(info));
                 ++total;
             }
-            if (!found.isEmpty() && time.elapsed() >= often) {
+            if (isAnother && !found.isEmpty() && time.elapsed() >= often) {
                 send(false);
             }
             return total < limit;
@@ -176,14 +188,7 @@ void RecentFiles::look()
                     if (round != m_round) {
                         return;
                     }
-                    QList<QUrl> gone;
-                    for (int row = 0; row < count(); ++row) {
-                        if (!std::ranges::contains(entries, entry(row).url, &FileEntry::url)) {
-                            gone.append(entry(row).url);
-                        }
-                    }
-                    remove(gone);
-                    put(entries);
+                    replace(entries);
                     setLoading(false);
                 },
                 Qt::QueuedConnection);

@@ -1,4 +1,5 @@
 #include "night_light.h"
+#include "time_zone.h"
 
 #include <KSharedConfig>
 
@@ -32,6 +33,7 @@ private Q_SLOTS:
     void toggles();
     void refusesDamage();
     void reachesTheCompositor();
+    void anotherZone();
     void ownPlaceOfTheCompositor();
 };
 
@@ -127,6 +129,11 @@ void NightLightTest::refusesDamage()
     light.setTo(u""_s);
     QCOMPARE(light.from(), u"18:00"_s);
     QCOMPARE(light.to(), u"06:00"_s);
+    // As a person writes it.
+    light.setFrom(u"7:30"_s);
+    light.setTo(u"8h"_s);
+    QCOMPARE(light.from(), u"07:30"_s);
+    QCOMPARE(light.to(), u"08:00"_s);
     QSignalSpy failures(&light, &NightLight::saveFailed);
     light.setWarmth(101);
     QCOMPARE(light.warmth(), 45);
@@ -150,6 +157,24 @@ void NightLightTest::reachesTheCompositor()
     QCOMPARE(stored("NightTemperature"), u"3000"_s);
     keeper.setProperty("active", false);
     QCOMPARE(stored("Active"), u"false"_s);
+    // The session before ended at night. Now nothing is different from what a new one begins with.
+    keeper.setProperty("active", true);
+    keeper.setProperty("temperature", 4475);
+    QCOMPARE(stored("Active"), u"true"_s);
+    const NightLightKeeper next;
+    QTRY_COMPARE(stored("Active"), u"false"_s);
+}
+
+// Somebody travels with the session open.
+void NightLightTest::anotherZone()
+{
+    QDateTime now(QDate(2026, 12, 27), QTime(16, 0));
+    NightLight light(emptyConfig(), nullptr, [&now] { return now; });
+    light.setScheduled(true);
+    QVERIFY(!light.isActive());
+    now = QDateTime(QDate(2026, 12, 28), QTime(4, 0));
+    Q_EMIT TimeZone::ofThisComputer().changed();
+    QVERIFY(light.isActive());
 }
 
 void NightLightTest::ownPlaceOfTheCompositor()

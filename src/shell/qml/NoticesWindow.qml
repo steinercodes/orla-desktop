@@ -11,6 +11,7 @@ Window {
     required property string output
     required property screenLayout metrics
     readonly property alias layerSurface: surface
+    readonly property bool wanted: surface.ready && !surface.rehearsing && Notices.cardCount > 0
 
     signal opened(notice: notice)
     signal chosen(notice: notice, action: string)
@@ -18,7 +19,7 @@ Window {
     title: qsTr("Notices")
     color: "transparent"
     flags: Qt.FramelessWindowHint
-    visible: surface.ready && !surface.rehearsing && Notices.cardCount > 0
+    visible: wanted
     onVisibleChanged: {
         if (!visible) {
             Notices.held = false
@@ -35,6 +36,7 @@ Window {
         edges: Qt.TopEdge | Qt.BottomEdge | Qt.RightEdge
         thickness: content.implicitWidth + Theme.shadowRoom
     }
+    WindowReturn { window: root; wanted: root.wanted }
     WindowShape {
         window: root
         input: content.areas

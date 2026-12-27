@@ -60,6 +60,7 @@ TestCase {
     }
     function cleanup() {
         Appearance.textScale = 100
+        Sound.amplified = false
     }
 
     function make(type, properties) {
@@ -258,6 +259,51 @@ TestCase {
         keyClick(Qt.Key_Right)
         tryVerify(() => !Sound.muted && services.volumeOf("orla.speakers") === 1)
     }
+    // Spec 0044: above 100%, when the person wants it.
+    function test_volumeAboveTheUsual() {
+        const panel = make(panelType)
+        const slider = named(panel, "Volume")
+        compare([slider.to, slider.goesOn], [100, false])
+        click(named(panel, "Opções de som"))
+        const option = named(panel, "Volume acima de 100%")
+        compare(option.Accessible.role, Accessible.CheckBox)
+        verify(!reader.read(option).checked)
+        click(option)
+        tryVerify(() => reader.read(option).checked)
+        verify(Sound.amplified)
+        click(named(panel, "Voltar"))
+        compare([slider.to, slider.goesOn, slider.value], [150, true, 60])
+        // With the pointer it stops at the mark, and a bit after it goes on.
+        mousePress(slider, slider.width / 2, slider.height / 2)
+        mouseMove(slider, slider.markPosition - 6, slider.height / 2)
+        mouseMove(slider, slider.markPosition + 2, slider.height / 2)
+        compare(slider.value, 100)
+        tryVerify(() => services.volumeOf("orla.speakers") === 100)
+        mouseMove(slider, slider.width - 1, slider.height / 2)
+        compare(slider.value, 150)
+        mouseRelease(slider, slider.width - 1, slider.height / 2)
+        tryVerify(() => services.volumeOf("orla.speakers") === 150)
+        // Where it is released is where it was seen, also a bit beside the mark.
+        for (const place of [slider.markPosition + 3, slider.markPosition - 3]) {
+            mousePress(slider, slider.width / 2, slider.height / 2)
+            mouseMove(slider, slider.markPosition - 20, slider.height / 2)
+            mouseMove(slider, place, slider.height / 2)
+            compare(slider.value, 100)
+            mouseRelease(slider, place, slider.height / 2)
+            compare(slider.value, 100)
+            tryVerify(() => services.volumeOf("orla.speakers") === 100)
+        }
+        // By keyboard, every value.
+        slider.forceActiveFocus(Qt.TabFocusReason)
+        services.pactl(["set-sink-volume", "orla.speakers", "100%"])
+        tryCompare(slider, "value", 100)
+        keyClick(Qt.Key_Right)
+        tryVerify(() => services.volumeOf("orla.speakers") === 101)
+        compare(reader.read(slider).description, "101%")
+        Sound.amplified = false
+        tryVerify(() => services.volumeOf("orla.speakers") === 100)
+        compare([slider.to, slider.value], [100, 100])
+    }
     function test_brightness() {
         const panel = make(panelType, { brightness: 50 })
         const chosen = spyOn(panel, "brightnessChosen")
@@ -280,7 +326,7 @@ TestCase {
         keyClick(Qt.Key_Return)
         compare(focused().name, "Voltar")
         compare(outline(panel), ["Button: Voltar", "Heading: Som", "Grouping: Saída", "RadioButton: Alto-falantes (simulados)",
-            "RadioButton: Monitor (simulado)", "Grouping: Volume por aplicativo", "StaticText: Tocador", "Slider: Tocador",
+            "RadioButton: Monitor (simulado)", "CheckBox: Volume acima de 100%", "Grouping: Volume por aplicativo", "StaticText: Tocador", "Slider: Tocador",
             "StaticText: Avisos e sistema", "Slider: Avisos e sistema", "Grouping: Microfone", "CheckBox: Microfone (simulado)",
             "Slider: Microfone (simulado)", "Button: Ajustes de som"])
         verify(reader.read(named(panel, "Alto-falantes (simulados)")).checked)
@@ -291,6 +337,8 @@ TestCase {
         tryVerify(() => Sound.output.id === "orla.monitor")
         verify(reader.read(named(panel, "Monitor (simulado)")).checked)
         verify(!reader.read(named(panel, "Alto-falantes (simulados)")).checked)
+        keyClick(Qt.Key_Tab)
+        compare(focused().name, "Volume acima de 100%")
         // A program, by keyboard.
         keyClick(Qt.Key_Tab)
         compare(focused().name, "Tocador")

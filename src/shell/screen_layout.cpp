@@ -21,6 +21,9 @@ Arrangement smallArrangement(const Arrangement &wanted)
     return arrangement;
 }
 
+// What the button of the session takes in the dock, with its spacing. The prototype does not have it.
+constexpr int sessionButton = 34 + 3;
+
 // The space that the dock keeps for the state of the system when there is no bar.
 struct StatusSpace {
     int length;
@@ -29,7 +32,7 @@ struct StatusSpace {
 
 StatusSpace statusSpace(const ScreenLayout &layout)
 {
-    const int length = !layout.joined ? 0 : layout.vertical ? 200 : 330;
+    const int length = !layout.joined ? 0 : (layout.vertical ? 200 : 330) + sessionButton;
     return {.length = length,
             .centered = length > 0 && layout.dockStyle == "edge"_L1 && layout.dockAlignment == "center"_L1};
 }

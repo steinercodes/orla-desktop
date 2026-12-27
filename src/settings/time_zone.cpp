@@ -4,7 +4,6 @@
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QPointer>
-#include <QQmlEngine>
 
 #include <ctime>
 
@@ -21,13 +20,6 @@ TimeZone &TimeZone::ofThisComputer()
         one->setParent(QCoreApplication::instance());
     }
     return *one;
-}
-
-TimeZone *TimeZone::create(QQmlEngine *, QJSEngine *)
-{
-    TimeZone *one = &ofThisComputer();
-    QQmlEngine::setObjectOwnership(one, QQmlEngine::CppOwnership);
-    return one;
 }
 
 // Without a word to the service, which does not have to start for this.

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // A menu: .menu of design/orla-kit.css. Each item is { label, symbol, keys, checked, danger, disabled, run }, or
-// { separator: true }.
+// { separator: true }. One with "items" has a menu of its own, which whoever shows this one opens beside its line.
 FocusScope {
     id: root
 
@@ -13,8 +13,12 @@ FocusScope {
     property bool followsPointer: true
     // With more than fits in it, the menu scrolls.
     property real maximumHeight: Infinity
+    // The line whose own menu is open, or -1.
+    property int openBranch: -1
 
     signal chosen(item: var)
+    signal marked(index: int, byKeyboard: bool)
+    signal branchRequested(index: int, byKeyboard: bool)
 
     function move(step) {
         const count = buttons.count
@@ -36,6 +40,15 @@ FocusScope {
     function mark(line) {
         line.forceActiveFocus(Qt.TabFocusReason)
         view.contentY = Math.max(line.y + line.height - view.height, Math.min(line.y, view.contentY))
+    }
+    function markAt(index) {
+        ignorePointer()
+        mark(buttons.itemAt(index) as Line)
+    }
+    // Where a line is in this menu.
+    function placeOf(index) {
+        const line = buttons.itemAt(index)
+        return line.mapToItem(root, Qt.rect(0, 0, line.width, line.height))
     }
     function ignorePointer() {
         followsPointer = false
@@ -76,7 +89,9 @@ FocusScope {
         id: line
 
         required property var modelData
+        required property int index
         readonly property bool isButton: !modelData.separator
+        readonly property bool branches: modelData.items !== undefined
         readonly property real wanted: button.implicitWidth
 
         enabled: isButton && !modelData.disabled
@@ -96,7 +111,26 @@ FocusScope {
             checked: line.modelData.checked ?? false
             danger: line.modelData.danger ?? false
             followsPointer: root.followsPointer
-            onClicked: root.chosen(line.modelData)
+            branches: line.branches
+            opened: root.openBranch === line.index
+            onActiveFocusChanged: {
+                if (activeFocus) {
+                    root.marked(line.index, visualFocus)
+                }
+            }
+            onClicked: {
+                if (line.branches) {
+                    root.branchRequested(line.index, visualFocus)
+                } else {
+                    root.chosen(line.modelData)
+                }
+            }
+            Keys.onRightPressed: event => {
+                event.accepted = line.branches
+                if (line.branches) {
+                    root.branchRequested(line.index, true)
+                }
+            }
         }
         Rectangle {
             visible: !line.isButton

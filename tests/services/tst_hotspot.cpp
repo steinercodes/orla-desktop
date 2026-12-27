@@ -21,6 +21,7 @@ private Q_SLOTS:
     void makesTheNetwork();
     void keepsThePassword();
     void refused();
+    void endsBeforeItWorks();
     void changesHisMind();
     void passwords();
 
@@ -136,6 +137,17 @@ void HotspotTest::refused()
     m_hotspot->setOn(true);
     QTRY_COMPARE(m_failed->count(), 1);
     QCOMPARE(m_failed->first().first().toString(), u"permission"_s);
+    QVERIFY(!m_hotspot->isOn());
+}
+
+// As when the program that gives the addresses is not installed: the service only knows it after it accepted.
+void HotspotTest::endsBeforeItWorks()
+{
+    begin();
+    m_system->tell({u"network"_s, u"fail"_s, u"17"_s});
+    m_hotspot->setOn(true);
+    QTRY_COMPARE(m_failed->count(), 1);
+    QCOMPARE(m_failed->first().first().toString(), u"other"_s);
     QVERIFY(!m_hotspot->isOn());
 }
 

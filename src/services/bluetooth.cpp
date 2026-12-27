@@ -295,7 +295,13 @@ void Bluetooth::disconnectFrom(const QString &id)
     if (m_steps.remove(id) > 0) {
         read();
     }
-    (void)m_tree.call(id, deviceInterface, pairing ? u"CancelPairing"_s : u"Disconnect"_s);
+    const BluetoothDevice before = device(id);
+    whenAnswered(m_tree.call(id, deviceInterface, pairing ? u"CancelPairing"_s : u"Disconnect"_s), this,
+                 [this, before](const QDBusPendingCall &answer) {
+                     if (before.connected && !answer.isError()) {
+                         Q_EMIT left(before.name);
+                     }
+                 });
 }
 
 void Bluetooth::forget(const QString &id)

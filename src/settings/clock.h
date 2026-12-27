@@ -9,6 +9,8 @@ namespace Orla
 {
 // "09:41", or "9:41 AM".
 [[nodiscard]] QString clockText(QTime time, bool hours24, bool seconds = false);
+// What a person writes for an hour: "15:00", "7:30", "15h", "15h30", "1530", "3 pm". Not valid for anything else.
+[[nodiscard]] QTime timeFrom(const QString &text);
 
 // The time as the design writes it. It wakes up only when the text changes, and at once when the clock of the system is
 // set, the computer wakes up or it comes to be in another time zone.

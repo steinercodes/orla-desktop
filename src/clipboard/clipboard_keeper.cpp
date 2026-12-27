@@ -14,6 +14,9 @@ namespace Orla
 namespace
 {
 constexpr auto secretMark = "x-kde-passwordManagerHint"_L1;
+// The lock screen puts it in the place of what was copied, and takes it away when it ends. What was there comes back
+// then.
+constexpr auto lockMark = "x-kde-lockscreen"_L1;
 
 // Text in every form, the names of files, and whether they were cut.
 bool isWords(const QString &format)
@@ -51,7 +54,7 @@ ClipboardKeeper::~ClipboardKeeper() = default;
 void ClipboardKeeper::look()
 {
     const QMimeData *data = m_clipboard.mimeData(QClipboard::Clipboard);
-    if (data && data == m_given) {
+    if (data && (data == m_given || data->hasFormat(lockMark))) {
         return;
     }
     if (data && !data->formats().isEmpty()) {

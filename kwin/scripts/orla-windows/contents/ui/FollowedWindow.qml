@@ -14,7 +14,7 @@ Item {
     // The part of the work area of its monitor that it has, or null.
     property var place: null
     property string output: ""
-    // Its rectangle without a place, where it goes back to.
+    // Its rectangle without a place, where it goes back to. Always there while it has a place.
     property var free: null
     // It had a place when it was maximized. KWin would give it that rectangle back, and not the one without a place.
     property bool returnsToFree: false
@@ -78,6 +78,10 @@ Item {
         const target = screen ?? window.output
         window.minimized = false
         if (wanted === Rules.maximized) {
+            // KWin maximizes it where its middle is, which may still be on the other monitor.
+            if (target !== window.output) {
+                Compositor.Workspace.sendClientToScreen(window, target)
+            }
             window.setMaximize(true, true)
         } else {
             settle(wanted, target)
@@ -95,6 +99,7 @@ Item {
         } else if (!place) {
             free = rectOf(window.frameGeometry)
         }
+        free = free ?? Rules.middle(desk.workArea(screen))
         place = wanted.slice()
         output = screen.name
         apply()
@@ -150,7 +155,7 @@ Item {
         const pointer = Compositor.Workspace.cursorPos
         const screen = Compositor.Workspace.screenAt(pointer)
         const wanted = desk.snaps && canTakePlace() ? Rules.placeUnder(pointer, screen.geometry) : null
-        if (JSON.stringify(wanted) !== JSON.stringify(drop?.place ?? null)) {
+        if (JSON.stringify(wanted) !== JSON.stringify(drop?.place ?? null) || (drop && drop.screen !== screen)) {
             drop = wanted ? { place: wanted, screen: screen } : null
             desk.preview(drop)
         }

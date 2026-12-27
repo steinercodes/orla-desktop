@@ -89,9 +89,9 @@ class PortalScene:
         self.session.evaluate("workspace.activeWindow = workspace.stackingOrder.find("
                               f"w => w.internalId.toString() === '{window['id']}')")
 
-    def dialog(self):
-        """The question of our own backend, once it accepts answers."""
-        found = wait_for(self._questions, "consent dialog")
+    def dialog(self, after=None):
+        """The question of our own backend, once it accepts answers. The one after another, when there was one."""
+        found = wait_for(lambda: [window for window in self._questions() if window["id"] != after], "consent dialog")
         time.sleep(ACCEPT_DELAY)
         return found[0]
 

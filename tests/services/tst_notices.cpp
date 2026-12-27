@@ -148,6 +148,7 @@ private Q_SLOTS:
     void forTheLockScreen();
     void quiet();
     void mutedSender();
+    void manySenders();
     void whoSent();
     void programThatEnds();
     void pictures();
@@ -548,13 +549,30 @@ void NoticesTest::mutedSender()
     other.send({.title = u"Mensagem"_s});
     QCOMPARE(cards(), QStringList{u"Mensagem"_s});
     QCOMPARE(titles().size(), 2);
-    QCOMPARE(m_preferences->known(), QStringList({u"name:Loja"_s, u"name:Correio"_s}));
+    QTRY_COMPARE(m_preferences->known(), QStringList({u"name:Loja"_s, u"name:Correio"_s}));
     // It is still so in the next session.
     const KConfig file(u"orla-notices-testrc"_s, KConfig::SimpleConfig);
     QCOMPARE(NoticeChoices::read(file.group(u"Notices"_s)).muted, QStringList{u"name:Loja"_s});
     m_preferences->setMuted(u"name:Loja"_s, false);
     loud.send({.title = u"Mais uma"_s});
     QCOMPARE(cards().first(), u"Mais uma"_s);
+}
+
+// One that has another name each time does not write each time, nor take the applications out of the list.
+void NoticesTest::manySenders()
+{
+    m_preferences->meet(u"org.orla.Notes.desktop"_s);
+    QSignalSpy changed(m_preferences.get(), &NoticePreferences::changed);
+    for (int i = 0; i < 150; ++i) {
+        m_preferences->meet(u"name:Cópia %1"_s.arg(i));
+        if (i == 60) {
+            QTRY_COMPARE(changed.count(), 1);
+        }
+    }
+    QTRY_COMPARE(changed.count(), 2);
+    QCOMPARE(m_preferences->known().size(), 100);
+    QCOMPARE(m_preferences->known().first(), u"org.orla.Notes.desktop"_s);
+    QCOMPARE(m_preferences->known().last(), u"name:Cópia 149"_s);
 }
 
 void NoticesTest::whoSent()
@@ -651,6 +669,27 @@ void NoticesTest::pictures()
         QCOMPARE(picture.size(), QSize(128, 64));
         QCOMPARE(picture.pixelColor(64, 32), QColor(200, 30, 40));
     }
+    // One that takes several frames to read comes a moment later, and only for its own notice.
+    const QString screen = m_folder->filePath(u"tela.png"_s);
+    QVERIFY(large.scaled(8000, 4000).save(screen));
+    const uint number = program.send({.title = u"6"_s, .hints = {{u"image-path"_s, screen}}});
+    QVERIFY(notice(u"6"_s).picture.isEmpty());
+    QTRY_VERIFY(!notice(u"6"_s).picture.isEmpty());
+    const Notice shown = notice(u"6"_s);
+    QCOMPARE(m_notices->picture(shown.id).size(), QSize(128, 64));
+    QCOMPARE(std::ranges::find(m_notices->cards()->items(), shown.id, &Notice::id)->picture, shown.picture);
+    // The old one stays until there is another one.
+    program.send({.title = u"6"_s, .replaced = number, .icon = screen});
+    QCOMPARE(notice(u"6"_s).picture, shown.picture);
+    QTRY_VERIFY(notice(u"6"_s).picture != shown.picture);
+    program.send({.title = u"6"_s, .replaced = number, .icon = screen});
+    program.send({.title = u"6"_s, .replaced = number});
+    QTest::qWait(300);
+    QVERIFY(notice(u"6"_s).picture.isEmpty() && m_notices->picture(shown.id).isNull());
+    // The last row of the standard ends with its last pixel, and not with what completes it.
+    PictureData narrow{.width = 33, .height = 33, .row = 100, .bytes = QByteArray(100 * 32 + 99, '\x7f')};
+    program.send({.title = u"7"_s, .hints = {{u"image-data"_s, QVariant::fromValue(narrow)}}});
+    QCOMPARE(m_notices->picture(notice(u"7"_s).id).size(), QSize(33, 33));
     // It goes away together with its notice.
     const QString id = notice(u"1"_s).id;
     m_notices->remove(id);
@@ -740,8 +779,11 @@ void NoticesTest::history()
     QCOMPARE(after.at, before.at);
     QCOMPARE(after.body, u"Use <b>\nagora"_s);
     QVERIFY(after.read && after.actions.isEmpty());
-    // The numbers of the programs begin again, and do not reach those of before.
-    QCOMPARE(program.send({.title = u"Nova"_s, .replaced = 1}), 1);
+    // The numbers of the programs begin again, and do not reach those of before, nor those that a program still knows
+    // from a shell that ended.
+    const uint number = program.send({.title = u"Nova"_s, .replaced = 1});
+    QVERIFY(number > 1000);
+    QCOMPARE(program.send({.title = u"Nova"_s, .replaced = number}), number);
     QCOMPARE(titles().size(), 4);
     m_notices->clear();
     QVERIFY(!QFile::exists(file));
@@ -782,7 +824,7 @@ void NoticesTest::many()
 {
     open(true);
     Program program(u"Insistente"_s);
-    QCOMPARE(program.send({.title = u"Primeiro"_s}), 1);
+    program.send({.title = u"Primeiro"_s});
     const QString body(5000, u'x');
     QElapsedTimer time;
     time.start();

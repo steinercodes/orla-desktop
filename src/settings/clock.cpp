@@ -2,12 +2,30 @@
 
 #include "time_zone.h"
 
+#include <QRegularExpression>
 #include <QTimeZone>
 
 using namespace Qt::StringLiterals;
 
 namespace Orla
 {
+QTime timeFrom(const QString &text)
+{
+    static const QRegularExpression shape(uR"(^(\d{1,2})(?:[:h.]?(\d\d)|h)?(?:min|m)?(am|pm)?$)"_s);
+    const auto parts = shape.match(text.toLower().remove(u' '));
+    if (!parts.hasMatch()) {
+        return {};
+    }
+    int hour = parts.captured(1).toInt();
+    if (const QString half = parts.captured(3); !half.isEmpty()) {
+        if (hour < 1 || hour > 12) {
+            return {};
+        }
+        hour = hour % 12 + (half == "pm"_L1 ? 12 : 0);
+    }
+    return {hour, parts.captured(2).toInt()};
+}
+
 QString clockText(QTime time, bool hours24, bool seconds)
 {
     const QString format =

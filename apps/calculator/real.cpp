@@ -204,6 +204,13 @@ Real Real::factorial(unsigned long value)
     return result;
 }
 
+Real Real::nearestInteger() const
+{
+    Real result;
+    mpfr_rint(result.m_value, m_value, MPFR_RNDN);
+    return result;
+}
+
 unsigned long Real::toInteger() const
 {
     return mpfr_get_ui(m_value, nearest);

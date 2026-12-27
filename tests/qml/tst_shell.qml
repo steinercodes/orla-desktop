@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import Orla
+import Orla.Services
 import Orla.Settings
 import Orla.Shell
 
@@ -143,14 +144,14 @@ TestCase {
     function test_barIsReadAndUsedByKeyboard() {
         const bar = make(barType)
         compare(reader.read(bar).role, "ToolBar")
-        compare(outline(bar), ["ButtonMenu: Menu do Orla", "ButtonMenu: Alacritty", "ButtonMenu: Ir", "ButtonMenu: Janela", "ButtonMenu: Ajuda",
+        compare(outline(bar), ["ButtonMenu: Menu do Orla", "ButtonMenu: Alacritty", "ButtonMenu: Ir", "ButtonMenu: Janela",
             "ButtonMenu: Calendário e avisos", "Grouping: Áreas de trabalho", "RadioButton: One", "RadioButton: Two",
-            "Button: Visão geral das janelas", "ButtonMenu: Ajustes rápidos"])
+            "Button: Visão geral das janelas", "ButtonMenu: Ajustes rápidos", "ButtonMenu: Sessão e energia"])
         compare(reader.read(bar.calendarButton).description, "ter, 22 de dez, 09:41")
         const menus = spyOn(bar, "menuRequested")
         const desktops = spyOn(bar, "desktopChosen")
         bar.focusFirst()
-        const kinds = ["system", "application", "go", "window", "help"]
+        const kinds = ["system", "application", "go", "window"]
         for (const kind of kinds) {
             keyClick(Qt.Key_Return)
             compare(menus.signalArguments[menus.count - 1][0], kind)
@@ -184,6 +185,9 @@ TestCase {
         keyClick(Qt.Key_Return)
         compare(panels.count, 1)
         compare(panels.signalArguments[0][0], bar.stateButton)
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Return)
+        compare(menus.signalArguments[menus.count - 1][0], "session")
         // Around, to the first one.
         keyClick(Qt.Key_Right)
         compare(reader.read(focused()).name, "Menu do Orla")
@@ -262,25 +266,25 @@ TestCase {
 
     // Spec 0040: every step has a name, and the button to go on has the keyboard.
     function test_welcomeByKeyboard() {
-        const welcome = make(welcomeType)
+        const welcome = make(welcomeType, { offersSounds: true })
         const finished = spyOn(welcome, "finished")
         const closed = spyOn(welcome, "closed")
         compare(reader.read(focused()).name, "Começar")
         verify(outline(welcome).includes("Heading: Boas-vindas ao Orla"), outline(welcome).join("\n"))
         const titles = ["Como você quer aparecer?", "Dia ou noite?", "Onde fica cada coisa?", "Que paisagem você quer ver?", "Está bom de ver?",
-            "Quatro gestos para lembrar"]
+            "Quer ouvir o Orla?", "Quatro gestos para lembrar"]
         for (const [index, title] of titles.entries()) {
             keyClick(Qt.Key_Return)
             tryVerify(() => outline(welcome).includes(`Heading: ${title}`), 5000, title)
             tryVerify(() => reader.read(focused()).description === title, 5000, title)
             const lines = outline(welcome)
             compare(lines.filter(line => line.startsWith("Heading: ")).length, 1)
-            verify(lines.includes(`StaticText: Passo ${index + 1} de 6`), lines.join("\n"))
-            compare(reader.read(focused()).name, index < 5 ? "Continuar" : "Concluir")
+            verify(lines.includes(`StaticText: Passo ${index + 1} de 7`), lines.join("\n"))
+            compare(reader.read(focused()).name, index < 6 ? "Continuar" : "Concluir")
         }
         // Back, and on again.
         keyClick(Qt.Key_Escape)
-        tryVerify(() => outline(welcome).includes("Heading: Está bom de ver?"))
+        tryVerify(() => outline(welcome).includes("Heading: Quer ouvir o Orla?"))
         keyClick(Qt.Key_Return)
         keyClick(Qt.Key_Return)
         tryVerify(() => reader.read(focused()).name === "Entrar no Orla")
@@ -290,9 +294,32 @@ TestCase {
         compare(closed.count, 1)
         verify(!welcome.take("launch"))
     }
+    // The one of the sounds only exists when there is something to hear them with.
+    function test_welcomeWithSounds() {
+        const welcome = make(welcomeType, { offersSounds: true })
+        welcome.current = "sounds"
+        tryVerify(() => outline(welcome).includes("Heading: Quer ouvir o Orla?"))
+        const lines = outline(welcome)
+        for (const line of ["Switch: Tocar sons", "Grouping: Timbre", "Grouping: Escutar", "Button: Chega um aviso", "Button: Senha errada no bloqueio"]) {
+            verify(lines.includes(line), `${line} in ${lines.join(", ")}`)
+        }
+        const option = descendants(welcome, item => item instanceof Switch).find(item => item.text === "Tocar sons")
+        verify(Sound.effects)
+        mouseClick(option)
+        verify(!Sound.effects)
+        mouseClick(option)
+        verify(Sound.effects)
+        // It stays while the person is in it.
+        welcome.offersSounds = false
+        compare([welcome.current, welcome.steps.length], ["sounds", 7])
+        welcome.go(1)
+        compare([welcome.current, welcome.steps.length], ["moves", 6])
+        welcome.go(-1)
+        compare(welcome.current, "comfort")
+    }
     // The step of the network only exists without a cable, and stays while the person is in it.
     function test_welcomeWithNetwork() {
-        const welcome = make(welcomeType, { offersNetwork: true })
+        const welcome = make(welcomeType, { offersNetwork: true, offersSounds: false })
         compare(welcome.steps.length, 7)
         welcome.current = "network"
         welcome.offersNetwork = false
@@ -325,7 +352,7 @@ TestCase {
     }
     function test_welcomeFits(data) {
         Theme.textScale = data.scale
-        const welcome = make(welcomeType, { width: data.size[0], height: data.size[1], offersNetwork: true })
+        const welcome = make(welcomeType, { width: data.size[0], height: data.size[1], offersNetwork: true, offersSounds: true })
         for (const step of ["hello", ...welcome.steps, "ready"]) {
             welcome.current = step
             tryVerify(() => !welcome.inPanel || welcome.panelTitle !== "", 5000, step)
@@ -475,6 +502,32 @@ TestCase {
         verify(reader.read(focused()).checked)
         keyClick(Qt.Key_Space)
         compare(chosen, ["last", "on"])
+    }
+    // Spec 0043: a line with a menu of its own asks for it, and is not chosen.
+    function test_menuInsideOfAnother() {
+        const menu = make(menuType, { items: [{ label: "first", symbol: "x" }, { separator: true }, { label: "more", symbol: "help", items: [{ label: "inside" }] }] })
+        const chosen = spyOn(menu, "chosen")
+        const asked = spyOn(menu, "branchRequested")
+        const marked = spyOn(menu, "marked")
+        compare(outline(menu), ["MenuItem: first", "ButtonMenu: more"])
+        menu.moveTo(true)
+        compare(Array.from(marked.signalArguments[marked.count - 1]), [2, true])
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Return)
+        compare(asked.signalArguments.map(all => Array.from(all)), [[2, true], [2, true]])
+        // The other lines have nothing at their side.
+        keyClick(Qt.Key_Up)
+        keyClick(Qt.Key_Right)
+        compare(asked.count, 2)
+        const line = menu.placeOf(2)
+        mouseClick(menu, line.x + 40, line.y + line.height / 2)
+        compare(Array.from(asked.signalArguments[2]), [2, false])
+        compare(chosen.count, 0)
+        // While the other one is open, its line stays lit.
+        menu.openBranch = 2
+        menu.moveTo(false)
+        const lit = descendants(menu, item => item instanceof MenuItemButton).filter(item => item.lit).map(item => item.text)
+        compare(lit, ["first", "more"])
     }
 
     // The menu opens by the keyboard under a pointer that somebody left there.

@@ -31,6 +31,7 @@ constexpr int longestNote = 120;
 constexpr qsizetype longestAddress = 255;
 constexpr int patience = 5000; // Milliseconds.
 constexpr int calm = 250;      // Some programs change their picture many times in a second.
+constexpr int mostSilences = 30;
 
 // (sa(iiay)ss): a picture that is not used, a title and a text.
 QString hintOf(const QVariant &value)
@@ -322,8 +323,18 @@ void BackgroundPrograms::ask(const QString &id)
         }
         if (known.isError()) {
             // The program goes on without it. One that only had no time stays as it was.
-            if (place->answered && !wasSilent(answer)) {
-                remove(id);
+            if (!wasSilent(answer)) {
+                if (place->answered) {
+                    remove(id);
+                }
+            } else if (!place->answered && ++place->silences < mostSilences) {
+                // One that is busy when the session starts is not seen until it answers.
+                QTimer::singleShot(pauseAfterSilence, this, [this, id, question] {
+                    if (const auto still = m_items.constFind(id);
+                        still != m_items.cend() && still->question == question) {
+                        ask(id);
+                    }
+                });
             }
             return;
         }

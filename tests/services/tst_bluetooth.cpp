@@ -209,8 +209,11 @@ void BluetoothTest::connectsAndDisconnects()
     QTRY_VERIFY(m_bluetooth->device(headphones).connected);
     QVERIFY(m_bluetooth->device(headphones).step.isEmpty());
     QCOMPARE(m_system->read(), (QJsonArray{u"bluetooth"_s, u"connect"_s, u"fone"_s}));
+    const QSignalSpy left(m_bluetooth.get(), &Bluetooth::left);
     m_bluetooth->disconnectFrom(headphones);
     QTRY_VERIFY(!m_bluetooth->device(headphones).connected);
+    QTRY_COMPARE(left.count(), 1);
+    QCOMPARE(left.first().at(0), u"Fone Concha"_s);
     QCOMPARE(m_system->read(), (QJsonArray{u"bluetooth"_s, u"disconnect"_s, u"fone"_s}));
 }
 

@@ -203,10 +203,12 @@ private:
     }
     Real factorial(const Real &value)
     {
-        if (m_fault || !value.isInteger() || value < Real()) {
+        // The square of √(2) is 2, but for its last bits. This difference tells it, because it leaves them out.
+        const Real whole = m_fault ? Real() : value.nearestInteger();
+        if (m_fault || !whole.isNumber() || value - whole != Real() || whole < Real()) {
             return fail(Fault::Undefined);
         }
-        return value > Real(largestFactorial) ? fail(Fault::TooLarge) : check(Real::factorial(value.toInteger()));
+        return whole > Real(largestFactorial) ? fail(Fault::TooLarge) : check(Real::factorial(whole.toInteger()));
     }
     Real atom()
     {

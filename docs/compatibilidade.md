@@ -9,7 +9,7 @@ Situação em 2026-12-24. "Testado" quer dizer que os testes do projeto passaram
 | Distribuição | Arch Linux ou derivada, x86_64 | CachyOS, kernel 7.3.9 | |
 | KWin | 6.8 | 6.8.4 (pacotes `-2.1` e `-3.1`) | Cantos, visão geral e moldura só valem para a versão da construção (ADRs 0002, 0009 e 0019) |
 | KDecoration3, KWayland, libkscreen, LayerShellQt, kscreenlocker | 6.8 | 6.8.4 | |
-| Qt | 6.11 | 6.12.1 | Nenhuma API privada |
+| Qt | 6.11 | 6.12.1 | O código do Orla não usa API privada, mas o que o Qt gera a partir do QML usa; o gancho do pacote confere os símbolos quando o Qt é atualizado |
 | KDE Frameworks | 6.33 | 6.33.0 | |
 | ICU, libical, TagLib, MPFR | os da construção | 78.3, 4.0.9, 2.3.2, 4.2.2 | Número novo pede nova construção; o gancho do pacote avisa |
 | Compilador | C++23 | GCC 16.2.1; análise com Clang 23.1.7 | |

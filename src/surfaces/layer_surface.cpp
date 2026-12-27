@@ -49,6 +49,8 @@ constexpr int rehearsedFrames = 2;
 constexpr std::chrono::seconds rehearsalTime(1);
 // Qt does not draw what is more transparent than this, and nobody can see it.
 constexpr qreal unseen = 0.002;
+// A compositor that insists has its reasons.
+constexpr int mostCorrections = 5;
 } // namespace
 
 LayerSurface::LayerSurface(QObject *parent) : QObject(parent)
@@ -63,7 +65,39 @@ void LayerSurface::componentComplete()
 {
     m_complete = true;
     connect(m_window, &QWindow::visibleChanged, this, &LayerSurface::watch);
+    // After all that changes with it.
+    connect(m_window, &QWindow::widthChanged, this, &LayerSurface::keepThickness, Qt::QueuedConnection);
+    connect(m_window, &QWindow::heightChanged, this, &LayerSurface::keepThickness, Qt::QueuedConnection);
     apply();
+}
+
+// The compositor gives the length.
+bool LayerSurface::hasThickness() const
+{
+    const bool wide = m_edges.testFlags(Qt::LeftEdge | Qt::RightEdge);
+    const bool high = m_edges.testFlags(Qt::TopEdge | Qt::BottomEdge);
+    return (wide || m_window->width() == m_thickness) && (high || m_window->height() == m_thickness);
+}
+
+void LayerSurface::resizeOn(const QScreen *screen)
+{
+    const bool wide = m_edges.testFlags(Qt::LeftEdge | Qt::RightEdge);
+    const bool high = m_edges.testFlags(Qt::TopEdge | Qt::BottomEdge);
+    m_window->resize(wide ? screen->size().width() : m_thickness, high ? screen->size().height() : m_thickness);
+}
+
+// When the edge changes twice in a moment, the answer to the first change comes after the second one, with a size that
+// is no longer right. KWin sends no other: it still knows the surface with the one before both. The dock would stay as
+// large as the monitor, and out of it.
+void LayerSurface::keepThickness()
+{
+    const QScreen *screen = findScreen(m_output);
+    if (!m_ready || !screen || !m_window->isVisible() || hasThickness() || m_corrections == mostCorrections) {
+        return;
+    }
+    ++m_corrections;
+    resizeOn(screen);
+    m_window->update();
 }
 
 void LayerSurface::apply()
@@ -84,13 +118,10 @@ void LayerSurface::apply()
         shell->setActivateOnShow(false);
     }
     const Shell::Anchors anchors = anchorsOf(m_edges);
-    const bool wide = m_edges.testFlags(Qt::LeftEdge | Qt::RightEdge);
-    const bool high = m_edges.testFlags(Qt::TopEdge | Qt::BottomEdge);
-    // The compositor gives the length, but the size of before would stay when the surface changes its edge.
-    const QSize size(wide ? screen->size().width() : m_thickness, high ? screen->size().height() : m_thickness);
-    if (!m_ready || anchors != shell->anchors() || (!wide && m_window->width() != m_thickness) ||
-        (!high && m_window->height() != m_thickness)) {
-        m_window->resize(size);
+    m_corrections = 0;
+    // The size of before would stay when the surface changes its edge.
+    if (!m_ready || anchors != shell->anchors() || !hasThickness()) {
+        resizeOn(screen);
     }
     shell->setAnchors(anchors);
     shell->setLayer(layerOf(m_layer));

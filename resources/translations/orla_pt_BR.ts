@@ -74,6 +74,22 @@
         <source>See again</source>
         <translation>Ver de novo</translation>
     </message>
+    <message>
+        <source>Credits</source>
+        <translation>Créditos</translation>
+    </message>
+    <message>
+        <source>Created by</source>
+        <translation>Criado por</translation>
+    </message>
+    <message>
+        <source>Project on GitHub</source>
+        <translation>Projeto no GitHub</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
 </context>
 <context>
     <name>AccentChoice</name>
@@ -816,8 +832,8 @@
         <translation>Janela</translation>
     </message>
     <message>
-        <source>Help</source>
-        <translation>Ajuda</translation>
+        <source>Session and power</source>
+        <translation>Sessão e energia</translation>
     </message>
     <message>
         <source>Calendar and notices</source>
@@ -883,12 +899,12 @@
         <translation>O que mostrar</translation>
     </message>
     <message>
-        <source>Window menu</source>
-        <translation>Menu Janela</translation>
-    </message>
-    <message>
         <source>Appears when the bar is apart from the dock</source>
         <translation>Aparece quando a barra fica separada da doca</translation>
+    </message>
+    <message>
+        <source>Go and Window menus</source>
+        <translation>Menus Ir e Janela</translation>
     </message>
     <message>
         <source>Desktops</source>
@@ -1878,6 +1894,10 @@
     <message>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>Session and power</source>
+        <translation>Sessão e energia</translation>
     </message>
 </context>
 <context>
@@ -4311,6 +4331,10 @@
         <translation>Reabrir no modo normal</translation>
     </message>
     <message>
+        <source>Help</source>
+        <translation>Ajuda</translation>
+    </message>
+    <message>
         <source>Lock</source>
         <translation>Bloquear</translation>
     </message>
@@ -4369,10 +4393,6 @@
     <message>
         <source>Guide of Orla</source>
         <translation>Guia do Orla</translation>
-    </message>
-    <message>
-        <source>Welcome text</source>
-        <translation>Texto de boas-vindas</translation>
     </message>
     <message>
         <source>Arrange in a grid</source>
@@ -5707,6 +5727,10 @@
         <source>Shortcut</source>
         <translation>Atalho</translation>
     </message>
+    <message>
+        <source>Name that cannot be read</source>
+        <translation>Nome que não pode ser lido</translation>
+    </message>
 </context>
 <context>
     <name>Orla::FileOpener</name>
@@ -5736,6 +5760,10 @@
     <message>
         <source>There is not enough space on this disc</source>
         <translation>Não há espaço suficiente neste disco</translation>
+    </message>
+    <message>
+        <source>Orla cannot read the name of “%1”, which another system wrote</source>
+        <translation>O Orla não consegue ler o nome de “%1”, que outro sistema gravou</translation>
     </message>
     <message>
         <source>“%1” is not there anymore</source>
@@ -6049,6 +6077,10 @@
     <message>
         <source>The change could not be saved</source>
         <translation>Não foi possível salvar a mudança</translation>
+    </message>
+    <message>
+        <source>No browser is installed</source>
+        <translation>Nenhum navegador instalado</translation>
     </message>
     <message>
         <source>No application to see the files is installed</source>
@@ -7953,6 +7985,50 @@
 <context>
     <name>SoundNames</name>
     <message>
+        <source>A notice arrives</source>
+        <translation>Chega um aviso</translation>
+    </message>
+    <message>
+        <source>A window opens</source>
+        <translation>Uma janela abre</translation>
+    </message>
+    <message>
+        <source>You enter or unlock</source>
+        <translation>Você entra ou desbloqueia</translation>
+    </message>
+    <message>
+        <source>Wrong password at the lock</source>
+        <translation>Senha errada no bloqueio</translation>
+    </message>
+    <message>
+        <source>Something goes to the trash</source>
+        <translation>Algo vai para a lixeira</translation>
+    </message>
+    <message>
+        <source>The volume changes</source>
+        <translation>O volume muda</translation>
+    </message>
+    <message>
+        <source>A Bluetooth device connects or leaves</source>
+        <translation>Um aparelho Bluetooth conecta ou sai</translation>
+    </message>
+    <message>
+        <source>The timer ends</source>
+        <translation>O temporizador termina</translation>
+    </message>
+    <message>
+        <source>The sound is muted</source>
+        <translation>O som está silenciado</translation>
+    </message>
+    <message>
+        <source>The volume is at 0%</source>
+        <translation>O volume está em 0%</translation>
+    </message>
+    <message>
+        <source>The volume of notices and system is at 0%</source>
+        <translation>O volume de avisos e sistema está em 0%</translation>
+    </message>
+    <message>
         <source>Of this computer</source>
         <translation>Deste computador</translation>
     </message>
@@ -7986,6 +8062,14 @@
     <message>
         <source>Output</source>
         <translation>Saída</translation>
+    </message>
+    <message>
+        <source>Volume above 100%</source>
+        <translation>Volume acima de 100%</translation>
+    </message>
+    <message>
+        <source>Up to 150%. The sound may distort</source>
+        <translation>Até 150%. O som pode distorcer</translation>
     </message>
     <message>
         <source>Volume of each application</source>
@@ -8039,14 +8123,6 @@
         <translation>O serviço de som não está respondendo</translation>
     </message>
     <message>
-        <source>The sounds are off</source>
-        <translation>Os sons estão desligados</translation>
-    </message>
-    <message>
-        <source>The sound is muted</source>
-        <translation>O som está silenciado</translation>
-    </message>
-    <message>
         <source>In use</source>
         <translation>Em uso</translation>
     </message>
@@ -8077,6 +8153,14 @@
     <message>
         <source>Connect speakers or headphones</source>
         <translation>Conecte alto-falantes ou fones</translation>
+    </message>
+    <message>
+        <source>Volume above 100%</source>
+        <translation>Volume acima de 100%</translation>
+    </message>
+    <message>
+        <source>Up to 150%. The sound may distort</source>
+        <translation>Até 150%. O som pode distorcer</translation>
     </message>
     <message>
         <source>Balance</source>
@@ -8175,8 +8259,12 @@
         <translation>Tocar sons</translation>
     </message>
     <message>
-        <source>When the volume changes</source>
-        <translation>Quando o volume muda</translation>
+        <source>Short ones, that tell what happens</source>
+        <translation>Curtos, para contar o que acontece</translation>
+    </message>
+    <message>
+        <source>Listen: %1</source>
+        <translation>Escutar: %1</translation>
     </message>
     <message>
         <source>Timbre</source>
@@ -8193,22 +8281,6 @@
     <message>
         <source>Crystal</source>
         <translation>Cristal</translation>
-    </message>
-    <message>
-        <source>Listen</source>
-        <translation>Ouvir</translation>
-    </message>
-    <message>
-        <source>Notice</source>
-        <translation>Aviso</translation>
-    </message>
-    <message>
-        <source>Trash</source>
-        <translation>Lixeira</translation>
-    </message>
-    <message>
-        <source>Alarm</source>
-        <translation>Alarme</translation>
     </message>
 </context>
 <context>
@@ -9075,9 +9147,9 @@ Tudo pode ser mudado depois.</translation>
     </message>
     <message>
         <source>What you chose is in Settings.
-To see this again, open Help in the bar.</source>
+This introduction is there too, in About.</source>
         <translation>O que você escolheu fica em Configurações.
-Para rever esta apresentação, abra Ajuda na barra.</translation>
+Esta apresentação também, em Sobre.</translation>
     </message>
     <message>
         <source>Enter Orla</source>
@@ -9234,6 +9306,45 @@ Para rever esta apresentação, abra Ajuda na barra.</translation>
     <message>
         <source>Looking for networks…</source>
         <translation>Procurando redes…</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeSounds</name>
+    <message>
+        <source>Water</source>
+        <translation>Água</translation>
+    </message>
+    <message>
+        <source>Wood</source>
+        <translation>Madeira</translation>
+    </message>
+    <message>
+        <source>Crystal</source>
+        <translation>Cristal</translation>
+    </message>
+    <message>
+        <source>Do you want to hear Orla?</source>
+        <translation>Quer ouvir o Orla?</translation>
+    </message>
+    <message>
+        <source>Short sounds tell what happens. Listen to them, and choose.</source>
+        <translation>Sons curtos contam o que acontece. Escute e escolha.</translation>
+    </message>
+    <message>
+        <source>Play sounds</source>
+        <translation>Tocar sons</translation>
+    </message>
+    <message>
+        <source>Later, each one can be turned off in the settings</source>
+        <translation>Depois, cada um pode ser desligado em Configurações</translation>
+    </message>
+    <message>
+        <source>Timbre</source>
+        <translation>Timbre</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Escutar</translation>
     </message>
 </context>
 <context>

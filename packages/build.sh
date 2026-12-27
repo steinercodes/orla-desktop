@@ -20,9 +20,9 @@ fi
 folder=${1:-$root/build/package}
 mkdir -p "$folder"
 folder=$(cd -- "$folder" && pwd)
-work=$folder/work
-rm -rf -- "$work"
-mkdir -p "$work"
+# A folder of its own, and never one that was there.
+work=$(mktemp -d "$folder/work.XXXXXX")
+trap 'rm -rf -- "$work"' EXIT
 cp "$root"/packages/orla-desktop/* "$work"
 cd "$work"
 name=$(. ./PKGBUILD && echo "$pkgname-$pkgver")

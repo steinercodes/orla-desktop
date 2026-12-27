@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 # C only for the code that wayland-scanner generates.
-project(Orla VERSION 0.1.0 LANGUAGES C CXX)
+project(Orla VERSION 0.1.1 HOMEPAGE_URL https://github.com/steinercodes/orla-desktop LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

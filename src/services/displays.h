@@ -75,6 +75,10 @@ private:
 // that the monitor does not have, or would turn off the last one.
 [[nodiscard]] KScreen::ConfigPtr withChange(const KScreen::ConfigPtr &config, const DisplayChange &change);
 
+// The monitors of now with the values of before. One that went away and came back is another one for the compositor, so
+// it is known by its connector. One that is not there cannot be changed.
+[[nodiscard]] KScreen::ConfigPtr withValuesOf(const KScreen::ConfigPtr &before, const KScreen::ConfigPtr &now);
+
 // The monitors of the computer, as the compositor has them now.
 class Displays : public QObject
 {

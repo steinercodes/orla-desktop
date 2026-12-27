@@ -17,6 +17,7 @@ constexpr double samplesEachSecond = 48'000;
 constexpr double attack = 0.008;   // Seconds until the loudest moment.
 constexpr double silence = 0.0001; // What the sound fades to.
 constexpr double breath = 0.02;    // Seconds after the last one, so that its end is not cut.
+constexpr double pause = 0.25;     // Seconds between two sounds.
 constexpr int alarmRings = 6;
 
 enum class Wave : std::uint8_t { Sine, Triangle };
@@ -51,6 +52,9 @@ const QMap<QString, QList<Tone>> &effects()
             {u"link"_s, {{523, 0, 0.16, 0.11}, {784, 0.1, 0.26, 0.11}}},
             {u"unlink"_s, {{659, 0, 0.16, 0.1}, {440, 0.1, 0.26, 0.1}}},
             {u"alarm"_s, alarm},
+            {u"open"_s, {{420, 0, 0.12, 0.07, Wave::Sine, 640}}},
+            {u"enter"_s, {{440, 0, 0.3, 0.08}, {554, 0.07, 0.3, 0.08}, {659, 0.14, 0.42, 0.09}}},
+            {u"refused"_s, {{196, 0, 0.13, 0.13, Wave::Triangle}, {165, 0.12, 0.2, 0.13, Wave::Triangle}}},
         };
     }();
     return all;
@@ -97,6 +101,11 @@ void add(std::vector<float> &samples, const Tone &tone)
 QStringList soundEffects()
 {
     return effects().keys();
+}
+
+QByteArray soundPause()
+{
+    return {static_cast<qsizetype>(pause * samplesEachSecond) * static_cast<qsizetype>(sizeof(float)), '\0'};
 }
 
 QByteArray soundEffect(const QString &name, const QString &timbre)

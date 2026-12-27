@@ -13,6 +13,9 @@ FocusScope {
     property string event: ""
     // As AgendaItem has them. What the person wrote is in the fields until it is right.
     property string day: ""
+    // The one that the month gave. It tells the year of a day that is written without it, and not what is half written:
+    // on the way from "27/12/2026" to "27/12" there is "27/12/20".
+    property string around: ""
     property string color: names[0]
     property var before: ({})
     // The person wrote something that would be lost. Of a new event, the day and the color are not worth keeping.
@@ -41,12 +44,12 @@ FocusScope {
     }
     // From the month.
     function setDay(day) {
-        root.day = day
+        root.day = around = day
         dayField.text = DayText.dayText(day)
         dayField.error = ""
     }
     function save() {
-        const day = DayText.readDay(dayField.text, root.day)
+        const day = DayText.readDay(dayField.text, around)
         const time = DayText.readTime(timeField.text)
         titleField.error = titleField.text.trim() === "" ? qsTr("Give the event a title") : ""
         dayField.error = day === "" ? qsTr("Write day, month and year, as in 24/12/2026") : ""
@@ -60,7 +63,7 @@ FocusScope {
         }
     }
     function moveDay(days) {
-        const day = DayText.readDay(dayField.text, root.day)
+        const day = DayText.readDay(dayField.text, around)
         if (day !== "") {
             dayWritten(Agenda.daysAfter(day, days))
         }
@@ -130,7 +133,7 @@ FocusScope {
                     placeholder: qsTr("dd/mm/yyyy")
                     maximumLength: 20
                     onEdited: {
-                        const day = DayText.readDay(text, root.day)
+                        const day = DayText.readDay(text, root.around)
                         if (day !== "") {
                             error = ""
                             root.day = day
@@ -139,7 +142,7 @@ FocusScope {
                     onAccepted: root.save()
                     onActiveFocusChanged: {
                         // Whole, once the person leaves it.
-                        if (!activeFocus && DayText.readDay(text, root.day) !== "") {
+                        if (!activeFocus && DayText.readDay(text, root.around) !== "") {
                             root.dayWritten(root.day)
                         }
                     }

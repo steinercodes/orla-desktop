@@ -80,9 +80,10 @@ class AccountsTest(LockTest):
         self.assertEqual(self.complaints(), [])
 
     def switch(self):
-        """The menu of the bar: the last lines are of the session."""
+        """In the menu of the gear, the last button of the bar."""
         self.scene.command("FocusBar")
         self.pause()
+        self.keyboard.press("left")
         self.keyboard.press("enter")
         self.pause()
         self.capture("accounts-menu")

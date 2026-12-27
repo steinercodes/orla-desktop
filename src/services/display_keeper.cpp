@@ -24,6 +24,7 @@ DisplayKeeper::DisplayKeeper(Displays *displays, ScreenAccess access, QObject *p
             Q_EMIT changed();
         }
     });
+    connect(m_displays, &Displays::changed, this, &DisplayKeeper::look);
     if (!ownBus().registerObject(u"/org/orla/Displays"_s, this, QDBusConnection::ExportScriptableSlots)) {
         qCWarning(lcDisplays) << "The settings cannot change the monitors";
     }
@@ -47,6 +48,8 @@ bool DisplayKeeper::Change(const QString &id, const QString &what, const QDBusVa
     if (displaysOf(next) == displaysOf(m_displays->config())) {
         return true;
     }
+    // What the person chooses now is worth more than what was before.
+    m_absent.reset();
     // Two changes without an answer in between go back together.
     const KScreen::ConfigPtr before = m_before ? m_before : m_displays->config()->clone();
     write(next, [this, before, risky = change.isRisky()](bool done) {
@@ -79,19 +82,28 @@ void DisplayKeeper::undo()
     const KScreen::ConfigPtr before = m_before;
     keep();
     if (before) {
-        // One that was unplugged in the meantime cannot be changed.
-        const KScreen::ConfigPtr now = m_displays->config();
-        const QList<int> known = before->outputs().keys();
-        for (const int id : known) {
-            if (!now->output(id)) {
-                before->removeOutput(id);
-            }
+        giveBack(before);
+    }
+}
+
+void DisplayKeeper::giveBack(const KScreen::ConfigPtr &before)
+{
+    const KScreen::ConfigPtr next = withValuesOf(before, m_displays->config());
+    m_absent = next->outputs().size() < before->outputs().size() ? before : KScreen::ConfigPtr();
+    write(next, [this](bool done) {
+        if (!done) {
+            Q_EMIT failed();
         }
-        write(before, [this](bool done) {
-            if (!done) {
-                Q_EMIT failed();
-            }
-        });
+        look();
+    });
+}
+
+// One that was unplugged may be there again.
+void DisplayKeeper::look()
+{
+    if (m_absent && !m_writing &&
+        withValuesOf(m_absent, m_displays->config())->outputs().size() == m_absent->outputs().size()) {
+        giveBack(m_absent);
     }
 }
 

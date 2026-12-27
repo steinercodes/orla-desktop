@@ -113,6 +113,7 @@ private:
         QString id{};
         QString name{};
         QString connection{}; // Only when it was made for this. It goes away if this fails.
+        int number = 0;       // Of all of them, to know the answers that come late.
         bool running = false;
         bool begun = false; // The device works on it, and not any more on the network of before.
     };
@@ -141,6 +142,7 @@ private:
     QHash<QString, InterfaceMap> m_saved; // By the path of the connection. Empty while its answer did not come.
     ItemModel<WifiNetwork> m_networks;
     Attempt m_attempt;
+    int m_attempts = 0;
     QTimer m_scan; // How long to wait for it to finish.
     qint64 m_lastScan = 0;
     QByteArray m_wanted; // The hidden network that the scan looks for.

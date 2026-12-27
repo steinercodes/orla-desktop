@@ -22,9 +22,21 @@ Item {
     // The same text while the options are the same, so that nothing is drawn again when only the value changes.
     readonly property string names: JSON.stringify((spec?.options ?? []).map(option => option[1]))
 
+    // What the person began to change or to press. The rows may move in the meantime, as when a program stops playing, and
+    // then this one is already about something else.
+    property var held: null
+
     // The control goes back to what is stored, also when the change was refused.
     function set(value) {
-        spec.set(value)
+        (held ?? spec).set(value)
+    }
+    function hold(pressed) {
+        if (pressed) {
+            held = spec
+        } else {
+            // After what comes with it.
+            Qt.callLater(() => held = null)
+        }
     }
 
     width: control.width
@@ -82,8 +94,8 @@ Item {
                 function store() {
                     later.stop()
                     root.set(value)
-                    value = Qt.binding(() => root.value ?? 0)
-                    root.spec.done?.()
+                    value = Qt.binding(() => root.value ?? 0);
+                    (root.held ?? root.spec).done?.()
                 }
 
                 width: parent.width - Theme.rangeGap - Theme.rangeValueWidth
@@ -104,6 +116,7 @@ Item {
                     if (!pressed) {
                         store()
                     }
+                    root.hold(pressed)
                 }
                 Accessible.description: amount.text
 
@@ -236,7 +249,8 @@ Item {
             primary: root.spec?.primary ?? false
             danger: root.spec?.danger ?? false
             Accessible.description: root.title
-            onClicked: root.spec.run(root.Window.window)
+            onPressedChanged: root.hold(pressed)
+            onClicked: (root.held ?? root.spec).run(root.Window.window)
         }
     }
     Component {
@@ -245,7 +259,8 @@ Item {
         IconButton {
             text: root.value ?? ""
             symbol: root.spec?.symbol ?? ""
-            onClicked: root.spec.run(root.Window.window)
+            onPressedChanged: root.hold(pressed)
+            onClicked: (root.held ?? root.spec).run(root.Window.window)
         }
     }
     Component {

@@ -12,6 +12,7 @@ set(frame_sources
     ../settings/own_wallpaper.cpp ../settings/own_wallpaper.h
     ../settings/stored_values.cpp ../settings/stored_values.h
     ../settings/theme_hours.cpp ../settings/theme_hours.h
+    ../settings/time_zone.cpp ../settings/time_zone.h
     ../settings/wall_timer.cpp ../settings/wall_timer.h
 )
 # Drawn inside of the compositor, so it must be fast in debug builds too.
@@ -46,4 +47,4 @@ target_link_libraries(orla_decoration PRIVATE
 # For the tests.
 qt_add_library(orla_frame STATIC EXCLUDE_FROM_ALL ${frame_sources})
 target_include_directories(orla_frame PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ../settings)
-target_link_libraries(orla_frame PUBLIC KDecoration3::KDecoration KF6::ConfigCore Qt6::Gui Qt6::QmlIntegration)
+target_link_libraries(orla_frame PUBLIC KDecoration3::KDecoration KF6::ConfigCore Qt6::DBus Qt6::Gui Qt6::QmlIntegration)

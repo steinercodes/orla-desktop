@@ -8,6 +8,7 @@
 
 #include <QDBusConnection>
 #include <QDBusContext>
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QImage>
@@ -138,6 +139,7 @@ private:
         bool passing = false;  // It does not go to the list.
         bool resident = false; // It goes on after an action.
         bool listed = false;   // It only goes to the list.
+        int drawing = 0;       // The last picture that it asked to be read, among all of them.
         int duration = cardTime;
         qint64 until = 0; // When it leaves the screen, in the time of m_time.
     };
@@ -146,6 +148,9 @@ private:
     void put(const Notice &notice, Origin origin, bool silent, bool insistent);
     [[nodiscard]] bool hasRoomForCard();
     void end(const QString &id, Reason reason);
+    // The text of Notice::picture for this one, which is the only one that it has from now on.
+    [[nodiscard]] QString keepPicture(const QString &id, const QImage &picture);
+    void readPicture(const QString &id, const QString &file);
     void setNotices(const QList<Notice> &notices);
     void setCards(const QList<Notice> &cards);
     void edit(const QString &id, const std::function<void(Notice &)> &change);
@@ -168,7 +173,10 @@ private:
     QElapsedTimer m_time;
     QList<qint64> m_newCards; // When the last ones came, in m_time.
     QElapsedTimer m_held;
-    uint m_lastNumber = 0;
+    // Programs keep the number of their notice, and this may start again meanwhile. It never gives one of before to
+    // another notice, because it does not give one each second.
+    uint m_lastNumber = static_cast<uint>(QDateTime::currentSecsSinceEpoch());
+    int m_lastDrawing = 0;
     bool m_serving = false;
 };
 } // namespace Orla

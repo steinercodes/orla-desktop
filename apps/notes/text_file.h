@@ -24,6 +24,7 @@ struct FileStamp {
     }
     bool operator==(const FileStamp &) const = default;
     [[nodiscard]] static FileStamp of(const QString &path);
+    [[nodiscard]] static FileStamp ofOpen(int file);
 };
 
 enum class TextProblem : quint8 {
@@ -54,9 +55,13 @@ constexpr qint64 mostText = qint64(1024) * 1024;
 [[nodiscard]] std::expected<TextFile, TextProblem> textFromBytes(const QByteArray &bytes);
 [[nodiscard]] QByteArray bytesOf(const TextFile &file);
 
+// Without the signs of an editor, as the one that stands for a picture, and those that no text has. The file would not
+// be taken for a text the next time.
+[[nodiscard]] QString onlyText(QString text);
+
 // Links are followed, and only common files are opened.
 [[nodiscard]] std::expected<TextFile, TextProblem> readTextFile(const QString &path);
-// All of it or nothing, also when the computer stops in the middle. A file that was there keeps its permissions.
-// Returns what the file is now.
+// All of it or nothing, also when the computer stops in the middle. A file that was there keeps its permissions and
+// what other programs noted about it. Not more than readTextFile() takes. Returns what the file is now.
 [[nodiscard]] std::expected<FileStamp, TextProblem> writeTextFile(const QString &path, const TextFile &file);
 } // namespace Orla

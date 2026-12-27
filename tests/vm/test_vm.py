@@ -14,9 +14,14 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 
 from machine import DISK, ROOT, Monitor, wait_for
 from person import APPLICATIONS, NAMES, PASSWORDS, Person, package
+
+sys.path.insert(0, str(ROOT / "tests/support"))
+from listener import Listener  # noqa: E402
+from simulated_services import SimulatedServices  # noqa: E402
 
 # What the hooks of pacman write again whenever a program comes or goes.
 CACHES = ("mimeinfo.cache", "icon-theme.cache", "ld.so.cache", "/usr/share/mime/", "gschemas.compiled", "/etc/pacman.d/gnupg")
@@ -110,6 +115,18 @@ class InstallTest(MachineTest):
         wait_for(lambda: person.has("gnome-shell"), "GNOME", 30)
 
 
+def guide(title):
+    """The commands of one part of docs/instalar.md."""
+    part = (ROOT / "docs/instalar.md").read_text().split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0]
+    return [(kind, re.sub(r"^   ", "", text, flags=re.MULTILINE)) for kind, text in re.findall(r"```(bash|ini)\n(.*?)\s*```", part, re.DOTALL)]
+
+
+def prepare_pacman(person):
+    """As an installed system has it: a mirror, here the official one that serves everybody, and the keys of the system."""
+    person.run("echo 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' > /etc/pacman.d/mirrorlist")
+    person.run("pacman-key --init && pacman-key --populate", timeout=120)
+
+
 class RepositoryTest(MachineTest):
     """Spec 0041: what docs/instalar.md tells people to do, with a repository and a key that are only of this test."""
 
@@ -132,9 +149,7 @@ class RepositoryTest(MachineTest):
         cls.key = subprocess.run([script, "use"], check=True, capture_output=True, text=True,
                                  env={**environment, "CI": "true", "GNUPGHOME": str(cls.keys), "ORLA_SIGNING_PASSPHRASE": password,
                                       "ORLA_SIGNING_KEY": (cls.folder / "whole/github-secret.asc").read_text()}).stdout.strip()
-        # As an installed system has them: a mirror, here the official one that serves everybody, and the keys of the system.
-        cls.person.run("echo 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' > /etc/pacman.d/mirrorlist")
-        cls.person.run("pacman-key --init && pacman-key --populate", timeout=120)
+        prepare_pacman(cls.person)
 
     def sign(self, *packages):
         return subprocess.run(["env", f"GNUPGHOME={self.keys}", ROOT / "packages/repository.sh", self.key, self.folder / "served", *packages],
@@ -165,11 +180,9 @@ class RepositoryTest(MachineTest):
         return new
 
     def guide(self, title):
-        """The commands of one part of the guide, with the address and the key of this test."""
-        part = (ROOT / "docs/instalar.md").read_text().split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0]
-        part = re.sub(r"https://github\.com/[^/]+/orla-desktop/releases/download", self.address, part)
-        part = re.sub(r"IMPRESSAO-DIGITAL|\b[0-9A-F]{40}\b", self.key, part)
-        return [(kind, re.sub(r"^   ", "", text, flags=re.MULTILINE)) for kind, text in re.findall(r"```(bash|ini)\n(.*?)\s*```", part, re.DOTALL)]
+        """With the address and the key of this test."""
+        return [(kind, re.sub(r"\b[0-9A-F]{40}\b", self.key, re.sub(r"https://github\.com/[^/]+/orla-desktop/releases/download", self.address, text)))
+                for kind, text in guide(title)]
 
     def version(self):
         return self.person.run("pacman -Q orla-desktop").split()[1]
@@ -229,6 +242,52 @@ class RepositoryTest(MachineTest):
         self.assertEqual(self.version(), first)
 
         [(_, remove)] = self.guide("Remover")
+        person.run(remove.replace("-R ", "-R --noconfirm "))
+        self.assertNotIn("orla.desktop", person.run("ls /usr/share/wayland-sessions"))
+
+
+@unittest.skipUnless(os.environ.get("ORLA_PUBLISHED"), "looks at what is published: ORLA_PUBLISHED=1")
+class PublishedTest(MachineTest):
+    """Spec 0042: what somebody gets today who follows the guide, from the real address and with the real key."""
+
+    options = {"base": DISK}
+
+    @classmethod
+    def begin(cls):
+        cls.person.wait_until_it_started()
+        prepare_pacman(cls.person)
+
+    def test_as_the_guide_tells(self):
+        person = self.person
+        look, trust, place, install = (text for _, text in guide("Instalar"))
+        said = " ".join(person.run(f"cd /root; {look}").split())
+        text = " ".join((ROOT / "docs/instalar.md").read_text().split())
+        shown = re.search(r"((?:[0-9A-F]{4} ){9}[0-9A-F]{4})", said)[1]
+        self.assertIn(f"`{shown}`", text)
+        self.assertIn(shown.replace(" ", ""), trust)
+        person.run(f"cd /root; {trust}")
+        person.run(f"cat >> /etc/pacman.conf <<'END'\n\n{place}\nEND")
+        person.run(install.replace("-Syu", "-Syu --noconfirm"), timeout=900)
+        print(person.run("pacman -Q orla-desktop kwin"), end="")
+        version = re.search(r"^pkgver=(.*)$", (ROOT / "packages/orla-desktop/PKGBUILD").read_text(), re.MULTILINE)[1]
+        self.assertTrue(person.run("pacman -Q orla-desktop").startswith(f"orla-desktop {version}-"))
+        self.assertEqual(person.run("/usr/lib/orla/orla-fit"), "")
+        # Whoever has the first version that was published gets this one with the system.
+        [(_, back)] = guide("Voltar à versão anterior")
+        person.run(back.replace("VERSAO", "0.1.0-1").replace("-U ", "-U --noconfirm "), timeout=300)
+        self.assertEqual(person.run("pacman -Q orla-desktop"), "orla-desktop 0.1.0-1\n")
+        person.run("pacman -Syu --noconfirm", timeout=300)
+        self.assertTrue(person.run("pacman -Q orla-desktop").startswith(f"orla-desktop {version}-"))
+        self.assertEqual(person.run("/usr/lib/orla/orla-fit"), "")
+        # From here on, as somebody who comes back to the login.
+        person.choose_orla()
+        person.run("systemctl restart accounts-daemon gdm")
+        person.wait_for_list()
+        person.enter()
+        person.open_from_menu("Calculadora")
+        person.wait_for_window("Calculadora")
+        person.picture("published")
+        [(_, remove)] = guide("Remover")
         person.run(remove.replace("-R ", "-R --noconfirm "))
         self.assertNotIn("orla.desktop", person.run("ls /usr/share/wayland-sessions"))
 
@@ -303,6 +362,25 @@ class SessionTest(MachineTest):
         self.assertTrue(person.has("orla-shell"))
 
     def test_6_leave(self):
+        self.enter_again()
+
+    def test_7_opens_with_the_session(self):
+        """Once, also what an older version of Orla stored, that systemd opens too. The first session corrects it."""
+        person = self.person
+        entry = "[Desktop Entry]\nType=Application\nName=Contador\nExec=sh -c 'echo x >> /home/pessoa/{0}; sleep 600'\n"
+        for folder, name, more in ((".local/share/applications", "contador", ""),
+                                   (".config/autostart", "orla-contador", "OnlyShowIn=Orla;\nX-Orla-Application=contador.desktop\n"),
+                                   (".config/autostart", "outro", "")):
+            text = entry.format("outro" if name == "outro" else "contador") + more
+            person.run(f"mkdir -p ~/{folder}; cat > ~/{folder}/{name}.desktop << 'END'\n{text}END", user="pessoa")
+        self.enter_again()
+        self.assertIn("X-systemd-skip=true", person.run("cat /home/pessoa/.config/autostart/orla-contador.desktop"))
+        person.run("rm /home/pessoa/contador /home/pessoa/outro")
+        self.enter_again()
+        time.sleep(3)
+        self.assertEqual(person.run("cat /home/pessoa/contador /home/pessoa/outro"), "x\nx\n")
+
+    def enter_again(self):
         person = self.person
         person.run("systemctl --user stop orla-session.target; loginctl terminate-user pessoa", check=False)
         wait_for(lambda: not person.has("kwin_wayland"), "the end of the session", 20)
@@ -327,7 +405,7 @@ class WelcomeTest(MachineTest):
             return "9" in person.evaluate("workspace.windowList().filter(w => w.resourceClass == 'orla-shell').map(w => String(w.layer))")
         self.assertTrue(covered())
         person.picture("welcome")
-        for _ in range(8):
+        for _ in range(9):  # With the step of the sounds: the machine has a card, that nobody hears.
             person.press("ret")
             time.sleep(1.5)
         wait_for(lambda: not covered(), "the desktop", 10)
@@ -351,6 +429,29 @@ class LockTest(MachineTest):
         self.assertEqual(person.active_window(), title)
         self.assertNotIn(PASSWORDS["pessoa"], person.journal())
 
+    def test_1_what_was_copied(self):
+        """It does not come into the lock, where the eye would show it, and it is there again afterwards."""
+        person = self.person
+        note = person.write_note("segredo.txt")
+        person.type("concha azul")
+        person.press("ctrl", "a")
+        person.press("ctrl", "c")
+        person.lock()
+        person.press("ctrl", "v")
+        person.press("shift", "insert")
+        time.sleep(0.5)
+        person.picture("lock-paste")
+        person.answer()  # With something before it, this would be another password.
+        self.assertFalse(person.is_locked())
+        person.press("ctrl", "a")
+        person.press("ctrl", "v")
+        person.press("ctrl", "v")
+        person.press("ctrl", "s")
+        time.sleep(1.5)
+        self.assertEqual(person.run(f"cat {note}").strip(), "concha azul" * 2)
+        person.evaluate("[workspace.activeWindow].map(w => w.closeWindow())")
+        time.sleep(1)
+
     def test_2_over_the_overview(self):
         person = self.person
         person.press("meta_l", "q")
@@ -368,6 +469,18 @@ class LockTest(MachineTest):
         time.sleep(2)
         self.assertTrue(person.is_locked())
         self.assertOpensNothing(person)
+        person.answer()
+        self.assertFalse(person.is_locked())
+
+    def test_3_menu_of_the_gear(self):
+        """Spec 0043: in a real session it has everything, from the lock to turning off."""
+        person = self.person
+        person.click(1410, 25)
+        time.sleep(1)
+        person.picture("session-menu")
+        person.click(1320, 49 + 6 + 16)
+        wait_for(person.is_locked, "the lock", 10)
+        time.sleep(1.5)
         person.answer()
         self.assertFalse(person.is_locked())
 
@@ -391,6 +504,45 @@ class LockTest(MachineTest):
         person.press("ctrl", "s")
         time.sleep(2)
         self.assertEqual(person.run(f"cat {self.note}").strip(), "de volta")
+
+
+class SoundTest(MachineTest):
+    """Spec 0045, with a sound server that only exists for the test in the place of the speakers of this computer."""
+
+    options = {"heard": True}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.services = SimulatedServices()
+        cls.addClassCleanup(cls.services.close)
+        cls.enterClassContext(unittest.mock.patch.dict(os.environ, cls.services.environment))
+        super().setUpClass()
+
+    @classmethod
+    def begin(cls):
+        cls.listener = Listener(os.environ)
+        super().begin()
+        time.sleep(4)
+
+    def heard(self):
+        time.sleep(1.5)
+        names = self.listener.stop()
+        type(self).listener = Listener(os.environ)
+        time.sleep(0.5)
+        return names
+
+    def test_sounds_of_a_session(self):
+        person = self.person
+        # Who enters, and nothing about the windows that are already there.
+        self.assertEqual(self.heard(), ["enter"])
+        person.write_note("nota.txt")
+        self.assertEqual(self.heard(), ["open"])
+        person.lock()
+        person.answer("errada")
+        self.assertEqual(self.heard(), ["refused"])
+        person.answer()
+        self.assertEqual(self.heard(), ["enter"])
+        self.listener.stop()
 
 
 class SleepTest(MachineTest):

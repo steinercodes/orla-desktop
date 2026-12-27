@@ -8,7 +8,7 @@ O design original e o material fornecido foram preservados.
 
 O proprietário declarou em 2026-12-26 que os papéis de parede, os ícones e o logotipo foram **gerados por IA, com o Claude Code**, para este projeto. São distribuídos com a mesma licença do Orla.
 
-- **Conferência dos símbolos**, no mesmo dia: os 229 desenhos do Orla foram comparados, traço por traço, com 25.998 arquivos do Lucide, Feather, Tabler, Heroicons e Phosphor. Só três coincidem inteiros, e são formas elementares: o sinal de menos, o de mais e dois círculos concêntricos. Isso não prova que não se pareçam com outros desenhos.
+- **Conferência dos símbolos**, no mesmo dia: os 229 desenhos do Orla foram comparados, traço por traço, com 25.998 arquivos do Lucide, Feather, Tabler, Heroicons e Phosphor. Só três coincidem inteiros, e são formas elementares: o sinal de menos, o de mais e dois círculos concêntricos. Isso não prova que não se pareçam com outros desenhos. O símbolo da Ajuda, desenhado com o Claude Code em 2026-12-27, é posterior e não passou por essa comparação.
 - **Alcance da licença:** em vários países, o que uma IA gera pode não ter proteção de direito autoral. Isso não impede o Orla de distribuir as imagens, mas pode impedir que se exija algo de quem as copie. Não é um parecer jurídico.
 
 ## Recursos e dependências

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Orla
+import Orla.Files
 import Orla.Services
 
 // How much the files take, by kind: .set of the section "store" in design/Ajustes.dc.html.
@@ -31,6 +32,12 @@ Rectangle {
         }
     }
     Component.onDestruction: Storage.stop()
+
+    // The trash, which gives its space back.
+    Connections {
+        target: FileOperations
+        function onErased() { Storage.look() }
+    }
 
     Label {
         id: amount

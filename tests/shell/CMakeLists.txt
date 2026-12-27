@@ -2,6 +2,8 @@
 find_package(Qt6 6.11 REQUIRED COMPONENTS Widgets)
 qt_add_executable(orla-tray-program ${PROJECT_SOURCE_DIR}/tests/support/tray_program.cpp)
 target_link_libraries(orla-tray-program PRIVATE Qt6::Widgets)
+qt_add_executable(orla-edge-program ${PROJECT_SOURCE_DIR}/tests/support/edge_program.cpp)
+target_link_libraries(orla-edge-program PRIVATE Qt6::Quick orla_surfaces orla_surfacesplugin)
 
 # One test for each case, because each has its own session and they can run at the same time. The names come from the
 # programs themselves, so that a new case is never forgotten.

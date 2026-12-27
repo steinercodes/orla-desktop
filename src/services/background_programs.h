@@ -85,6 +85,7 @@ private:
         QImage image{};
         BackgroundProgram shown{};
         bool answered = false;
+        int silences = 0; // How often it had no time to answer, one after the other.
         int question = 0;
         qint64 asked = 0;
         bool waits = false;

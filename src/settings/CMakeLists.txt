@@ -30,6 +30,7 @@ qt_add_qml_module(orla_settings
         styles.cpp styles.h
         theme_hours.cpp theme_hours.h
         time_zone.cpp time_zone.h
+        time_zone_for_qml.cpp
         wall_timer.cpp wall_timer.h
     QML_FILES
         AppearanceFollower.qml

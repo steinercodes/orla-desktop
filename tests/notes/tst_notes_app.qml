@@ -317,6 +317,10 @@ TestCase {
         keyClick(Qt.Key_Return)
         saved("Documentos/a.txt", "um maré    \n")
         verify(texts(one(NoteFoot)).includes("Lin 2, col 1"))
+        // A line as all the others, and not one that only the editor knows.
+        keyClick(Qt.Key_Return, Qt.ShiftModifier)
+        saved("Documentos/a.txt", "um maré    \n\n")
+        keyClick(Qt.Key_Backspace)
         type("x")
         keyClick(Qt.Key_S, Qt.ControlModifier)
         compare(disk.read("Documentos/a.txt"), "um maré    \nx")
@@ -424,6 +428,11 @@ TestCase {
         tryCompare(writer, "text", "b 2.txt")
         compare(disk.read("Documentos/b.txt"), "dois")
         compare(disk.read("Documentos/b 2.txt"), "abum")
+        rename("Maré.md")
+        tryVerify(() => app.title === "Maré.md")
+        // A point is not always a type.
+        rename("Ata 27.12")
+        tryVerify(() => app.title === "Ata 27.12.md")
         rename("Maré.md")
         tryVerify(() => app.title === "Maré.md")
         // A folder that is closed.

@@ -27,7 +27,7 @@ FocusScope {
     property var sessions: [] // [{id, name}]
     property string chosenSession: ""
     property string notice: "" // Of what is happening. Nothing can be chosen meanwhile.
-    property date now: new Date()
+    property date now: minute.now
 
     property string menu: "" // "session", "accessibility" or "power".
     // What the person is asked: "restart" or "turnOff", or "trouble" for why it did not happen.
@@ -95,11 +95,21 @@ FocusScope {
         source: "WallpaperSource.qml"
     }
 
+    // The time of a timer does not go on while the computer sleeps, so one until the next minute would come late.
     Timer {
-        interval: 60000 - root.now.getTime() % 60000 + 20
+        id: minute
+
+        property date now: new Date()
+
+        interval: 1000
         repeat: true
         running: true
-        onTriggered: root.now = new Date()
+        onTriggered: {
+            const next = new Date()
+            if (Math.floor(next.getTime() / 60000) !== Math.floor(now.getTime() / 60000)) {
+                now = next
+            }
+        }
     }
 
     Backdrop {
@@ -356,6 +366,12 @@ FocusScope {
     Connections {
         target: root.session
 
+        // Only for its sound.
+        function onRejectedChanged() {
+            if (root.session.rejected) {
+                root.told?.act("refused")
+            }
+        }
         function onOpenedChanged() {
             // The person gave up, and with it the notice.
             if (!root.session.opened && root.waitsNotice) {

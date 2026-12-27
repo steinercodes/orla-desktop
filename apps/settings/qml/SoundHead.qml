@@ -63,6 +63,8 @@ Rectangle {
 
             width: parent.width
             label: qsTr("Volume of %1").arg(Sound.output.name)
+            to: Sound.volumeLimit
+            usual: 100
             level: Sound.muted ? 0 : Sound.volume
             onChosen: percent => Sound.volume = percent
             onSettled: Sound.play("volume")

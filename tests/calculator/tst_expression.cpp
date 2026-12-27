@@ -143,6 +143,8 @@ void TestExpression::values_data()
     row("20!", u"2,43290201e+18"_s);
     row("170!", u"7,25741562e+306"_s);
     row("171!÷170!", u"171"_s);
+    row("(√(2)^2)!", u"2"_s);
+    row("(0,1×30)!", u"6"_s);
     row("0^0", u"1"_s);
     row("(−8)^(1÷3)", u"undefined"_s);
     row("(−2)^3", u"−8"_s);

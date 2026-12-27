@@ -35,7 +35,7 @@ Os programas do teste veem o `/usr` real, só para leitura, e uma cópia da list
 Estes comandos mudam o computador e pedem senha. São para quem decidir usar o Orla de verdade.
 
 ```bash
-sudo pacman -U build/package/orla-desktop-0.1.0-1-x86_64.pkg.tar.zst   # instalar, atualizar ou voltar a uma versão guardada
+sudo pacman -U build/package/orla-desktop-VERSAO-x86_64.pkg.tar.zst   # instalar, atualizar ou voltar a uma versão guardada
 sudo pacman -R orla-desktop                                            # remover
 ```
 

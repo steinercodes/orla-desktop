@@ -30,6 +30,8 @@ const samePlace = .02
 const sameEdge = .012
 // No window gets narrower than this when the one beside it grows.
 const smallest = .2
+// The part of the area, in each direction, of a window whose own size nobody knows.
+const usual = 2 / 3
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
 
@@ -63,6 +65,18 @@ export function fit(rect, minimum, area) {
     return {
         x: Math.max(area.x, Math.min(rect.x, area.x + area.width - width)),
         y: Math.max(area.y, Math.min(rect.y, area.y + area.height - height)),
+        width: width,
+        height: height
+    }
+}
+
+// For a window that was never seen without a place, as one that opened maximized.
+export function middle(area) {
+    const width = Math.round(area.width * usual)
+    const height = Math.round(area.height * usual)
+    return {
+        x: area.x + Math.round((area.width - width) / 2),
+        y: area.y + Math.round((area.height - height) / 2),
         width: width,
         height: height
     }

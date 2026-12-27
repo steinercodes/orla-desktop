@@ -122,6 +122,8 @@ public:
     // The menu of applications.
     Q_INVOKABLE [[nodiscard]] QList<Orla::AppEntry> applications(const QString &search) const;
     Q_INVOKABLE [[nodiscard]] QList<Orla::AppEntry> favorites() const;
+    // How an entry calls what the preferences have by this name.
+    Q_INVOKABLE [[nodiscard]] QString nameOfPin(const QString &pin) const;
     // With an empty id when it is not installed.
     Q_INVOKABLE [[nodiscard]] Orla::AppEntry application(const QString &id) const;
     // The one that a program says to be: the name of a desktop entry, or its own name when it has none.
@@ -209,6 +211,8 @@ Q_SIGNALS:
     void applicationsChanged();
     // A short text for the person.
     void message(const QString &text);
+    // Also of an application that was already open.
+    void windowOpened();
     // The person turned to a window or opened an application.
     void turnedToWindow();
 
@@ -226,6 +230,12 @@ private:
                    const QStringList &arguments = {});
     // The application that shows folders. Says when there is none.
     [[nodiscard]] std::optional<AppEntry> viewer();
+    // The window that goes to a new desktop, if any, and whether the person goes too.
+    struct Arrival {
+        QString window{};
+        bool shown = true;
+    };
+    void addDesktopFor(const Arrival &arrival);
     [[nodiscard]] QString newDesktopName() const;
     [[nodiscard]] static QString explain(const QString &name, LaunchProblem problem);
 
@@ -254,11 +264,6 @@ private:
     bool m_isMovingFiles = false;
     // Orla's own application of files is there, which without a window is only so until its work ends.
     bool m_isFilesOpen = false;
-    // While a new desktop is awaited: the window that goes there, if any, and whether the person goes too.
-    struct Arrival {
-        QString window{};
-        bool shown = true;
-    };
-    std::optional<Arrival> m_arrival;
+    std::optional<Arrival> m_arrival; // While a new desktop is awaited.
 };
 } // namespace Orla

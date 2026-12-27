@@ -51,9 +51,9 @@ class KeyboardTest(ShellTest):
         self.pause()
         self.press("escape")
         self.check_typing(window, "after-escape")
-        # From the end: the quick settings, the overview, and before it the other desktop.
+        # From the end: the session, the quick settings, the overview, and before it the other desktop.
         self.call("FocusBar")
-        self.press("left", times=3)
+        self.press("left", times=4)
         self.press("enter")
         wait_for(lambda: self.session.evaluate("workspace.desktops.indexOf(workspace.currentDesktop)") == 1,
                  "the second desktop")

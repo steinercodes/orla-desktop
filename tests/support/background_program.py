@@ -8,12 +8,14 @@ menu        only with a menu, and without saying so
 hostile     with a menu, texts and pictures that nobody should believe
 endless     with a menu inside of itself, and that never stops telling that something changed
 silent      that never answers
+busy        that only answers after longer than anybody waits for it, as a large one while the session starts
 named       with nothing until it gets a name in the bus only for this
 """
 
 import json
 import os
 import sys
+import time
 
 from gi.repository import Gio, GLib
 
@@ -84,6 +86,9 @@ class Program:
 
     def silent(self):
         pass
+
+    def busy(self):
+        GLib.idle_add(lambda: time.sleep(6))
 
     def hostile(self):
         self.values["Title"] = ("s", "Linha\n\u202eoutra " + "x" * 100_000)

@@ -92,6 +92,7 @@ private Q_SLOTS:
     void endlessFolder();
     void endless();
     void silent();
+    void busy();
     void leavesWithoutItsProgram();
     void givesItsNameBack();
     void neverPushesAnotherAside();
@@ -304,6 +305,14 @@ void BackgroundTest::silent()
     const Program other(u"usual"_s);
     // Nobody waits for the one that says nothing.
     QTRY_VERIFY(std::ranges::contains(m_programs->all(), u"Tudo em dia"_s, &BackgroundProgram::note));
+}
+
+void BackgroundTest::busy()
+{
+    const Program program(u"busy"_s);
+    QTest::qWait(5500);
+    QVERIFY(m_programs->all().isEmpty());
+    QTRY_COMPARE_WITH_TIMEOUT(only().note, u"Tudo em dia"_s, 5000);
 }
 
 // The program goes on, and only what it showed is gone. Nobody tells that.

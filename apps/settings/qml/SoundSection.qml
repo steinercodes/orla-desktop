@@ -9,7 +9,7 @@ Section {
         [qsTr("Bright"), [0, -1, 0, 4, 6]], [qsTr("Night"), [-6, -2, 2, 1, -3]]
     ]
     readonly property string away: Sound.available ? "" : qsTr("The sound service is not answering")
-    readonly property string silence: !Sound.available ? away : !Sound.effects ? qsTr("The sounds are off") : Sound.muted ? qsTr("The sound is muted") : ""
+    readonly property string silence: away || (Sound.output.id === "" ? qsTr("No sound output") : SoundNames.silence)
 
     readonly property string key: GlobalKeys.keys("mic", GlobalKeys.revision).join(" ")
 
@@ -44,6 +44,8 @@ Section {
                     Sound.useOutput(id)
                     Sound.play("volume")
                 }),
+                Object.assign(toggle(qsTr("Volume above 100%"), qsTr("Up to 150%. The sound may distort"), Sound.amplified, on => Sound.amplified = on),
+                    { reason: away }),
                 Object.assign(heard(range(qsTr("Balance"), Sound.mono ? qsTr("Without effect while the sound is mono")
                     : Sound.balance === 0 ? qsTr("In the middle") : Sound.balance < 0 ? qsTr("More to the left") : qsTr("More to the right"),
                     Sound.balance, -100, 100, "", balance => Sound.balance = balance, 5), "notice"),
@@ -86,12 +88,17 @@ Section {
         {
             title: qsTr("Sounds of the system"),
             rows: [
-                toggle(qsTr("Play sounds"), qsTr("When the volume changes"), Sound.effects, on => Sound.effects = on),
+                toggle(qsTr("Play sounds"), root.silence || qsTr("Short ones, that tell what happens"), Sound.effects, on => Sound.effects = on),
                 list(qsTr("Timbre"), "", [["water", qsTr("Water")], ["wood", qsTr("Wood")], ["crystal", qsTr("Crystal")]], Sound.timbre,
-                    timbre => Sound.timbre = timbre),
-                Object.assign(row(qsTr("Listen"), "", { kind: "button", value: qsTr("Notice"), run: () => Sound.play("notice") },
-                    { kind: "action", value: qsTr("Trash"), symbol: "trash", run: () => Sound.play("trash") },
-                    { kind: "action", value: qsTr("Alarm"), symbol: "timer", run: () => Sound.play("alarm") }), { reason: silence })
+                    timbre => {
+                        Sound.timbre = timbre
+                        Sound.listen(["notice"])
+                    }),
+                ...SoundNames.moments.map(moment => row(moment.title, "",
+                    { kind: "action", value: qsTr("Listen: %1").arg(moment.title), symbol: "play", disabled: root.silence !== "",
+                        run: () => Sound.listen(moment.effects) },
+                    { kind: "switch", value: !Sound.silenced.includes(moment.effects[0]), disabled: !Sound.effects,
+                        set: on => Sound.setSilenced(moment.effects, !on) }))
             ]
         }
     ]

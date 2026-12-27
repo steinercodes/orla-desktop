@@ -47,6 +47,11 @@ AppWindow {
     }
 
     Sections { id: catalog }
+    Binding {
+        target: Moment
+        property: "seen"
+        value: (root.section === "time" || root.isSearching) && root.visible && root.visibility !== Window.Minimized
+    }
     Connections {
         target: Guide
         function onAsked(section, title, thing) { root.go(section, title, false, thing) }
@@ -121,6 +126,7 @@ AppWindow {
             Sound.play("link")
             message.say(BluetoothNames.joined(name))
         }
+        function onLeft() { Sound.play("unlink") }
         function onFailed(name, reason) { message.say(BluetoothNames.failure(name, reason)) }
     }
     Connections {

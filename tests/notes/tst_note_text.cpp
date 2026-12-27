@@ -9,6 +9,11 @@
 
 #include <sys/stat.h>
 
+#include <QProcess>
+
+#include <sys/xattr.h>
+#include <unistd.h>
+
 using namespace Orla;
 using namespace Qt::StringLiterals;
 
@@ -148,6 +153,45 @@ private Q_SLOTS:
         QCOMPARE(QFile::permissions(path) & QFileDevice::Permissions(0x7077), permissions);
         // Nothing of the way there stays.
         QCOMPARE(m_home.names(u"."_s).filter(u"nota.txt"_s), QStringList(u"nota.txt"_s));
+    }
+    // What other programs noted about the file, and who may read it.
+    void keepsWhatIsNoted()
+    {
+        m_home.write(u"nota.txt"_s, "antes");
+        const QString path = m_home.path(u"nota.txt"_s);
+        const QByteArray name = QFile::encodeName(path);
+        QCOMPARE(setxattr(name.constData(), "user.xdg.tags", "casa", 4, 0), 0);
+        QCOMPARE(QProcess::execute(u"setfacl"_s, {u"-m"_s, u"u:%1:r"_s.arg(getuid()), path}), 0);
+        const auto lists = [&path] {
+            QProcess process;
+            process.start(u"getfacl"_s, {u"-cpn"_s, path});
+            process.waitForFinished();
+            return process.readAllStandardOutput();
+        };
+        const QByteArray before = lists();
+        QVERIFY(before.contains("user:" + QByteArray::number(getuid()) + ":r--"));
+        auto file = readTextFile(path);
+        QVERIFY(file);
+        file->text = u"depois"_s;
+        QVERIFY(writeTextFile(path, *file));
+        QCOMPARE(m_home.read(u"nota.txt"_s), "depois");
+        QByteArray tags(16, '\0');
+        QCOMPARE(getxattr(name.constData(), "user.xdg.tags", tags.data(), size_t(tags.size())), 4);
+        QCOMPARE(tags.first(4), "casa");
+        QCOMPARE(lists(), before);
+    }
+    // It would not open again.
+    void tooMuch()
+    {
+        m_home.write(u"nota.txt"_s, "antes");
+        const auto written = writeTextFile(m_home.path(u"nota.txt"_s), {.text = QString(mostText + 1, u'x')});
+        QVERIFY(!written);
+        QCOMPARE(written.error(), TextProblem::TooLarge);
+        QCOMPARE(m_home.read(u"nota.txt"_s), "antes");
+    }
+    void signsOfTheEditor()
+    {
+        QCOMPARE(onlyText(u"a\uFFFCb"_s + QChar(0) + u"ç\t\n"_s), u"abç\t\n"_s);
     }
     void throughLink()
     {

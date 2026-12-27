@@ -46,8 +46,16 @@ const Choices &choices()
     return all;
 }
 
-// The characters that the names of desktop entries may have. Without commas, the list needs no other rules.
+// The name of a file, as "wine-Programs-Tool (x64)-Tool.desktop". Without commas, the list needs no other rules.
 bool isApplicationId(const QString &text)
+{
+    return !text.isEmpty() && text.size() <= longestId && std::ranges::none_of(text, [](QChar character) {
+        return character == u',' || character == u'/' || !character.isPrint();
+    });
+}
+
+// Of KWin.
+bool isDesktopId(const QString &text)
 {
     return !text.isEmpty() && text.size() <= longestId && std::ranges::all_of(text, [](QChar character) {
         return character.isLetterOrNumber() || "._-+@ "_L1.contains(character);
@@ -77,7 +85,8 @@ bool isWallpaper(const QString &name)
 
 bool areDesktopWallpapers(const QMap<QString, QString> &wallpapers)
 {
-    return isIdList(wallpapers.keys()) && std::ranges::all_of(wallpapers, isWallpaper);
+    return wallpapers.size() <= longestList && std::ranges::all_of(wallpapers.keys(), isDesktopId) &&
+           std::ranges::all_of(wallpapers, isWallpaper);
 }
 
 // "desktop:wallpaper,desktop:wallpaper".

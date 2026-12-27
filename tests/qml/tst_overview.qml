@@ -28,6 +28,7 @@ TestCase {
             output: "DP-1"
         }
     }
+    Component { id: otherType; Window { width: 10; height: 10; visible: true; transientParent: null } }
     readonly property OverviewDrag drag: OverviewDrag {}
 
     function init() {
@@ -47,6 +48,16 @@ TestCase {
         waitForRendering(content)
         content.reset("Second")
         return content
+    }
+    // Another window is in use while "action" happens, as for a moment after a shortcut of the desktop.
+    function meanwhile(action) {
+        const other = createTemporaryObject(otherType, suite)
+        other.requestActivate()
+        tryVerify(() => !suite.Window.active)
+        action()
+        wait(0)
+        suite.Window.window.requestActivate()
+        tryVerify(() => suite.Window.active)
     }
     function spyOn(target, signalName) {
         return createTemporaryObject(spyType, suite, { target: target, signalName: signalName })
@@ -307,6 +318,18 @@ TestCase {
         compare(press(Qt.Key_Right, Qt.Key_Right), "Ir para Three")
         samples.fillOverview(["First"], ["One", "Two"])
         tryVerify(() => focused() === "Ir para Two")
+    }
+
+    function test_keyboardStaysWhenAWindowLeavesMeanwhile() {
+        const content = make()
+        meanwhile(() => samples.fillOverview([], ["One", "Two"]))
+        compare(focused(), "Ir para One")
+        compare(press(Qt.Key_Right), "Ir para Two")
+        // What did not have it does not take it.
+        samples.fillOverview(["First", "Second"], ["One", "Two"])
+        waitForRendering(content)
+        meanwhile(() => samples.fillOverview(["First"], ["One", "Two"]))
+        compare(focused(), "Ir para Two")
     }
 
     function test_manyDesktopsScroll() {

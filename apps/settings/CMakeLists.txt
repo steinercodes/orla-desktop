@@ -23,7 +23,8 @@ qt_add_qml_module(orla_settings_ui
     QML_FILES ${pages}
 )
 target_include_directories(orla_settings_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(orla_settings_ui PRIVATE ORLA_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(orla_settings_ui PRIVATE
+    ORLA_VERSION="${PROJECT_VERSION}" ORLA_HOMEPAGE="${PROJECT_HOMEPAGE_URL}")
 target_link_libraries(orla_settings_ui
     PUBLIC orla_files orla_files_ui orla_launcher orla_services orla_settings orla_shortcuts Qt6::DBus Qt6::Quick
     PRIVATE KF6::CoreAddons KF6::GuiAddons KF6::WindowSystem orla_icon_provider

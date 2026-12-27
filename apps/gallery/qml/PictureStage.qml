@@ -165,7 +165,7 @@ Item {
         // One that moves is in the place of the picture that does not.
         Loader {
             anchors.fill: parent
-            active: root.ready && Theme.motionEnabled && Pictures.moves(root.entry.url)
+            active: root.visible && root.ready && Theme.motionEnabled && Pictures.moves(root.entry.url)
 
             sourceComponent: AnimatedImage {
                 source: root.entry.url

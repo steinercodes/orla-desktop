@@ -25,6 +25,8 @@ public:
     Q_INVOKABLE [[nodiscard]] static QDateTime created(const QString &path);
     // Without the last part of the name, which tells the type, as a person changes it.
     Q_INVOKABLE [[nodiscard]] static int lengthOfBase(const QString &name);
+    // Its end tells a type that the system knows. "Reunião 12.03" has none.
+    Q_INVOKABLE [[nodiscard]] static bool hasType(const QString &name);
 
     // For the tests.
     void setNow(const QDateTime &now)

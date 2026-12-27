@@ -42,8 +42,13 @@ TestCase {
     }
     Component { id: windowType
         Window {
+            id: win
+
             property alias first: one
             property alias second: two
+            // It may go away.
+            property alias hasThird: three.active
+            property alias third: three.item
             width: 300
             height: 100
             visible: true
@@ -51,6 +56,7 @@ TestCase {
             Row {
                 Button { id: one; text: "a" }
                 Button { id: two; text: "b" }
+                Loader { id: three; sourceComponent: Button { text: "c" } }
             }
         }
     }
@@ -214,6 +220,27 @@ TestCase {
         window.second.forceActiveFocus(Qt.TabFocusReason)
         window.first.forceActiveFocus(Qt.OtherFocusReason)
         leaveAndReturn()
+        verify(!window.first.visualFocus)
+        // The control is gone meanwhile, and another one takes its place.
+        for (const reason of [Qt.TabFocusReason, Qt.OtherFocusReason]) {
+            window.hasThird = true
+            window.third.forceActiveFocus(reason)
+            activate(other)
+            tryCompare(window, "activeFocusItem", null)
+            window.first.forceActiveFocus(Qt.ActiveWindowFocusReason)
+            window.hasThird = false
+            wait(0)
+            activate(window)
+            verify(window.first.activeFocus)
+            compare(window.first.visualFocus, reason === Qt.TabFocusReason)
+        }
+        // It closed and opens again, now perhaps with the pointer.
+        window.first.forceActiveFocus(Qt.TabFocusReason)
+        window.visible = false
+        activate(other)
+        window.visible = true
+        activate(window)
+        verify(window.first.activeFocus)
         verify(!window.first.visualFocus)
     }
     function test_strongFocusShowsTheRingAfterAClick_data() {

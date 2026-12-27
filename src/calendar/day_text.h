@@ -10,8 +10,6 @@ namespace Orla
 // What a person writes for a day, in the order of Brazil: "24/12/2026", "24/12", "24-12-26", "24122026". Without a year
 // it is the one of "around". An invalid day for anything else.
 [[nodiscard]] QDate dayFrom(const QString &text, QDate around);
-// "15:00", "15h", "15h30", "1530", "3 pm".
-[[nodiscard]] QTime timeFrom(const QString &text);
 
 // The fields of a day and of an hour. Between them and the rest go "2026-12-24" and "15:00", as in AgendaItem.
 class DayText : public QObject

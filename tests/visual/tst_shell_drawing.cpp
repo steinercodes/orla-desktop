@@ -132,7 +132,7 @@ private slots:
         const QJsonObject actual = measure();
         const bool islands = Orla::findStyle(style)->arrangement.barStyle == "islands"_L1;
         compare("bar", actual.value("areas"_L1), expected.value(islands ? "islands"_L1 : "strip"_L1));
-        for (const auto &name : {"pages"_L1, "dock"_L1, "items"_L1, "widget"_L1}) {
+        for (const auto &name : {"pages"_L1, "dock"_L1, "items"_L1, "widget"_L1, "gears"_L1}) {
             compare(name.data(), actual.value(name), expected.value(name));
         }
     }

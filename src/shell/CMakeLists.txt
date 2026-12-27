@@ -116,6 +116,7 @@ qt_add_qml_module(orla_shell_ui
         qml/WallpaperCopies.qml
         qml/WallpaperRotation.qml
         qml/WelcomeButton.qml
+        qml/WelcomeChoice.qml
         qml/WelcomeColors.qml
         qml/WelcomeComfort.qml
         qml/WelcomeContent.qml
@@ -128,6 +129,7 @@ qt_add_qml_module(orla_shell_ui
         qml/WelcomePage.qml
         qml/WelcomeRise.qml
         qml/WelcomeSea.qml
+        qml/WelcomeSounds.qml
         qml/WelcomeStyles.qml
         qml/WelcomeTide.qml
         qml/WelcomeWallpapers.qml
@@ -136,6 +138,7 @@ qt_add_qml_module(orla_shell_ui
         qml/WidgetsContent.qml
         qml/WidgetsWindow.qml
         qml/WifiPage.qml
+        qml/WindowReturn.qml
         qml/WorkWindow.qml
         ${rules}
 )
@@ -153,7 +156,6 @@ add_dependencies(orla_shell_ui orla_ui orla_calendarplugin orla_filesplugin orla
 # What the menu "Ajuda" opens, with programs of the person: they need real files.
 set(help
     ${PROJECT_SOURCE_DIR}/resources/help/guide.html
-    ${PROJECT_SOURCE_DIR}/resources/help/welcome.txt
     ${PROJECT_SOURCE_DIR}/qml/Orla/fonts/Onest.ttf
     ${PROJECT_SOURCE_DIR}/design/img/orla-d.jpg
     ${PROJECT_SOURCE_DIR}/design/img/orla-l.jpg

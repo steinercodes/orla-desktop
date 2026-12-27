@@ -5,6 +5,7 @@ import unittest
 from quick_panel import OVERLAY, QuickPanel
 from shell_scene import RIGHT_BUTTON, wait_for
 import kscreen
+from listener import Listener
 
 FIRST = {"Welcomed": False}
 STILL = {"Motion": False}
@@ -161,11 +162,37 @@ class WelcomeTest(QuickPanel):
         self.check_there(False)
         self.assertEqual(self.complaints(), [])
 
+    def heard(self, act):
+        listener = Listener(self.session.environment)
+        self.pause(0.5)
+        act()
+        self.pause(2)
+        return listener.stop()
+
+    def test_sounds(self):
+        """Spec 0046: each one can be heard there, and all of them can be turned off."""
+        self.open(desktop=FIRST, appearance=STILL, services=True)
+        self.check_there()
+        for _ in range(6):
+            self.go_on()
+        self.pause(1)
+        self.capture("welcome-sounds")
+        notice, enter, connects = (400, 480), (780, 480), (840, 524)
+        self.assertEqual(self.heard(lambda: self.pointer.click(*notice)), ["notice"])
+        self.assertEqual(self.heard(lambda: self.pointer.click(*enter)), ["enter"])
+        self.assertEqual(self.heard(lambda: self.pointer.click(*connects)), ["link", "unlink"])
+        self.pointer.click(1079, 363)
+        self.check_preference("Effects", "false")
+        # What is chosen is for the desktop. Here they can still be heard.
+        self.assertEqual(self.heard(lambda: self.pointer.click(*notice)), ["notice"])
+        self.assertEqual(self.heard(lambda: self.keyboard.press("volumeup")), [])
+        self.assertEqual(self.complaints(), [])
+
     def test_network(self):
         """Without a cable there is one step more, and its question is over the welcome (R7)."""
         self.open(desktop=FIRST, appearance=STILL, services=True, system=("network",))
         self.check_there()
-        for _ in range(6):
+        for _ in range(7):
             self.go_on()
         self.pause(1)
         self.capture("welcome-network")

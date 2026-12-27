@@ -20,6 +20,7 @@ private Q_SLOTS:
     void endsWithOneOfThem();
     void endsFromAnotherProgram();
     void nextSession();
+    void lateBluetooth();
     void refused();
     void withoutServices();
 
@@ -131,6 +132,26 @@ void AirplaneTest::nextSession()
     QTRY_VERIFY_WITH_TIMEOUT(!m_mode->isOn(), 7000);
     QTest::qWait(50);
     QVERIFY(m_network->isEnabled() && !m_bluetooth->isEnabled());
+}
+
+// The Bluetooth of many computers is only there after the session began, and may be on. Nobody chose that.
+void AirplaneTest::lateBluetooth()
+{
+    begin();
+    m_mode->setOn(true);
+    QTRY_VERIFY(bothAre(false));
+    m_mode.reset();
+    m_system->tell({u"bluetooth"_s, u"stop"_s});
+    QTRY_VERIFY(!m_bluetooth->isAvailable());
+    m_mode = std::make_unique<AirplaneMode>(m_network.get(), m_bluetooth.get(), m_config);
+    QTest::qWait(5500);
+    QVERIFY(m_mode->isOn());
+    m_system->tell({u"bluetooth"_s, u"start"_s});
+    QTRY_VERIFY(m_bluetooth->isEnabled());
+    QVERIFY(m_mode->isOn());
+    QTRY_VERIFY_WITH_TIMEOUT(!m_mode->isOn(), 7000);
+    QTest::qWait(50);
+    QVERIFY(!m_network->isEnabled());
 }
 
 void AirplaneTest::refused()

@@ -62,7 +62,7 @@ AppWindow {
     function rename(written) {
         let next = written.trim()
         // Without what tells the type, it would not be one of these documents anymore.
-        if (next !== "" && !next.includes(".")) {
+        if (next !== "" && !FileTexts.hasType(next)) {
             next += name.slice(FileTexts.lengthOfBase(name))
         }
         if (next === "" || next === name || !isSettled()) {

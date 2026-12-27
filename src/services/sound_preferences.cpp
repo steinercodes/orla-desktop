@@ -1,5 +1,7 @@
 #include "sound_preferences.h"
 
+#include "sound_effects.h"
+
 #include <algorithm>
 
 using namespace Qt::StringLiterals;
@@ -33,6 +35,14 @@ std::optional<SoundPreferences::Gains> parseGains(const QString &text)
     }
     return gains;
 }
+
+// Only the sounds that there are, each of them once.
+QStringList knownEffects(const QStringList &names)
+{
+    QStringList known = soundEffects();
+    known.removeIf([&names](const QString &effect) { return !names.contains(effect); });
+    return known;
+}
 } // namespace
 
 SoundPreferences SoundPreferences::read(const KConfigGroup &group)
@@ -43,7 +53,9 @@ SoundPreferences SoundPreferences::read(const KConfigGroup &group)
             .mono = parseBool(text("Mono")).value_or(defaults.mono),
             .effects = parseBool(text("Effects")).value_or(defaults.effects),
             .timbre = parseChoice(text("Timbre"), timbres()).value_or(defaults.timbre),
-            .effectsVolume = parseInt(text("EffectsVolume"), percentRange).value_or(defaults.effectsVolume)};
+            .effectsVolume = parseInt(text("EffectsVolume"), percentRange).value_or(defaults.effectsVolume),
+            .silenced = knownEffects(text("Silenced").split(u',')),
+            .amplified = parseBool(text("Amplified")).value_or(defaults.amplified)};
 }
 
 Entries SoundPreferences::entries() const
@@ -56,12 +68,14 @@ Entries SoundPreferences::entries() const
         {u"Effects"_s, boolText(effects)},
         {u"Timbre"_s, timbre},
         {u"EffectsVolume"_s, QString::number(effectsVolume)},
+        {u"Silenced"_s, silenced.join(u',')},
+        {u"Amplified"_s, boolText(amplified)},
     };
 }
 
 bool SoundPreferences::isValid() const
 {
     return std::ranges::all_of(equalizer, [](int gain) { return gainRange.contains(gain); }) &&
-           timbres().contains(timbre) && percentRange.contains(effectsVolume);
+           timbres().contains(timbre) && percentRange.contains(effectsVolume) && silenced == knownEffects(silenced);
 }
 } // namespace Orla

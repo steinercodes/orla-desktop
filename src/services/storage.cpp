@@ -1,6 +1,7 @@
 #include "storage.h"
 
 #include <QDir>
+#include <QFile>
 #include <QLocale>
 #include <QQmlEngine>
 #include <QStorageInfo>
@@ -32,8 +33,16 @@ QList<StoragePlace> Storage::fixedPlaces()
                                .size = home.bytesTotal(),
                                .free = home.bytesAvailable()}};
     QByteArrayList devices{home.device()};
-    const QList<QStorageInfo> all = QStorageInfo::mountedVolumes();
-    for (const QStorageInfo &one : all) {
+    // Only the discs are asked how full they are.
+    QByteArrayList all;
+    for (const auto &[folder, device] : mountedFolders().asKeyValueRange()) {
+        if (device.startsWith("/dev/")) {
+            all.append(folder);
+        }
+    }
+    std::ranges::sort(all);
+    for (const QByteArray &place : std::as_const(all)) {
+        const QStorageInfo one(QFile::decodeName(place));
         const QString folder = one.rootPath();
         const bool isStart = folder.startsWith("/boot"_L1) || folder.startsWith("/efi"_L1);
         // What can be taken out is in Discs, and a file that opens as a disc is only a file.

@@ -18,6 +18,8 @@ namespace
 {
 const QString entry = u"Desktop Entry"_s;
 const QString idKey = u"X-Orla-Application"_s;
+// systemd opens what is in this folder by itself, and Orla does too: the application would be there twice.
+const QString skipKey = u"X-systemd-skip"_s;
 } // namespace
 
 Autostart::Autostart(QString directory) : m_directory(std::move(directory)) {}
@@ -63,7 +65,21 @@ bool Autostart::add(const AppCatalog &catalog, const QString &id) const
     group.writeEntry("Exec", service->exec());
     group.writeEntry("OnlyShowIn", "Orla;");
     group.writeEntry(idKey, id);
+    group.writeEntry(skipKey, true);
     return config.syncNow();
+}
+
+void Autostart::repair() const
+{
+    const QStringList files = QDir(m_directory).entryList({u"orla-*.desktop"_s}, QDir::Files);
+    for (const QString &file : files) {
+        KConfig config(m_directory + u'/' + file, KConfig::SimpleConfig);
+        KConfigGroup group = config.group(entry);
+        if (group.hasKey(idKey) && !group.readEntry(skipKey, false)) {
+            group.writeEntry(skipKey, true);
+            config.syncNow();
+        }
+    }
 }
 
 bool Autostart::remove(const QString &id) const

@@ -77,6 +77,7 @@ Rectangle {
             panel: part === "layouts" ? [rectOf(layouts)] : quickOpen ? [rectOf(quick)] : calendarOpen ? [rectOf(calendar)] : [],
             bells: all(bar, item => item instanceof Icon && item.name === "bell"),
             badges: all(root, item => item instanceof Badge),
+            gears: all(metrics.joined ? dock : bar, item => item instanceof T.AbstractButton && item.symbol === "gear"),
             times: [rectOf(metrics.joined ? dock.calendarButton : bar.calendarButton)],
             cards: all(cards, item => item instanceof NoticeCard).reverse(),
             rows: all(calendar, item => item instanceof NoticeRow),

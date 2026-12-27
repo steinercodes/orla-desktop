@@ -55,10 +55,14 @@ Q_SIGNALS:
 private:
     void write(const KScreen::ConfigPtr &config, const std::function<void(bool done)> &then);
     void wait();
+    void giveBack(const KScreen::ConfigPtr &before);
+    void look();
 
     Displays *m_displays;
     ScreenAccess m_access;
     KScreen::ConfigPtr m_before; // What comes back.
+    // The same, while one of them is not there: the compositor would give it the refused values when it returns.
+    KScreen::ConfigPtr m_absent;
     QTimer m_second;
     int m_seconds = 0;
     bool m_writing = false;

@@ -14,7 +14,7 @@ O protótipo tem contas inventadas, com PIN e senha guardados no navegador. No c
 
 1. **A imagem da conta.** Letra, seis símbolos ou cinco papéis de parede, sobre a cor escolhida. Aparece nas Configurações, no menu de aplicativos, no bloqueio e na entrada.
 2. **Seção "Contas".** Nome, cor, nome do computador, senha, outras contas e sessão.
-3. **Trocar de conta.** Bloqueia a sessão e abre a tela de entrada do sistema. No menu do Orla e nas Configurações.
+3. **Trocar de conta.** Bloqueia a sessão e abre a tela de entrada do sistema. No menu da engrenagem (SPEC 0043; antes, no menu do Orla) e nas Configurações.
 4. **Tela de entrada.** `orla-login`, cliente do greetd, com a mesma etapa de senha do bloqueio. Instalada, e não ativada.
 
 **Fora do escopo**

@@ -217,6 +217,22 @@ private slots:
         QCOMPARE(m_shell->otherDesktops(window).size(), 3);
     }
 
+    void windowsThatOpenAreTold()
+    {
+        const QSignalSpy opened(m_shell.get(), &Orla::Shell::windowOpened);
+        m_workspace->add(u"w1"_s, u"notes"_s);
+        QCOMPARE(opened.count(), 1);
+        m_workspace->add(u"w2"_s, u"notes"_s, {u"two"_s});
+        QCOMPARE(opened.count(), 2);
+        // Not what happens to one that is already there, nor when it closes.
+        m_workspace->setMinimized(u"w1"_s, true);
+        m_workspace->activate(u"w1"_s);
+        m_shell->activateDesktop(u"two"_s);
+        m_workspace->open.removeFirst();
+        Q_EMIT m_workspace->changed();
+        QCOMPARE(opened.count(), 2);
+    }
+
     void desktopsAreToldToOtherPrograms()
     {
         m_workspace->add(u"w1"_s, u"notes"_s, {u"one"_s});
@@ -303,6 +319,15 @@ private slots:
         m_workspace->addDesktop(u"Other"_s);
         QCoreApplication::processEvents();
         QCOMPARE(taken(), QStringList{u"add Other"_s});
+        // The compositor makes no more than 25, and the window does not go to one that comes later.
+        while (m_workspace->desktops().size() < 25) {
+            m_workspace->addDesktop(QString::number(m_workspace->desktops().size()));
+        }
+        QCoreApplication::processEvents();
+        (void)taken();
+        m_shell->moveToNew(u"w1"_s);
+        QCoreApplication::processEvents();
+        QCOMPARE(taken(), QStringList());
     }
 
     void positionInAWindowIsOnAMonitor()
@@ -335,6 +360,15 @@ private slots:
         m_settings->setFavorite(u"notes.desktop"_s, true);
         QCOMPARE(changed.count(), 1);
         QCOMPARE(names(m_shell->favorites()), QStringList({u"Firefox"_s, u"Notes"_s}));
+        // By itself too, from before it was the default one.
+        m_settings->setFavorite(u"firefox.desktop"_s, true);
+        QCOMPARE(names(m_shell->favorites()), QStringList({u"Firefox"_s, u"Notes"_s}));
+        m_settings->setFavorite(u"browser"_s, false);
+        QCOMPARE(names(m_shell->favorites()), QStringList({u"Notes"_s, u"Firefox"_s}));
+        QVERIFY(m_shell->favorites().last().favorite);
+        QCOMPARE(m_shell->nameOfPin(u"firefox.desktop"_s), u"browser"_s);
+        QCOMPARE(m_shell->nameOfPin(u"browser"_s), u"browser"_s);
+        QCOMPARE(m_shell->nameOfPin(u"notes.desktop"_s), u"notes.desktop"_s);
     }
 
     // Spec 0018, R2: who sent a notice, which only says it by a name.

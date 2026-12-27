@@ -12,6 +12,10 @@ from shell_scene import RIGHT_BUTTON, near, wait_for
 MAXIMIZE = 55
 # In the menu Window of the bar, of a window that can do everything.
 GRID, COLUMNS, CASCADE = 5, 6, 7
+# Of the bar of the style Ilhas: the wave, and the gear at the end.
+WAVE, GEAR = (29, 25), (1410, 25)
+# The middle of a line of the menu of the wave: the help, under four others and two separators.
+HELP = (120, 49 + 6 + 4 * 32 + 2 * 11 + 16)
 
 
 def grid(count):
@@ -54,6 +58,106 @@ class MenusTest(PlacedWindows):
         self.pointer.click(188, 25)
         self.pause()
         self.choose(number)
+
+    def menus(self):
+        """How much of the screen the shell covers while a menu is open: the window of the menus takes all of it."""
+        return self.session.evaluate("workspace.windowList().filter(w => w.resourceClass === 'orla-shell' && w.layer === 9)"
+                                     ".length")
+
+    def applications(self):
+        return [window["app"] for window in self.scene.applications()]
+
+    def test_help_inside_of_the_menu(self):
+        """Spec 0043, with the pointer and with the keyboard."""
+        self.open()
+        self.pointer.click(*WAVE)
+        self.pause(0.5)
+        # With the shadow of the first menu, which reaches there.
+        before = self.capture("menus-wave")
+        self.pointer.move(*HELP)
+        beside = 8 + 3 + 228 + 6 + 40, HELP[1]
+
+        def differs(point=beside):
+            picture = self.capture("menus-help")
+            return picture.pixel(*point) != before.pixel(*point)
+
+        rested = time.monotonic()
+        wait_for(differs, "the menu of the help", 3)
+        # Not at once, for someone who is only passing. A slow computer only makes this longer.
+        self.assertGreater(time.monotonic() - rested, 0.2)
+        # Straight to the second line of it, which is under the edge of the first menu, and there it stays.
+        self.pointer.move(230, HELP[1] + 14)
+        self.pointer.move(beside[0], HELP[1] + 32)
+        self.pause(0.6)
+        self.assertTrue(differs())
+        # Over another line of the first one, it leaves.
+        self.pointer.move(120, HELP[1] - 60)
+        wait_for(lambda: not differs(), "no menu of the help", 3)
+        # With a click it opens at once. The keyboard shortcuts are a section of the settings.
+        self.pointer.click(*HELP)
+        self.pause(0.2)
+        self.assertTrue(differs())
+        self.pointer.click(beside[0], HELP[1] + 32)
+        self.scene.wait_for_applications(1)
+        self.assertEqual(self.menus(), 0)
+        self.scene.in_window(self.scene.applications()[0]["id"], "w.closeWindow()")
+        self.scene.wait_for_applications(0)
+
+        # With the keyboard: Escape and the arrow leave only the one of the help.
+        self.scene.command("FocusBar")
+        self.pause(0.4)
+        self.keyboard.press("enter")
+        self.pause()
+        self.keyboard.press("end")
+        self.keyboard.press("right")
+        self.pause()
+        self.assertTrue(differs())
+        for key in ("escape", "left"):
+            self.keyboard.press(key)
+            self.pause()
+            self.assertFalse(differs(), key)
+            self.assertEqual(self.menus(), 1)
+            self.keyboard.press("enter")
+            self.pause()
+            self.assertTrue(differs())
+        self.keyboard.press("down")
+        self.keyboard.press("enter")
+        self.scene.wait_for_applications(1)
+        self.assertEqual(self.complaints(), [])
+
+    def areas(self):
+        return sorted(tuple(one["area"]) for one in self.scene.surfaces())
+
+    def settle(self):
+        """Until nothing of the shell moves any more, however busy the computer is."""
+        def still():
+            before = self.areas()
+            self.pause(0.4)
+            return self.areas() == before
+        wait_for(still, "the shell to stay where it is", 10)
+
+    def test_session_at_the_end(self):
+        """In the bar, and in the dock of each style that has no bar. A second click closes it."""
+        self.open()
+        # The edge of the dock, when it is not the one of the style, and where the gear is.
+        places = {"ilhas": (None, GEAR), "leme": (None, (1414, 18)), "farol": (None, (952, 858)), "cais": (None, (1415, 876)),
+                  "horizonte": ("top", (1415, 27)), "horizonte-left": ("left", (29, 875)), "horizonte-right": ("right", (1411, 875))}
+        for style, (edge, point) in places.items():
+            with self.subTest(style=style):
+                before = self.areas()
+                self.scene.set_style(style.split("-")[0])
+                if edge:
+                    self.scene.change("Desktop", DockPosition=edge)
+                if style != "ilhas":  # Where it already was.
+                    wait_for(lambda: self.areas() != before, "the bar and the dock of the style")
+                self.settle()
+                self.pointer.click(*point)
+                wait_for(self.menus, "the menu", 3)
+                self.pause(0.4)
+                self.capture(f"menus-session-{style}")
+                self.pointer.click(*point)
+                wait_for(lambda: not self.menus(), "no menu", 3)
+        self.assertEqual(self.complaints(), [])
 
     def test_menu_acts_on_its_window(self):
         first, second = self.open_two()

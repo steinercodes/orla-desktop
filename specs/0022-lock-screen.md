@@ -15,7 +15,7 @@ A SPEC 0010 provou que o bloqueio do KWin aceita uma tela do Orla. Ela ainda mos
 1. **Aparência escolhida.** Os quatro relógios, o papel de parede e o desfoque do protótipo; tema, contraste, movimento, texto e formato de hora iguais aos da sessão.
 2. **Conteúdo da sessão.** Avisos, próximo evento, música, rede, Bluetooth e bateria, sempre conforme a privacidade escolhida.
 3. **Ações na tela.** Controles de música, suspender, reiniciar e desligar, e abrir um aviso depois de entrar.
-4. **Onde bloquear.** Menu do Orla, menu de aplicativos, painel rápido, `Super + L`, Configurações e antes de suspender.
+4. **Onde bloquear.** Menu da engrenagem (SPEC 0043; antes, no menu do Orla), menu de aplicativos, painel rápido, `Super + L`, Configurações e antes de suspender.
 5. **Quando bloquear.** Depois de um tempo sem uso e ao suspender, sem intervalo em que a sessão apareça.
 6. **Botão de ligar.** Abre a pergunta do Orla no lugar de desligar na hora.
 7. **Seção "Tela de bloqueio"** nas Configurações e o atalho para ela em "Energia".

@@ -128,6 +128,15 @@ void ProgramList::open(const QString &application, QQuickWindow *from)
     start(application, {}, from);
 }
 
+void ProgramList::openAddress(const QString &address, QQuickWindow *from)
+{
+    if (browser().isEmpty()) {
+        Q_EMIT failed(tr("No browser is installed"));
+        return;
+    }
+    start(browser(), {address}, from);
+}
+
 void ProgramList::openFolder(const QString &folder, QQuickWindow *from)
 {
     const QString viewer = folderViewer();

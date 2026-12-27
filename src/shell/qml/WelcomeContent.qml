@@ -11,12 +11,16 @@ FocusScope {
 
     // There is a wireless card, and no cable takes its place.
     property bool offersNetwork: false
+    // There is something to hear them with.
+    property bool offersSounds: Sound.output.id !== ""
     property string current: "hello"
     // The first word of the name, or nothing while it is not known.
     readonly property string who: OwnAccount.name.trim().split(" ")[0]
-    // The one in use stays when a cable comes.
-    readonly property var steps: ["face", "colors", "style", "wallpaper", "comfort", "network", "moves"]
-        .filter(step => step !== "network" || offersNetwork || current === "network")
+    // The one in use stays when a cable comes, or when the sound goes.
+    readonly property bool hasNetwork: offersNetwork || current === "network"
+    readonly property bool hasSounds: offersSounds || current === "sounds"
+    readonly property list<string> everyStep: ["face", "colors", "style", "wallpaper", "comfort", "sounds", "network", "moves"]
+    readonly property var steps: everyStep.filter(step => step === "network" ? hasNetwork : step !== "sounds" || hasSounds)
     readonly property int place: steps.indexOf(current)
     readonly property bool inPanel: place >= 0
     // Where the next page comes from: 1 for the right.
@@ -69,7 +73,7 @@ FocusScope {
         return ["launch", "overview", "terminal", "files", "settings", "cal", "deskNew"].includes(shortcut)
     }
 
-    readonly property WelcomePage page: (pages.itemAt(place) as Step)?.content ?? null
+    readonly property WelcomePage page: (pages.itemAt(everyStep.indexOf(current)) as Step)?.content ?? null
     readonly property string panelTitle: page?.title ?? ""
 
     component Step: Loader {
@@ -126,7 +130,7 @@ FocusScope {
         here: root.current === "ready" && root.shown
         greeting: qsTr("All ready")
         title: root.who !== "" ? qsTr("Good sailing, %1").arg(root.who) : qsTr("Good sailing")
-        note: qsTr("What you chose is in Settings.\nTo see this again, open Help in the bar.")
+        note: qsTr("What you chose is in Settings.\nThis introduction is there too, in About.")
         action: qsTr("Enter Orla")
         onActed: root.leave()
     }
@@ -210,16 +214,17 @@ FocusScope {
             Repeater {
                 id: pages
 
-                model: root.steps
+                // All of them, so that no page is made again when one more is offered.
+                model: root.everyStep
 
                 Step {
                     id: page
 
                     required property string modelData
-                    required property int index
+                    readonly property int place: root.steps.indexOf(modelData)
                     readonly property bool here: root.current === modelData
                     // The next one is prepared while the person is busy with this one.
-                    readonly property bool near: Math.abs(index - root.place) <= 1
+                    readonly property bool near: place >= 0 && Math.abs(place - root.place) <= 1
                     property bool wasNear: false
 
                     onNearChanged: wasNear = wasNear || near
@@ -233,7 +238,7 @@ FocusScope {
                     enabled: here
                     source: Qt.resolvedUrl({
                         face: "WelcomeFace.qml", colors: "WelcomeColors.qml", style: "WelcomeStyles.qml", wallpaper: "WelcomeWallpapers.qml",
-                        comfort: "WelcomeComfort.qml", network: "WelcomeNetwork.qml", moves: "WelcomeMoves.qml"
+                        comfort: "WelcomeComfort.qml", sounds: "WelcomeSounds.qml", network: "WelcomeNetwork.qml", moves: "WelcomeMoves.qml"
                     }[modelData])
                     onHereChanged: turn()
                     onLoaded: {

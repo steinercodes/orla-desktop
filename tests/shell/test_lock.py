@@ -11,6 +11,7 @@ import unittest
 
 from quick_panel import QuickPanel
 from shell_scene import BUILD, ROOT, SANITIZED, wait_for
+from listener import Listener
 import picture_samples
 
 FAKE_LOCK = ROOT / "tests/support/fake_lock.py"
@@ -126,6 +127,8 @@ class LockTest(QuickPanel):
         self.capture("lock-face")
         [notice] = self.content()["notices"]
         self.assertEqual((notice["title"], notice["body"]), (SECRET, "Chegou agora"))
+        listener = Listener(self.session.environment)
+        self.pause(0.5)
         self.enter("senha-errada")
         self.pause(0.8)
         self.assertTrue(self.locked())
@@ -133,6 +136,8 @@ class LockTest(QuickPanel):
         self.pause(2.2)
         self.enter()
         self.check_opens()
+        self.pause(1)
+        self.assertEqual(listener.stop(), ["refused", "enter"])  # Spec 0045.
         self.assertEqual(self.complaints(), [])
 
     def test_picture_of_the_person(self):
@@ -269,11 +274,10 @@ class LockTest(QuickPanel):
             self.keyboard.press("shift", "tab")
         self.keyboard.press("space")
         self.check_locks()
-        self.pointer.click(30, 25)
+        self.pointer.click(1410, 25)
         self.pause()
         self.capture("lock-menu")
-        for _ in range(5):
-            self.keyboard.press("down")
+        self.keyboard.press("down")
         self.keyboard.press("enter")
         self.check_locks()
         self.open_panel()

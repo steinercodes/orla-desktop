@@ -490,6 +490,7 @@ QtObject {
             Sound.play("link")
             root.message.say(BluetoothNames.joined(name))
         }
+        function onLeft() { Sound.play("unlink") }
         function onFailed(name, reason) { root.message.say(BluetoothNames.failure(name, reason)) }
     }
     property Connections discs: Connections {
@@ -525,6 +526,16 @@ QtObject {
         }
     }
     property Timer chime: Timer { interval: 1000 }
+    // The windows that were already there, and what opens with the session, come without a sound.
+    property Timer settling: Timer { interval: 3000; running: true }
+    property Connections windows: Connections {
+        target: Shell
+        function onWindowOpened() {
+            if (!root.settling.running && !ScreenLock.locked) {
+                Sound.play("open")
+            }
+        }
+    }
     // The timer of the clock.
     property Connections bell: Connections {
         target: CountdownBell

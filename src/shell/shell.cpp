@@ -35,6 +35,8 @@ namespace
 constexpr auto ownFiles = "org.orla.Files"_L1;
 // Another program could ask for as many as it wants.
 constexpr qsizetype mostFolders = 5;
+// VirtualDesktopManager::maximum() of KWin.
+constexpr int mostDesktops = 25;
 
 // Only the application of Orla is known to understand more than an address.
 bool isOwnViewer(const AppEntry &entry)
@@ -116,7 +118,10 @@ bool Shell::isSafe()
 
 void Shell::update()
 {
-    m_around.windows = m_workspace->windows();
+    const QList<WindowInfo> known = std::exchange(m_around.windows, m_workspace->windows());
+    const bool opened = std::ranges::any_of(m_around.windows, [&known](const WindowInfo &window) {
+        return !std::ranges::contains(known, window.id, &WindowInfo::id);
+    });
     m_around.currentDesktop = m_workspace->currentDesktop();
     const auto active = std::ranges::find_if(m_around.windows, &WindowInfo::active);
     if (active != m_around.windows.end()) {
@@ -156,6 +161,9 @@ void Shell::update()
     m_applicationCount = dockApplications(m_around);
     finishClosing();
     Q_EMIT changed();
+    if (opened) {
+        Q_EMIT windowOpened();
+    }
 }
 
 // Without a window of the shell that has the keyboard, no window is active at all.
@@ -458,7 +466,9 @@ void Shell::openOwn(const QString &id, const QString &name, const QStringList &a
 
 void Shell::openAtStart()
 {
-    const QStringList applications = Autostart().applications();
+    const Autostart autostart;
+    autostart.repair();
+    const QStringList applications = autostart.applications();
     for (const QString &id : applications) {
         if (m_catalog->launch(id)) {
             qCWarning(lcShell) << "This application did not open together with the session:" << id;
@@ -546,14 +556,26 @@ void Shell::moveTo(const QString &window, const QString &desktop)
 
 void Shell::moveToNew(const QString &window)
 {
-    m_arrival = {.window = window, .shown = true};
-    m_workspace->addDesktop(newDesktopName());
+    addDesktopFor({.window = window, .shown = true});
 }
 
 void Shell::sendToNew(const QString &window)
 {
-    m_arrival = {.window = window, .shown = false};
-    m_workspace->addDesktop(newDesktopName());
+    addDesktopFor({.window = window, .shown = false});
+}
+
+void Shell::addDesktopFor(const Arrival &arrival)
+{
+    // The compositor does not make more, and says nothing. The window would go to one that comes much later.
+    if (m_desktops.rowCount() < mostDesktops) {
+        m_arrival = arrival;
+        m_workspace->addDesktop(newDesktopName());
+    }
+}
+
+QString Shell::nameOfPin(const QString &pin) const
+{
+    return Orla::nameOfPin(*m_catalog, pin);
 }
 
 // The first number that no other one has.

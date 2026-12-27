@@ -68,8 +68,11 @@ FocusScope {
     property var focusLost: null
 
     function leave(repeater, index, button) {
-        if (button.activeFocus) {
-            focusLost = { repeater: repeater, index: index, reason: button.visualFocus ? Qt.TabFocusReason : Qt.OtherFocusReason }
+        // Also while the window itself is without the keyboard, as for a moment after a shortcut: it gets it back.
+        if (button.focus) {
+            // The window remembers whether that came from the keyboard: see FocusKeeper.
+            const reason = !Window.active ? Qt.ActiveWindowFocusReason : button.visualFocus ? Qt.TabFocusReason : Qt.OtherFocusReason
+            focusLost = { repeater: repeater, index: index, reason: reason }
             Qt.callLater(findFocus)
         }
     }

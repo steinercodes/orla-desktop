@@ -142,6 +142,18 @@ private slots:
         QVERIFY(!clipboard.mimeData(QClipboard::Clipboard));
     }
 
+    // The lock screen puts a mark of its own while it is there.
+    void screenThatLocks()
+    {
+        FakeClipboard clipboard;
+        const ClipboardKeeper keeper(clipboard);
+        clipboard.put(content({{u"text/plain"_s, "maré"}}));
+        clipboard.put(content({{u"x-kde-lockscreen"_s, "ignore"}}));
+        QCOMPARE(clipboard.given, 0);
+        clipboard.put(nullptr);
+        QCOMPARE(clipboard.mimeData(QClipboard::Clipboard)->text(), u"maré"_s);
+    }
+
     void nothingToKeep_data()
     {
         QTest::addColumn<QString>("format");

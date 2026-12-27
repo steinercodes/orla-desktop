@@ -1,8 +1,11 @@
 """Spec 0012, R2, R4 and R6: where KWin has the shell and the windows, in the six styles and four sizes of screen."""
 
+import subprocess
 import unittest
 
-from shell_scene import STYLES, ShellTest, near, wait_for
+from shell_scene import BUILD, STYLES, ShellTest, near, wait_for
+
+EDGE_PROGRAM = BUILD / "tests/shell/orla-edge-program"
 
 
 class LayoutTest(ShellTest):
@@ -38,6 +41,14 @@ class LayoutTest(ShellTest):
 
     def test_2560x1080(self):
         self.check_styles(2560, 1080)
+
+    def test_edge_that_changes_twice(self):
+        """In a moment, as with a key that stays down in the settings. KWin answers to the first edge when the second one is
+        already chosen. With the size of that answer the dock was as large as the monitor, and out of it."""
+        self.open()
+        program = self.session.start(EDGE_PROGRAM, private_home=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        said, _ = program.communicate(timeout=30)
+        self.assertEqual(said.splitlines(), ["bottom 1440 120", "top 1440 120"] * 5)
 
     def check_clicks(self, style, through, kept):
         """A click on the empty room of a surface reaches the window behind. One on the bar or the dock does not."""

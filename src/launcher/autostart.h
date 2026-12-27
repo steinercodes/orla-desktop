@@ -18,6 +18,8 @@ public:
     [[nodiscard]] QStringList applications() const;
     [[nodiscard]] bool add(const AppCatalog &catalog, const QString &id) const;
     [[nodiscard]] bool remove(const QString &id) const;
+    // Files of an older version, which systemd opened too.
+    void repair() const;
 
     [[nodiscard]] static QString defaultDirectory();
 

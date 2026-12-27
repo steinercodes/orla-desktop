@@ -2,16 +2,20 @@
 
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QMimeDatabase>
 #include <QSet>
 
 #include <dirent.h>
 #include <fcntl.h>
+#include <mntent.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #include <algorithm>
+#include <array>
+#include <cstdio>
 #include <memory>
 
 using namespace Qt::StringLiterals;
@@ -53,6 +57,19 @@ FileSizes::Kind kindOf(const QMimeDatabase &types, const QString &name)
 }
 } // namespace
 
+QHash<QByteArray, QByteArray> mountedFolders()
+{
+    QHash<QByteArray, QByteArray> result;
+    const auto close = [](FILE *list) { endmntent(list); };
+    const std::unique_ptr<FILE, decltype(close)> list(setmntent("/proc/self/mounts", "re"), close);
+    std::array<char, 16384> texts{};
+    mntent one{};
+    while (list && getmntent_r(list.get(), &one, texts.data(), static_cast<int>(texts.size())) != nullptr) {
+        result.insert(one.mnt_dir, one.mnt_fsname);
+    }
+    return result;
+}
+
 FileSizes measureFiles(const QString &folder, const std::stop_token &stop,
                        const std::function<void(const FileSizes &)> &progress, bool withHidden)
 {
@@ -62,6 +79,10 @@ FileSizes measureFiles(const QString &folder, const std::stop_token &stop,
     if (stat(start.constData(), &top) != 0) {
         return sizes;
     }
+    // Their names have no links in them.
+    const QHash<QByteArray, QByteArray> others = mountedFolders();
+    const QByteArray real = QFile::encodeName(QFileInfo(folder).canonicalFilePath());
+    const auto isOther = [&](const QByteArray &path) { return others.contains(real + path.sliced(start.size())); };
     const QMimeDatabase types;
     QHash<QByteArray, FileSizes::Kind> known; // By the end of the name, because there are many files and few kinds.
     QSet<ino_t> repeated;                     // The same file with another name takes no more space.
@@ -75,6 +96,7 @@ FileSizes measureFiles(const QString &folder, const std::stop_token &stop,
             const QByteArray name(entry->d_name);
             struct stat info{};
             if (name == "." || name == ".." || (!withHidden && name.startsWith('.')) ||
+                (entry->d_type == DT_DIR && isOther(place + '/' + name)) ||
                 fstatat(dirfd(files.get()), name.constData(), &info, AT_SYMLINK_NOFOLLOW) != 0 ||
                 info.st_dev != top.st_dev) {
                 continue;

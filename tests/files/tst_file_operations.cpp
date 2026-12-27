@@ -5,7 +5,9 @@
 
 #include <QGuiApplication>
 
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 using namespace Orla;
 using namespace Qt::StringLiterals;
@@ -321,6 +323,83 @@ private Q_SLOTS:
         QCOMPARE(m_home.read(u"home/de/nota.txt"_s), "new");
         QCOMPARE(m_home.read(u"home/para/nota.txt"_s), "old");
         QVERIFY(m_failed->isEmpty());
+    }
+
+    // As in the results of a search, that have more than one folder.
+    void severalFolders()
+    {
+        m_home.write(u"home/de/nota.txt"_s, "one");
+        m_home.write(u"home/para/outra.txt"_s, "two");
+        m_files->duplicate({url("de/nota.txt"), url("para/outra.txt")});
+        QTRY_COMPARE(m_made->count(), 2);
+        QCOMPARE(m_home.names(u"home/de"_s), QStringList({u"nota 2.txt"_s, u"nota.txt"_s}));
+        QCOMPARE(m_home.names(u"home/para"_s), QStringList({u"outra 2.txt"_s, u"outra.txt"_s}));
+    }
+
+    // A search also finds what is inside of a folder that it found.
+    void folderAndWhatIsInside()
+    {
+        m_home.write(u"home/de/Viagem/Viagem.txt"_s, "one");
+        m_files->move({url("de/Viagem"), url("de/Viagem/Viagem.txt")}, url("para"));
+        QTRY_COMPARE(m_made->count(), 1);
+        QCOMPARE(m_home.names(u"home/para"_s), QStringList{u"Viagem"_s});
+        QCOMPARE(m_home.read(u"home/para/Viagem/Viagem.txt"_s), "one");
+        QSignalSpy trashed(m_files.get(), &FileOperations::trashed);
+        m_files->trash({url("para/Viagem/Viagem.txt"), url("para/Viagem")});
+        QTRY_COMPARE(trashed.count(), 1);
+        QVERIFY(m_home.names(u"home/para"_s).isEmpty());
+        QVERIFY(m_failed->isEmpty());
+        QCOMPARE(m_home.read(u"home/.local/share/Trash/files/Viagem/Viagem.txt"_s), "one");
+        QSignalSpy erased(m_files.get(), &FileOperations::erased);
+        m_files->emptyTrash();
+        QTRY_COMPARE(erased.count(), 1);
+    }
+
+    // The same folder by another way, and a second name of the same file. Neither may lose what is there.
+    void sameByAnotherWay()
+    {
+        m_home.write(u"home/de/nota.txt"_s, "one");
+        const QString way = m_home.path(u"home/caminho"_s);
+        QVERIFY(QFile::link(m_home.path(u"home/de"_s), way));
+        const auto done = qScopeGuard([&way] { QFile::remove(way); });
+        m_files->move({url("caminho/nota.txt")}, url("de"));
+        QTest::qWait(300);
+        QVERIFY(m_asked->isEmpty() && m_failed->isEmpty());
+        QCOMPARE(m_home.names(u"home/de"_s), QStringList{u"nota.txt"_s});
+        // A copy gets another name, as in its own folder.
+        m_files->copy({url("caminho/nota.txt")}, url("de"));
+        QTRY_COMPARE(m_made->count(), 1);
+        QVERIFY(m_asked->isEmpty());
+        QCOMPARE(m_home.names(u"home/de"_s), QStringList({u"nota 2.txt"_s, u"nota.txt"_s}));
+        QCOMPARE(m_home.read(u"home/de/nota.txt"_s), "one");
+        // Another name for the same content is not the same name with other capitals.
+        QCOMPARE(link(QFile::encodeName(m_home.path(u"home/de/nota.txt"_s)).constData(),
+                      QFile::encodeName(m_home.path(u"home/de/igual.txt"_s)).constData()),
+                 0);
+        m_files->rename(url("de/nota.txt"), u"igual.txt"_s);
+        QTRY_COMPARE(m_made->count(), 2);
+        QCOMPARE(m_home.names(u"home/de"_s), QStringList({u"igual 2.txt"_s, u"igual.txt"_s, u"nota 2.txt"_s}));
+    }
+
+    // A disc of another system, with letters that this one does not have.
+    void unreadableName()
+    {
+        const QByteArray name = QFile::encodeName(m_home.path(u"home/de/"_s)) + "caf\xe9.txt";
+        const int file = open(name.constData(), O_CREAT | O_WRONLY | O_CLOEXEC, 0600);
+        QVERIFY(file >= 0);
+        ::close(file);
+        FolderModel model;
+        model.setFolder(url("de"));
+        QTRY_COMPARE(model.count(), 1);
+        const FileEntry entry = model.entry(0);
+        QCOMPARE(entry.typeName, u"Name that cannot be read"_s);
+        QVERIFY(entry.name.startsWith("caf"_L1) && !entry.writable);
+        m_files->trash({entry.url});
+        QTRY_COMPARE(m_failed->count(), 1);
+        QVERIFY2(m_failed->at(0).at(0).toString().startsWith("Orla cannot read the name"_L1),
+                 qPrintable(m_failed->at(0).at(0).toString()));
+        QCOMPARE(access(name.constData(), F_OK), 0);
+        QCOMPARE(unlink(name.constData()), 0);
     }
 
     void names()

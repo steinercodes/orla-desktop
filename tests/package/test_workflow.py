@@ -58,6 +58,7 @@ class WorkflowTest(unittest.TestCase):
         folder = Path(tempfile.mkdtemp(prefix="workflow-", dir=CLEAN))
         cls.addClassCleanup(inside, "rm", "-rf", folder)
         cls.folder = folder
+        cls.version = re.search(r"^pkgver=(.*)$", (ROOT / "packages/orla-desktop/PKGBUILD").read_text(), re.MULTILINE)[1]
         cls.releases = folder / "releases"
         cls.releases.mkdir()
         # As the image that GitHub starts: the programs to build with, a mirror and the keys.
@@ -73,7 +74,7 @@ class WorkflowTest(unittest.TestCase):
         environment = {**os.environ, "ORLA_PUBLIC_MAIL": "orla@example.invalid"}
         subprocess.run([ROOT / "tools/public_copy.sh", cls.source, "Orla Desktop"], check=True, env=environment, stdout=subprocess.DEVNULL)
         subprocess.run(["git", "-C", cls.source, "tag", "v0.0.9", "HEAD"], check=True)
-        subprocess.run(["git", "-C", cls.source, "tag", "v0.1.0", "HEAD"], check=True)
+        subprocess.run(["git", "-C", cls.source, "tag", f"v{cls.version}", "HEAD"], check=True)
         # The key, made as a person does.
         cls.key_folder = folder / "key"
         said = subprocess.run([ROOT / "packages/signing_key.sh", "new", cls.key_folder], check=True, capture_output=True, text=True,
@@ -157,10 +158,10 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(outputs, {"release": "1"})
         self.assertEqual(self.published(), set())  # Without the key, nothing is published.
         self.job("publish", outputs)
-        first = "orla-desktop-0.1.0-1-x86_64.pkg.tar.zst"
+        first = f"orla-desktop-{self.version}-1-x86_64.pkg.tar.zst"
         self.assertEqual(self.published(), {first, f"{first}.sig", "orla.asc", *(f"orla.{kind}{end}" for kind in ("db", "files", "db.tar.zst", "files.tar.zst")
                                                                                  for end in ("", ".sig"))})
-        self.assertEqual(self.listed(), ["orla-desktop-0.1.0-1/"])
+        self.assertEqual(self.listed(), [f"orla-desktop-{self.version}-1/"])
         kept = (self.releases / "x86_64" / first).read_bytes()
 
         # Another day, with nothing new.
@@ -181,8 +182,8 @@ class WorkflowTest(unittest.TestCase):
         # Built again. Here only its number changes.
         (changed / "usr/lib/orla/built-for").write_text(fits)
         information = changed / ".PKGINFO"
-        information.write_text(information.read_text().replace("pkgver = 0.1.0-1\n", "pkgver = 0.1.0-2\n"))
-        second = first.replace("0-1-", "0-2-")
+        information.write_text(information.read_text().replace(f"pkgver = {self.version}-1\n", f"pkgver = {self.version}-2\n"))
+        second = first.replace("-1-x86_64", "-2-x86_64")
         pack(self.folder / second)
         outputs = self.job("build", built=self.folder / second)
         self.assertEqual(outputs, {"release": "2"})
@@ -191,10 +192,26 @@ class WorkflowTest(unittest.TestCase):
         before = {name: (self.releases / "x86_64" / name).read_bytes() for name in self.published()}
         self.job("publish", outputs)
         self.assertEqual(self.published(), before.keys() | {second, f"{second}.sig"})
-        self.assertEqual(self.listed(), ["orla-desktop-0.1.0-2/"])
+        self.assertEqual(self.listed(), [f"orla-desktop-{self.version}-2/"])
         # The one of before stays as it was, for whoever wants to go back.
         for name in (first, f"{first}.sig", "orla.asc"):
             self.assertEqual((self.releases / "x86_64" / name).read_bytes(), before[name], name)
+
+        # A new version of Orla, whose number starts as the one of before does.
+        newer = f"{self.version}0"
+        recipe = self.source / "packages/orla-desktop/PKGBUILD"
+        recipe.write_text(recipe.read_text().replace(f"pkgver={self.version}\n", f"pkgver={newer}\n"))
+        subprocess.run(["git", "-C", self.source, "commit", "-qam", "Another version"], check=True)
+        subprocess.run(["git", "-C", self.source, "tag", f"v{newer}"], check=True)
+        information.write_text(information.read_text().replace(f"pkgver = {self.version}-2\n", f"pkgver = {newer}-1\n"))
+        third = f"orla-desktop-{newer}-1-x86_64.pkg.tar.zst"
+        pack(self.folder / third)
+        before = self.published()
+        outputs = self.job("build", built=self.folder / third)
+        self.assertEqual(outputs, {"release": "1"})
+        self.job("publish", outputs)
+        self.assertEqual(self.published(), before | {third, f"{third}.sig"})
+        self.assertEqual(self.listed(), [f"orla-desktop-{newer}-1/"])
 
 
 if __name__ == "__main__":

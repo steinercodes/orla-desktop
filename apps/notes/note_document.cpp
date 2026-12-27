@@ -43,7 +43,7 @@ QString plainText(const QTextDocument &document)
 {
     QString text = document.toRawText();
     text.replace(QChar::ParagraphSeparator, u'\n');
-    return text;
+    return onlyText(text);
 }
 
 QString reasonFor(TextProblem problem)
@@ -308,6 +308,9 @@ void NoteDocument::finishReading(const Reading &reading)
     if (isSame && !isSaved()) {
         if (reading && sumOf(bytesOf(*reading)) == m_sum) {
             m_file.stamp = reading->stamp;
+            if (m_trouble == Gone) {
+                isBack();
+            }
         } else {
             setTrouble(Conflict);
             (void)keepApart();
@@ -505,7 +508,7 @@ void NoteDocument::look()
     const FileStamp now = FileStamp::of(m_path);
     if (now == m_file.stamp) {
         if (m_trouble == Gone) {
-            setTrouble(ownTrouble());
+            isBack();
         }
         return;
     }
@@ -523,6 +526,15 @@ void NoteDocument::look()
     }
     if (!isSaved()) {
         (void)keepApart();
+    }
+}
+
+void NoteDocument::isBack()
+{
+    setTrouble(ownTrouble());
+    // What was written meanwhile still has to go to the file.
+    if (!isSaved()) {
+        m_pause.start(pause);
     }
 }
 
@@ -550,14 +562,19 @@ bool NoteDocument::follow(const QUrl &file)
     if (m_path.isEmpty() || !isIt || (before.exists() && !before.isSameFile(now))) {
         return false;
     }
-    if (m_hasKept) {
-        m_drafts.drop(m_path);
-        m_hasKept = false;
-    }
+    const QString old = m_path;
+    const bool hadKept = std::exchange(m_hasKept, false);
     takeDraftTo(file.toLocalFile());
     setPath(file.toLocalFile());
+    // It goes along until the text is in the file.
+    if (hadKept && !isSaved()) {
+        (void)keepApart();
+    }
+    if (hadKept) {
+        m_drafts.drop(old);
+    }
     if (m_trouble == Gone) {
-        setTrouble(ownTrouble());
+        isBack();
     }
     look();
     return true;

@@ -14,6 +14,7 @@ Window {
     // What is seen, in this window.
     required property Item panel
     required property int radius
+    property list<rect> glass: [Qt.rect(panel.x, panel.y, panel.width, panel.height)]
     readonly property string output: layer.output
     readonly property alias layerSurface: layer
     // A question that came from it is over it, and it goes on after the answer.
@@ -85,7 +86,7 @@ Window {
     WindowShape {
         window: root
         input: root.around(root.passage)
-        glass: [Qt.rect(root.panel.x, root.panel.y, root.panel.width, root.panel.height)]
+        glass: root.glass
         radius: root.radius
         blurred: Theme.effectiveGlass > 0
     }

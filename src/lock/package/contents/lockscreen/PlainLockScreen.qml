@@ -53,6 +53,14 @@ Rectangle {
                 onTextEdited: root.session.draft = text
                 onAccepted: root.session.submit()
                 onEnabledChanged: if (enabled) forceActiveFocus()
+                // As in the other one: nothing goes to the session from here, nor comes from it.
+                selectByMouse: false
+                Keys.onPressed: event => event.accepted = [StandardKey.Copy, StandardKey.Cut, StandardKey.Paste].some(key => event.matches(key))
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.MiddleButton
+                }
             }
         }
     }

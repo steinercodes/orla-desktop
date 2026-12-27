@@ -14,6 +14,8 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QMap>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -47,6 +49,24 @@ QUrl parentOf(const QUrl &file)
 {
     return file.adjusted(QUrl::StripTrailingSlash).adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
 }
+
+// A search finds a folder and also what is inside of it. The folder takes that along, and KIO would not find it
+// anymore.
+QList<QUrl> withoutInner(const QList<QUrl> &files)
+{
+    const QSet<QUrl> all(files.cbegin(), files.cend());
+    QList<QUrl> result;
+    std::ranges::copy_if(files, std::back_inserter(result), [&all](const QUrl &file) {
+        for (QUrl folder = parentOf(file); !folder.path().isEmpty() && folder.path() != "/"_L1;
+             folder = parentOf(folder)) {
+            if (all.contains(folder)) {
+                return false;
+            }
+        }
+        return true;
+    });
+    return result;
+}
 } // namespace
 
 QString reasonOf(int error, const QString &detail, const QString &whole)
@@ -65,7 +85,9 @@ QString reasonOf(int error, const QString &detail, const QString &whole)
     case KIO::ERR_DISK_FULL:
         return FileOperations::tr("There is not enough space on this disc");
     case KIO::ERR_DOES_NOT_EXIST:
-        return FileOperations::tr("“%1” is not there anymore").arg(name);
+        return name.contains(QChar::ReplacementCharacter)
+                   ? FileOperations::tr("Orla cannot read the name of “%1”, which another system wrote").arg(name)
+                   : FileOperations::tr("“%1” is not there anymore").arg(name);
     case KIO::ERR_FILE_ALREADY_EXIST:
     case KIO::ERR_DIR_ALREADY_EXIST:
         return FileOperations::tr("There already is something called “%1”").arg(name);
@@ -235,8 +257,13 @@ void FileOperations::copy(const QList<QUrl> &files, const QUrl &folder)
 
 void FileOperations::move(const QList<QUrl> &files, const QUrl &folder)
 {
-    QList<QUrl> moving = free(files);
-    moving.removeIf([&folder](const QUrl &file) { return parentOf(file).matches(folder, QUrl::StripTrailingSlash); });
+    QList<QUrl> moving = withoutInner(free(files));
+    // Also when the folder has two paths, because of a link.
+    moving.removeIf([&folder](const QUrl &file) {
+        const QUrl from = parentOf(file);
+        return from.matches(folder, QUrl::StripTrailingSlash) ||
+               (from.isLocalFile() && QFileInfo(from.toLocalFile()) == QFileInfo(folder.toLocalFile()));
+    });
     if (moving.isEmpty()) {
         return;
     }
@@ -249,15 +276,19 @@ void FileOperations::move(const QList<QUrl> &files, const QUrl &folder)
 
 void FileOperations::duplicate(const QList<QUrl> &files)
 {
-    // Into the folder where they are, which gives each of them another name.
-    if (const QList<QUrl> copying = free(files); !copying.isEmpty()) {
-        start(KIO::copy(copying, parentOf(copying.constFirst()), KIO::HideProgressInfo), u"copy"_s);
+    // Into the folder where each of them is, which gives it another name.
+    QMap<QUrl, QList<QUrl>> all;
+    for (const QUrl &file : free(files)) {
+        all[parentOf(file)].append(file);
+    }
+    for (const auto &[folder, copying] : all.asKeyValueRange()) {
+        start(KIO::copy(copying, folder, KIO::HideProgressInfo), u"copy"_s);
     }
 }
 
 void FileOperations::trash(const QList<QUrl> &files)
 {
-    const QList<QUrl> leaving = free(files);
+    const QList<QUrl> leaving = withoutInner(free(files));
     if (leaving.isEmpty()) {
         return;
     }
@@ -368,9 +399,9 @@ bool FileOperations::rename(const QUrl &file, const QString &name)
         return false;
     }
     const QUrl folder = parentOf(file);
-    const QFileInfo other(inside(folder, wanted).toLocalFile());
-    // Some file systems do not see the case of a name.
-    const bool isItself = other.exists() && other.canonicalFilePath() == info.canonicalFilePath() && !info.isSymLink();
+    // Some file systems do not see the case of a name. A file may also have two names that are not that.
+    const bool isItself = wanted.compare(info.fileName(), Qt::CaseInsensitive) == 0 &&
+                          isSameFile(info.filePath(), inside(folder, wanted).toLocalFile());
     const QUrl to = inside(folder, isItself ? wanted : nameIn(folder, wanted, info.isDir()));
     KJob *job = KIO::rename(file, to, KIO::HideProgressInfo);
     connect(job, &KJob::result, this, [this, job, to] {

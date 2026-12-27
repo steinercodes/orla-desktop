@@ -20,7 +20,7 @@ A parte 5 trata de discos, permissões administrativas e programas em segundo pl
 
 **3. Seção Energia.** Bateria, consumo e descanso, com "Apagar a tela".
 
-**4. Suspender, reiniciar e desligar.** No menu do Orla, no rodapé do menu de aplicativos e do painel rápido, com a pergunta do protótipo antes de reiniciar e desligar.
+**4. Suspender, reiniciar e desligar.** No menu da engrenagem (SPEC 0043; antes, no menu do Orla), no rodapé do menu de aplicativos e do painel rápido, com a pergunta do protótipo antes de reiniciar e desligar.
 
 **5. Telas.** Resolução, frequência, escala, rotação, posição, tela principal e telas ligadas. Uma mudança não confirmada em 15 s é desfeita.
 

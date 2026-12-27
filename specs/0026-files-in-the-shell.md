@@ -17,7 +17,7 @@ A segunda metade desta parte, na SPEC 0027, cuida do sistema: a tela de escolha 
 1. **Ícones na área de trabalho.** Os arquivos da pasta Área de trabalho, no monitor principal: posição, grade, seleção, laço, teclado, renomear no lugar, menus, arrastar e soltar.
 2. **Lixeira na doca.** Cheia ou vazia, com a quantidade. Abre, recebe arquivos arrastados e pode ser esvaziada.
 3. **Arquivos no menu de aplicativos.** Até sete, pelo nome, abaixo dos aplicativos.
-4. **Menus da barra.** "Ir", "Ajuda" e o que faltava no menu do aplicativo e no da área de trabalho.
+4. **Menus da barra.** "Ir", "Ajuda" e o que faltava no menu do aplicativo e no da área de trabalho. Desde a SPEC 0043, a Ajuda fica dentro do menu do Orla.
 5. **Atalho** para abrir Arquivos, Super+E.
 6. **Atalhos de aplicativos** na área de trabalho, criados pelo menu de cada um.
 7. **Ajustes** de "Na área de trabalho": mostrar ícones, tamanho e alinhar à grade.
@@ -38,7 +38,7 @@ A segunda metade desta parte, na SPEC 0027, cuida do sistema: a tela de escolha 
 | R5 | Arrastar funciona entre a área de trabalho, uma janela de Arquivos, uma pasta da própria área e a lixeira da doca | `shell_desktop_drag` | Atendido |
 | R6 | A lixeira da doca mostra se está cheia e quantos itens tem, e esvazia só depois de perguntar | `qml_desktop` (`test_trash`) e `shell_desktop_drag` | Atendido |
 | R7 | O menu de aplicativos mostra até sete arquivos em até 0,5 s, sem atrasar a lista de aplicativos | `qml_desktop` (`test_launcher`), `file_list` (`shortSearch`) e medição | Atendido |
-| R8 | "Ir" abre cada local, e "Ajuda" os atalhos, o guia e o texto de boas-vindas. Os menus reproduzem o protótipo | `qml_desktop` (`test_menus`), `qml_shell` e `shell_desktop_opens_folders` | Atendido |
+| R8 | "Ir" abre cada local, e "Ajuda" os atalhos e o guia. Os menus reproduzem o protótipo | `qml_desktop` (`test_menus`), `qml_shell` e `shell_desktop_opens_folders` | Atendido |
 | R9 | Uma operação demorada começada na área de trabalho mostra andamento e pode ser cancelada | `qml_desktop` (`test_longWork`) e `shell_desktop_long_work`, com 100 mil arquivos | Atendido |
 | R10 | Uso completo por teclado, nomes acessíveis, texto de 85 a 135%, alto contraste e sem movimento | `qml_desktop` (`test_keyboard`, `test_textFits`) e capturas no escuro, em alto contraste e nos seis estilos | Atendido |
 | R11 | Uma área de trabalho com mil arquivos não atrasa o shell, e nenhum item some sem aviso | `qml_desktop` (`test_tooMany`) e `measure_desktop.py` | Atendido |
@@ -58,7 +58,6 @@ A segunda metade desta parte, na SPEC 0027, cuida do sistema: a tela de escolha 
 | "Criar atalho na área de trabalho" | Um atalho para o aplicativo instalado | Só ele é confiável para abrir como aplicativo, e acompanha as atualizações |
 | Andamento | O aviso de volume do protótipo, com o que está sendo feito, a porcentagem e um botão para cancelar | O protótipo não tem operações longas, e esse é o desenho dele para um valor que muda |
 | Guia do Orla | Uma página instalada com o Orla, no navegador escolhido | No protótipo ele é uma página do navegador, que aqui é externo |
-| Texto de boas-vindas | Uma cópia instalada, só para leitura | O Orla não cria arquivos na pasta de ninguém sem pedir |
 | Mostrar a área de trabalho | O teclado vai para os ícones | Sem isso não haveria como chegar a eles sem o ponteiro |
 | Menu sem janela | "Nova pasta", "Novo documento de texto" e "Papel de parede…" | É o do protótipo. "Estilo da área de trabalho…" continua no menu do fundo |
 

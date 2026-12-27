@@ -20,6 +20,8 @@ ContentSheet {
     readonly property bool isOwn: entry.url.toString().startsWith("file:")
     property bool playing: false
     readonly property PictureStage stage: scene
+    // What the stage has.
+    property fileEntry settled
 
     signal backWanted(byKeyboard: bool)
     signal starWanted()
@@ -104,7 +106,13 @@ ContentSheet {
 
     ground: Theme.stageGround
     edge: Theme.stageLine
-    onVisibleChanged: playing = false
+    onVisibleChanged: {
+        playing = false
+        if (visible) {
+            resting.stop()
+            settled = entry
+        }
+    }
 
     AwakeRequest {
         active: root.playing
@@ -261,13 +269,21 @@ ContentSheet {
             }
         }
     }
+    // In the grid, only the one where the person stops is read, so that it opens at once.
+    onEntryChanged: visible ? settled = entry : resting.restart()
+    Timer {
+        id: resting
+
+        interval: 200
+        onTriggered: root.settled = root.entry
+    }
     PictureStage {
         id: scene
 
         y: bar.height
         width: parent.width
         height: strip.y - y
-        entry: root.entry
+        entry: root.settled
         onMenuWanted: (x, y) => root.menuWanted(x, y, false)
         onSwiped: by => root.step(by)
     }

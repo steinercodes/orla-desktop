@@ -152,12 +152,17 @@ AppWindow {
         if (route.isHome) {
             latest.look()
         }
+        if (isSearching) {
+            found.look()
+        }
         files.recount()
         Storage.look()
     }
     // Something of this folder: it is shown as soon as the folder has it.
     function expect(urls) {
-        if (!isSearching && Errands.isIn(urls, route.folder)) {
+        if (isSearching) {
+            found.await(urls)
+        } else if (Errands.isIn(urls, route.folder)) {
             inside.await(urls)
         }
     }
@@ -352,7 +357,11 @@ AppWindow {
         }
         function onTrashed() { root.look() }
         function onErased() { root.look() }
-        function onFailed() { root.makes = false }
+        function onFailed() {
+            root.makes = false
+            // It may have done a part of it.
+            root.look()
+        }
         function onQuestionChanged() { root.answerQuestion() }
     }
     Connections {

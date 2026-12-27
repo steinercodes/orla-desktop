@@ -30,7 +30,7 @@ O Orla já guarda e aplica dezenas de preferências, mas a pessoa só consegue m
 | Aplicativos | Abrir ao iniciar; navegador e terminal padrão |
 | Data e hora | Relógio de 24 horas, segundos e data |
 | Acessibilidade | Alto contraste, tamanho do texto, ponteiro grande, menos movimento e foco destacado |
-| Sobre | Informações reais do sistema |
+| Sobre | Informações reais do sistema. Desde 2026-12-27, a pedido do proprietário, também os créditos: quem criou o Orla, pelo nome público da conta, e a página do projeto no GitHub, que abre no navegador escolhido |
 
 **3. Procurar um ajuste**, com resultados de todas as seções.
 

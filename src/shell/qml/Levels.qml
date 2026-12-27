@@ -14,7 +14,9 @@ QtObject {
     }
     function stepVolume(step) {
         if (Sound.output.id !== "") {
-            Sound.volume = between(Sound.volume + step, 0)
+            const wanted = Math.max(0, Math.min(Sound.volumeLimit, Sound.volume + step))
+            // It stops at 100% on its way to more than that, and back.
+            Sound.volume = (Sound.volume - 100) * (wanted - 100) < 0 ? 100 : wanted
             Sound.play("volume")
         }
         meter.present("volume", "")

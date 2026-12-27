@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QByteArray>
+#include <QHash>
 #include <QString>
 
 #include <array>
@@ -18,6 +20,10 @@ struct FileSizes {
 
     bool operator==(const FileSizes &) const = default;
 };
+
+// The folders where something else opens, with what opens in each of them. It does not ask any of them: one of another
+// computer that is gone would never answer.
+[[nodiscard]] QHash<QByteArray, QByteArray> mountedFolders();
 
 // Goes through all of the folder, except for links and for other discs that open inside of it. It tells what it has
 // from time to time, and stops when it is asked to. It only reads names and sizes.

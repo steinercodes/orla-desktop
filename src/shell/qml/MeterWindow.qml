@@ -89,6 +89,7 @@ Window {
             }
             return value < 0 ? qsTr("No sound output") : Sound.output.name
         }
+        limit: root.kind === "volume" ? Sound.volumeLimit : 100
         value: {
             if (root.kind === "brightness") {
                 return Brightness.count > 0 ? Brightness.of(root.light) : -1

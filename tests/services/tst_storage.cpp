@@ -24,6 +24,7 @@ private Q_SLOTS:
     void deepFolder();
     void stops();
     void keepsWhatItKnew();
+    void otherDiscs();
     void places();
     void texts_data();
     void texts();
@@ -155,6 +156,15 @@ void StorageTest::keepsWhatItKnew()
     QCOMPARE(storage.texts(), 200);
     QVERIFY(QFile::remove(m_folder->filePath(u"b.txt"_s)));
     QTRY_COMPARE(storage.texts(), 100);
+}
+
+// Without asking any of them.
+void StorageTest::otherDiscs()
+{
+    const QHash<QByteArray, QByteArray> all = mountedFolders();
+    QVERIFY(all.contains("/") && all.contains("/proc") && all.contains("/dev"));
+    // Nothing inside of a folder where something else opens is counted. This one always has some.
+    QCOMPARE(measureFiles(u"/dev"_s, {}, {}, true).bytes, FileSizes().bytes);
 }
 
 void StorageTest::places()

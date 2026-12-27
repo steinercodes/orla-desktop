@@ -83,6 +83,8 @@ public:
     void setTerminal(const QString &application);
     Q_INVOKABLE void setAtStart(const QString &application, bool opens);
     Q_INVOKABLE void open(const QString &application, QQuickWindow *from);
+    // In the browser that the person chose.
+    Q_INVOKABLE void openAddress(const QString &address, QQuickWindow *from);
     // In the application that shows folders.
     Q_INVOKABLE void openFolder(const QString &folder, QQuickWindow *from);
 

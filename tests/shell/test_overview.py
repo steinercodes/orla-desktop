@@ -16,7 +16,7 @@ TOOLS_Y = 790
 TOOLS = {"grid": 540, "columns": 648, "cascade": 766, "close": 893}
 # A place without anything, between the strip and the windows.
 NOWHERE = (150, 235)
-BUTTON = (1370, 25)
+BUTTON = (1331, 25)
 
 
 class OverviewTest(ShellTest):
@@ -249,7 +249,7 @@ class OverviewTest(ShellTest):
     def test_name_from_the_bar(self):
         """"Rename" in the menu of a desktop in the bar opens the overview with its name ready to change."""
         self.windows("red")
-        self.pointer.click(1331, 25, button=RIGHT_BUTTON)
+        self.pointer.click(1292, 25, button=RIGHT_BUTTON)
         self.pause(0.5)
         self.keyboard.press("down")
         self.keyboard.press("down")

@@ -109,12 +109,21 @@ class SupervisorTest(unittest.TestCase):
     def program_without_its_library(self):
         """As after an update of a library that Orla was not built for."""
         source = self.write("source.c", "int gone(void);\nint main(void) { return gone(); }\n")
-        library = self.directory / "libgone.so.4"
-        subprocess.run(["cc", "-shared", "-x", "c", "-", "-Wl,-soname,libgone.so.4", "-o", library], check=True,
-                       input=b"int gone(void) { return 0; }\n")
+        library = self.library("int gone(void) { return 0; }\n")
         program = self.directory / "without-library"
-        subprocess.run(["cc", source, library, "-o", program], check=True)
+        subprocess.run(["cc", source, library, f"-Wl,-rpath,{self.directory}", "-o", program], check=True)
         library.unlink()
+        return program
+
+    def library(self, content):
+        file = self.directory / "libgone.so.4"
+        subprocess.run(["cc", "-shared", "-x", "c", "-", "-Wl,-soname,libgone.so.4", "-o", file], check=True, input=content.encode())
+        return file
+
+    def program_without_its_symbol(self):
+        """The library is there, but of a version that does not have everything anymore."""
+        program = self.program_without_its_library()
+        self.library("int stayed(void) { return 0; }\n")
         return program
 
     def test_leaving_the_shell_ends_the_session(self):
@@ -203,6 +212,11 @@ class SupervisorTest(unittest.TestCase):
         """Opening it again would not help, so the question comes at once, with the name of the library."""
         self.open(shell=self.program_without_its_library())
         self.assertEqual([told for _, told in self.starts(1, "questions")], ["libgone.so.4"])
+        self.assertFalse((self.directory / "starts").exists())
+
+    def test_missing_symbol(self):
+        self.open(shell=self.program_without_its_symbol())
+        self.assertEqual([told for _, told in self.starts(1, "questions")], ["gone"])
         self.assertFalse((self.directory / "starts").exists())
 
     def test_nothing_can_be_shown(self):

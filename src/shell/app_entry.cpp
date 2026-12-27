@@ -64,6 +64,7 @@ QList<Running> runningApplications(const Surroundings &around)
 AppEntry describe(const Surroundings &around, const Application &application)
 {
     const QString pin = pinOf(around.catalog, application.id);
+    const auto isIn = [&](const QStringList &names) { return names.contains(pin) || names.contains(application.id); };
     return {.id = pin,
             .application = application.id,
             .pin = pin,
@@ -71,8 +72,8 @@ AppEntry describe(const Surroundings &around, const Application &application)
             .icon = application.icon,
             .ownIcon = application.ownIcon,
             .oneWindow = application.oneWindow,
-            .pinned = around.preferences.pins.contains(pin),
-            .favorite = around.preferences.favorites.contains(pin)};
+            .pinned = isIn(around.preferences.pins),
+            .favorite = isIn(around.preferences.favorites)};
 }
 
 void addWindows(AppEntry &entry, const QList<WindowInfo> &windows)
@@ -193,10 +194,16 @@ QList<AppEntry> favoriteEntries(const Surroundings &around)
 {
     Applications applications;
     for (const QString &pin : around.preferences.favorites) {
-        if (const Application *application = around.catalog.find(applicationOfPin(around.catalog, pin))) {
+        const Application *application = around.catalog.find(applicationOfPin(around.catalog, pin));
+        if (application && !std::ranges::contains(applications, application->id, &Application::id)) {
             applications.append(*application);
         }
     }
     return entriesOf(around, applications);
+}
+
+QString nameOfPin(const AppCatalog &catalog, const QString &pin)
+{
+    return pinOf(catalog, applicationOfPin(catalog, pin));
 }
 } // namespace Orla

@@ -9,6 +9,7 @@
 #include <QDBusServiceWatcher>
 #include <QFileInfo>
 #include <QQmlEngine>
+#include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
 
@@ -242,24 +243,20 @@ uint Notices::receive(const QString &name, uint replaced, const QString &icon, c
     notice.id = origin.id;
 
     // A path is a picture of this notice; a name is one of the icon theme.
-    QImage picture = noticePicture(hints);
-    const QUrl file(icon);
-    const QString place = file.isLocalFile() ? file.toLocalFile() : icon;
-    if (QFileInfo(place).isAbsolute()) {
-        if (picture.isNull()) {
-            picture = noticePictureFrom(place);
-        }
-    } else {
+    const NoticePicture picture = noticePicture(hints, icon);
+    if (!QUrl(icon).isLocalFile() && !QFileInfo(icon).isAbsolute()) {
         notice.icon = shortKey(icon);
     }
     if (!sender.icon.isEmpty()) {
         notice.icon = sender.icon;
     }
-    if (picture.isNull()) {
-        m_pictures.remove(notice.id);
+    if (picture.file.isEmpty()) {
+        notice.picture = keepPicture(notice.id, picture.image);
     } else {
-        m_pictures.insert(notice.id, picture);
-        notice.picture = u"%1/%2"_s.arg(notice.id).arg(picture.cacheKey());
+        // The one that it had stays until this one is read.
+        const Notice *before = find(notice.id);
+        notice.picture = before != nullptr ? before->picture : QString();
+        origin.drawing = ++m_lastDrawing;
     }
     if (!program.isEmpty()) {
         m_programs->addWatchedService(program);
@@ -267,7 +264,32 @@ uint Notices::receive(const QString &name, uint replaced, const QString &icon, c
     m_preferences->meet(notice.sender);
     origin.listed = hints.value("x-orla-only-list"_L1).toBool() && !origin.passing;
     put(notice, origin, hints.value("suppress-sound"_L1).toBool(), false);
+    if (!picture.file.isEmpty()) {
+        readPicture(notice.id, picture.file);
+    }
     return origin.number;
+}
+
+QString Notices::keepPicture(const QString &id, const QImage &picture)
+{
+    if (picture.isNull()) {
+        m_pictures.remove(id);
+        return {};
+    }
+    m_pictures.insert(id, picture);
+    return u"%1/%2"_s.arg(id).arg(picture.cacheKey());
+}
+
+// A whole screenshot takes several frames.
+void Notices::readPicture(const QString &id, const QString &file)
+{
+    QtConcurrent::run(&noticePictureFrom, file).then(this, [this, id, drawing = m_lastDrawing](const QImage &picture) {
+        const auto origin = m_origins.constFind(id);
+        // It may be gone, or have another one by now.
+        if (origin != m_origins.cend() && origin->drawing == drawing) {
+            edit(id, [this, &id, text = keepPicture(id, picture)](Notice &notice) { notice.picture = text; });
+        }
+    });
 }
 
 void Notices::tell(const QString &name, const QString &title, const QString &body, const QString &application,

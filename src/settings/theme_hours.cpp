@@ -1,5 +1,7 @@
 #include "theme_hours.h"
 
+#include "time_zone.h"
+
 using namespace Qt::StringLiterals;
 
 namespace Orla
@@ -13,6 +15,7 @@ constexpr int morning = 6;
 ThemeHours::ThemeHours(std::function<QDateTime()> now) : m_now(std::move(now))
 {
     connect(&m_timer, &WallTimer::reached, this, &ThemeHours::look);
+    connect(&TimeZone::ofThisComputer(), &TimeZone::changed, this, &ThemeHours::look);
 }
 
 void ThemeHours::follow(const QString &theme)

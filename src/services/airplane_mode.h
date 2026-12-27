@@ -46,14 +46,15 @@ Q_SIGNALS:
 
 private:
     void look();
-    [[nodiscard]] bool isQuiet() const;
     void save(const RadioPreferences &next);
 
     Network *m_network;
     Bluetooth *m_bluetooth;
     StoredValues<RadioPreferences> m_preferences;
     KConfigWatcher::Ptr m_watcher;
-    bool m_quiet = false; // Both were off since it began.
-    QTimer m_patience;    // The services take a while to turn them off, and may refuse.
+    // Each of them is there and was off since it began. One that is not there yet tells nothing.
+    bool m_wifiQuiet = false;
+    bool m_bluetoothQuiet = false;
+    QTimer m_patience; // The services take a while to turn them off, and may refuse.
 };
 } // namespace Orla

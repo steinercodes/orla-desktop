@@ -391,7 +391,12 @@ QString Network::accessPoint(const QString &id) const
 
 void Network::begin(const QString &id, const QString &name)
 {
-    m_attempt = {.id = id, .name = name, .running = true};
+    // What was made for another one that did not end does not stay.
+    const QString mine = m_attempt.id == id ? m_attempt.connection : QString();
+    if (mine.isEmpty()) {
+        fail(QString());
+    }
+    m_attempt = {.id = id, .name = name, .connection = mine, .number = ++m_attempts, .running = true};
 }
 
 void Network::join(const QString &id)
@@ -407,8 +412,8 @@ void Network::join(const QString &id)
     begin(id, chosen.name);
     whenAnswered(m_tree.call(managerPath, networkService, u"ActivateConnection"_s,
                              {pathValue(savedPath(id)), pathValue(m_wifi), pathValue(accessPoint(id))}),
-                 this, [this](const QDBusPendingCall &answer) {
-                     if (answer.isError()) {
+                 this, [this, number = m_attempt.number](const QDBusPendingCall &answer) {
+                     if (answer.isError() && m_attempt.number == number) {
                          fail(isDenied(answer.error()) ? u"permission"_s : u"other"_s);
                      }
                  });
@@ -440,15 +445,20 @@ void Network::add(const QString &id, bool hidden)
     }
     whenAnswered(m_tree.call(managerPath, networkService, u"AddAndActivateConnection2"_s,
                              {QVariant::fromValue(settings), pathValue(m_wifi), pathValue(point), QVariantMap()}),
-                 this, [this, id](const QDBusPendingCall &answer) {
+                 this, [this, number = m_attempt.number](const QDBusPendingCall &answer) {
                      const QDBusPendingReply<QDBusObjectPath, QDBusObjectPath, QVariantMap> reply = answer;
+                     const bool isCurrent = m_attempt.running && m_attempt.number == number;
                      if (reply.isError()) {
-                         fail(isDenied(reply.error()) ? u"permission"_s : u"other"_s);
+                         if (isCurrent) {
+                             fail(isDenied(reply.error()) ? u"permission"_s : u"other"_s);
+                         }
                          return;
                      }
                      const QString connection = reply.argumentAt<0>().path();
-                     if (m_attempt.running && m_attempt.id == id) {
+                     if (isCurrent) {
                          m_attempt.connection = connection;
+                     } else {
+                         (void)m_tree.call(connection, savedInterface, u"Delete"_s);
                      }
                  });
 }
@@ -622,7 +632,9 @@ void Network::setNameServer(const QString &id, const QString &server)
             values.remove(u"dns"_s); // The same, in its older form.
             values.remove(u"dns-data"_s);
             values.insert(u"ignore-auto-dns"_s, known != nameServers.end());
-            if (known != nameServers.end()) {
+            // The service refuses all of it when there are servers for something that is not used.
+            if (known != nameServers.end() && !QStringList{u"disabled"_s, u"ignore"_s, u"link-local"_s}.contains(
+                                                  values.value(u"method"_s).toString())) {
                 values.insert(u"dns-data"_s, QStringList{servers[0], servers[1]});
             }
             if (!values.contains(u"method"_s)) {

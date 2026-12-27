@@ -48,7 +48,9 @@ Na primeira vez, uma apresentação mostra o caminho.
 
 ## Atualizar
 
-O Orla se atualiza com o sistema, por `sudo pacman -Syu`. Se um KWin novo chegar antes do Orla correspondente, o `pacman` avisa. A sessão continua abrindo, com a moldura comum das janelas e sem a visão geral, até o Orla novo chegar.
+O Orla se atualiza com o sistema, por `sudo pacman -Syu`. A versão nova vale por inteiro depois de sair da sessão e entrar de novo. O que mudou está nas [novidades](novidades.md).
+
+Se um KWin novo chegar antes do Orla correspondente, o `pacman` avisa. A sessão continua abrindo, com a moldura comum das janelas e sem a visão geral, até o Orla novo chegar.
 
 ## Voltar à versão anterior
 

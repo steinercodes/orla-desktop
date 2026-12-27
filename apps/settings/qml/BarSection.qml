@@ -22,7 +22,7 @@ Section {
         {
             title: qsTr("What to show"),
             rows: [
-                toggle(qsTr("Window menu"), joined ? qsTr("Appears when the bar is apart from the dock") : "", Desktop.barMenus,
+                toggle(qsTr("Go and Window menus"), joined ? qsTr("Appears when the bar is apart from the dock") : "", Desktop.barMenus,
                     on => Desktop.barMenus = on),
                 toggle(qsTr("Desktops"), qsTr("Click on a number, or turn the wheel, to change"), Desktop.barDesktops, on => Desktop.barDesktops = on),
                 toggle(qsTr("Date"), qsTr("Beside the time"), Desktop.barDate, on => Desktop.barDate = on),

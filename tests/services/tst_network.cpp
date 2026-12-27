@@ -36,6 +36,7 @@ private Q_SLOTS:
     void asksForThePassword();
     void refusedPassword();
     void anotherProgramMeanwhile();
+    void choosesAnother();
     void joinsAHiddenOne();
     void leavesAndForgets();
     void options();
@@ -316,6 +317,29 @@ void NetworkTest::anotherProgramMeanwhile()
     QCOMPARE(m_joined->last().first().toString(), u"Orla-Casa"_s);
 }
 
+// A new network that never worked does not stay when the person chooses another one instead of waiting for it.
+void NetworkTest::choosesAnother()
+{
+    begin();
+    const auto isSaved = [this](const QString &name) { return m_network->network(id(name)).saved; };
+    m_network->join(id(u"Farol 5G"_s));
+    QTRY_COMPARE(m_secrets->network(), u"Farol 5G"_s);
+    m_network->join(id(u"Café do Porto"_s));
+    QTRY_COMPARE(m_joined->count(), 1);
+    QCOMPARE(m_joined->first().first().toString(), u"Café do Porto"_s);
+    QTRY_VERIFY(!isSaved(u"Farol 5G"_s));
+    QVERIFY(isSaved(u"Café do Porto"_s) && m_secrets->network().isEmpty());
+    // Before the service answered about the first one.
+    m_network->leave();
+    QTRY_VERIFY(m_network->current().id.isEmpty());
+    m_network->join(id(u"Farol 5G"_s));
+    m_network->join(id(u"Café do Porto"_s));
+    QTRY_COMPARE(m_joined->count(), 2);
+    QTRY_VERIFY(!isSaved(u"Farol 5G"_s));
+    QVERIFY(isSaved(u"Café do Porto"_s));
+    QCOMPARE(m_failed->count(), 0);
+}
+
 void NetworkTest::joinsAHiddenOne()
 {
     begin();
@@ -372,6 +396,12 @@ void NetworkTest::options()
         m_network->setNameServer(home, server);
         QTRY_COMPARE(m_network->network(home).nameServer, server);
     }
+    // The service refuses servers for something that this network does not use.
+    m_system->tell({u"network"_s, u"method"_s, u"Orla-Casa"_s, u"ipv6"_s, u"disabled"_s});
+    m_network->setNameServer(home, u"family"_s);
+    QTRY_COMPARE(m_network->network(home).nameServer, u"family"_s);
+    m_network->setNameServer(home, QString());
+    QTRY_COMPARE(m_network->network(home).nameServer, QString());
     // Everything that was there before is still there, and the password too.
     m_network->join(home);
     QTRY_COMPARE(m_joined->count(), 1);

@@ -30,6 +30,8 @@ ORLA_PACKAGE=ARQUIVO python3 tests/vm/test_vm.py  # outro pacote
 
 `RepositoryTest` segue, palavra por palavra, os comandos de `docs/instalar.md`, com um repositório e uma chave só dele. Precisa de um pacote feito com `packages/build.sh --clean`.
 
+`PublishedTest` faz o mesmo com o que está publicado de verdade: o endereço do GitHub, a chave e a atualização completa do sistema. Só roda quando pedido, com `ORLA_PUBLISHED=1`.
+
 Cada classe liga uma máquina própria, com 4 GB de memória. Duas ou três podem rodar ao mesmo tempo, em terminais diferentes. O que uma máquina escreve no disco é descartado no fim. As imagens ficam em `build/vm-pictures`.
 
 ## Usar a máquina com as próprias mãos
@@ -40,7 +42,7 @@ python3 tests/vm/person.py build/vm/meu.qcow2     # o mesmo, e guarda o que for 
 python3 tests/vm/machine.py                       # o sistema limpo, sem o Orla
 ```
 
-As senhas aparecem no terminal. Na tela de entrada, o Orla já vem escolhido; a engrenagem mostra também o GNOME. Fechar a janela desliga a máquina. `Ctrl+Alt+G` prende e solta o teclado, para que atalhos como `Super` cheguem ao Orla e não ao seu ambiente.
+As senhas aparecem no terminal. Num disco guardado, como `meu.qcow2`, valem as que foram escolhidas lá. Na tela de entrada, o Orla já vem escolhido; a engrenagem mostra também o GNOME. Fechar a janela desliga a máquina. O som dela sai nas caixas deste computador, e o microfone dele nunca chega a ela. `Ctrl+Alt+G` prende e solta o teclado, para que atalhos como `Super` cheguem ao Orla e não ao seu ambiente.
 
 ## Limites conhecidos
 

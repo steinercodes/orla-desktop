@@ -220,6 +220,21 @@ TestCase {
         compare(session.draft, "m")
     }
 
+    // Nor the other way: who is at the locked screen would read it with the eye.
+    function test_what_was_copied_does_not_come_in() {
+        const clipboard = createTemporaryObject(clipboards, test, { text: "recado da sessão" })
+        clipboard.selectAll()
+        clipboard.copy()
+        openQuestion()
+        keyClick("m")
+        keyClick("v", Qt.ControlModifier)
+        keyClick(Qt.Key_Insert, Qt.ShiftModifier)
+        keySequence(StandardKey.Paste)
+        mouseClick(field(), 5, 5, Qt.MiddleButton)
+        compare(session.draft, "m")
+        verify(field().activeFocus)
+    }
+
     function test_assistive_programs_know_the_field_but_not_the_password() {
         openQuestion()
         for (const letter of "maresia42") {

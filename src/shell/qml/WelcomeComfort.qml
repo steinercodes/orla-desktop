@@ -12,23 +12,6 @@ WelcomePage {
     title: qsTr("Is it easy to see?")
     note: qsTr("Adjust it until it is comfortable. This page already shows how it looks.")
 
-    component Choice: SettingsRow {
-        id: row
-
-        required property bool on
-
-        signal turned(on: bool)
-
-        Switch {
-            text: row.title
-            checked: row.on
-            onToggled: {
-                row.turned(checked)
-                checked = Qt.binding(() => row.on)
-            }
-        }
-    }
-
     SettingsGroup {
         width: parent.width
 
@@ -48,24 +31,24 @@ WelcomePage {
                 onActivated: index => Appearance.textScale = root.sizes[index]
             }
         }
-        Choice {
+        WelcomeChoice {
             title: qsTr("High contrast")
             note: qsTr("Stronger lines and texts, without transparency")
             on: Appearance.highContrast
             onTurned: on => Appearance.highContrast = on
         }
-        Choice {
+        WelcomeChoice {
             title: qsTr("Large pointer")
             on: Appearance.bigPointer
             onTurned: on => Appearance.bigPointer = on
         }
-        Choice {
+        WelcomeChoice {
             title: qsTr("Highlight what has the focus")
             note: qsTr("A strong outline when navigating with the keyboard or clicking")
             on: Appearance.strongFocus
             onTurned: on => Appearance.strongFocus = on
         }
-        Choice {
+        WelcomeChoice {
             title: qsTr("Animations")
             note: qsTr("Transitions of windows, menus and panels")
             on: Appearance.motion

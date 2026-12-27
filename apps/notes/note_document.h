@@ -209,6 +209,8 @@ private:
     void setPath(const QString &path);
     // What there is to say about a file that is open and has no other trouble.
     [[nodiscard]] Trouble ownTrouble() const;
+    // The file that was gone is there again.
+    void isBack();
     [[nodiscard]] QString movedTo() const;
     void noticeChange();
     // What is pasted comes with lines of its own, closer to each other than the rest of the text.

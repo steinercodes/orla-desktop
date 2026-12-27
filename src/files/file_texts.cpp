@@ -8,6 +8,8 @@
 #include <QMimeDatabase>
 #include <QRegularExpression>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace Orla
@@ -72,6 +74,12 @@ NameParts partsOfName(const QString &name, bool isFolder)
 int FileTexts::lengthOfBase(const QString &name)
 {
     return static_cast<int>(partsOfName(name, false).base.size());
+}
+
+bool FileTexts::hasType(const QString &name)
+{
+    // Some of the known ones are only a number, which is much more often a date or a version.
+    return std::ranges::any_of(QMimeDatabase().suffixForFileName(name), [](QChar letter) { return letter.isLetter(); });
 }
 
 QString cleanFileName(const QString &name)

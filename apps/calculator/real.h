@@ -57,6 +57,7 @@ public:
     // Of an integer that is not negative.
     [[nodiscard]] static Real factorial(unsigned long value);
     [[nodiscard]] unsigned long toInteger() const;
+    [[nodiscard]] Real nearestInteger() const;
     [[nodiscard]] static Real pi();
     [[nodiscard]] static Real euler();
 

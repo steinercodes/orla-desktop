@@ -1,5 +1,6 @@
 #include "agenda.h"
 
+#include "clock.h"
 #include "day_text.h"
 #include "desktop_settings.h"
 #include "events.h"

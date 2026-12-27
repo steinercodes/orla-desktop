@@ -51,17 +51,21 @@ QtObject {
         } : ({})
         onActed: action => root.act(action)
     }
-    property Timer minute: Timer {
-        interval: 60000
-        repeat: true
-        running: ScreenLock.locked
-        triggeredOnStart: true
-        onTriggered: root.now = new Date()
+    // Each minute, and also right after the computer slept.
+    property Clock clock: Clock {}
+    property Connections minute: Connections {
+        target: root.clock
+        enabled: ScreenLock.locked
+        function onChanged() { root.now = new Date() }
     }
     property Connections lock: Connections {
         target: ScreenLock
         function onLockedChanged() {
+            root.now = new Date()
             root.trouble = null
+            if (!ScreenLock.locked) {
+                Sound.play("enter")
+            }
             const notice = root.waiting
             root.waiting = ""
             if (!ScreenLock.locked && notice !== "") {
@@ -112,6 +116,10 @@ QtObject {
         }
     }
     function act(action) {
+        if (action === "refused") {
+            Sound.play("refused")
+            return
+        }
         trouble = null
         const colon = action.indexOf(":")
         const name = colon < 0 ? action : action.slice(0, colon), thing = colon < 0 ? "" : action.slice(colon + 1)

@@ -7,7 +7,9 @@ import stat
 import unittest
 
 from notice_scene import NoticeScene
+from quick_panel import OVERLAY
 from shell_scene import REFERENCE, STYLES, near, screen, wait_for
+import kscreen
 from test_keyboard import KeyboardTest
 
 # In the corner of Ilhas, as the prototype has them: tests/visual/reference/shell.json.
@@ -76,6 +78,18 @@ class NoticesTest(NoticeScene):
         self.pointer.click(CARD_X + CARD_WIDTH - 14 - 12, BOTTOM - 60)
         self.check_cards(False)
         self.check_stored("Disco cheio", "Um aviso")
+        self.assertEqual(self.complaints(), [])
+
+    def test_monitor_that_goes_away(self):
+        """A card that stays until somebody answers goes to the one that is left."""
+        self.open(outputs=2, services=False)
+        first, second = self.session.evaluate("workspace.screenOrder.map(s => s.name)")
+        self.tell("--urgency", "critical", "Fica até alguém ver")
+        self.check_cards()
+        kscreen.configure(self.session, f"output.{first}.disable")
+        wait_for(lambda: self.session.evaluate("workspace.screens.map(s => s.name)") == [second], "one monitor less")
+        self.check_cards()
+        self.assertIn(second, {w["output"] for w in self.scene.surfaces() if w["layer"] == OVERLAY})
         self.assertEqual(self.complaints(), [])
 
     def test_quiet(self):

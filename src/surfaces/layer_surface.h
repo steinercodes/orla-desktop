@@ -69,6 +69,9 @@ Q_SIGNALS:
 
 private:
     void apply();
+    [[nodiscard]] bool hasThickness() const;
+    void resizeOn(const QScreen *screen);
+    void keepThickness();
     void countFrame();
     void watch();
 
@@ -84,6 +87,8 @@ private:
     bool m_ready = false;
     bool m_rehearsing = false;
     int m_frames = 0;
+    // Since something changed.
+    int m_corrections = 0;
     // The compositor may not ask for any frame, as while the screen is off.
     QTimer m_patience;
 };

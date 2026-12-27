@@ -60,6 +60,10 @@ public:
 // Also of the trash.
 [[nodiscard]] FileEntry fileEntry(const KFileItem &item);
 
+// Both paths lead to the same file: through a link in the way, by another name of it, or with other capital letters on
+// a disc that does not see them.
+[[nodiscard]] bool isSameFile(const QString &one, const QString &other);
+
 // "folder", "text", and so on, and what a person calls it.
 [[nodiscard]] QString kindOfType(const QString &mimeType);
 [[nodiscard]] QString nameOfType(const QString &mimeType);

@@ -73,6 +73,14 @@ public:
         preferences.syncNow();
         const QString entries = m_directory.filePath(QStringLiteral("DATA_HOME/applications"));
         QDir().mkpath(entries);
+        // The browsers only write down what they were asked to open.
+        const QString opener = m_directory.filePath(QStringLiteral("open"));
+        QFile script(opener);
+        if (!script.open(QIODevice::WriteOnly) ||
+            script.write("#!/bin/sh\necho \"$@\" > \"$(dirname \"$0\")/home/.opened\"\n") < 0 ||
+            !script.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner)) {
+            qFatal("No browser");
+        }
         const char *browser = "MimeType=x-scheme-handler/http;";
         const char *terminal = "Categories=TerminalEmulator;";
         for (const auto &[id, name, more] :
@@ -82,8 +90,9 @@ public:
                          "Comment=And a description that says a lot about everything that it can do for a person")}) {
             QFile file(entries + QLatin1Char('/') + QLatin1StringView(id) + QLatin1StringView(".desktop"));
             if (file.open(QIODevice::WriteOnly)) {
-                file.write(QByteArray("[Desktop Entry]\nType=Application\nExec=/bin/true\nName=") + name + '\n' + more +
-                           '\n');
+                file.write("[Desktop Entry]\nType=Application\nExec=" +
+                           (more == browser ? QFile::encodeName(opener) + " %u" : QByteArray("/bin/true")) +
+                           "\nName=" + name + '\n' + more + '\n');
             }
         }
     }

@@ -38,8 +38,8 @@ QtObject {
             return ofActive(from)
         case "go":
             return ofPlaces(from)
-        case "help":
-            return ofHelp(from)
+        case "session":
+            return ofSession()
         default:
             return ofWindows()
         }
@@ -53,6 +53,13 @@ QtObject {
             { label: qsTr("Overview"), symbol: "windows", keys: Shortcuts.text("overview"), run: () => Overview.show() },
             line,
             ...(Shell.safe ? [{ label: qsTr("Reopen in the normal mode"), symbol: "refresh", run: () => Shell.reopen() }] : []),
+            { label: qsTr("Help"), symbol: "help", items: ofHelp(from) }
+        ]
+    }
+    // In the prototype these are the end of the menu above, and the help is a menu of the bar. The owner of the design asked
+    // for a button for these, and for the help inside of the other one.
+    function ofSession() {
+        return [
             ...(ScreenLock.available ? [{ label: qsTr("Lock"), symbol: "lock", keys: Shortcuts.text("lock"), run: () => ScreenLock.lock() }] : []),
             ...(LoginScreen.available ? [{ label: qsTr("Switch accounts…"), symbol: "users", run: () => LoginScreen.open() }] : []),
             { label: qsTr("Leave the account of %1").arg(OwnAccount.name), symbol: "logout", run: () => Shell.leave() },
@@ -91,13 +98,10 @@ QtObject {
     }
     function ofHelp(from) {
         const guide = Shell.helpFile("guide.html")
-        const welcome = Shell.helpFile("welcome.txt")
-        const isThere = url => url.toString() !== ""
         return [
             { label: qsTr("Introduction to Orla"), symbol: "fWave", run: () => welcomeRequested() },
             settings("keys", qsTr("Keyboard shortcuts"), "keyboard", from),
-            { label: qsTr("Guide of Orla"), symbol: "globe", disabled: !isThere(guide), run: () => Shell.openAddress(guide.toString(), from) },
-            { label: qsTr("Welcome text"), symbol: "doc", disabled: !isThere(welcome), run: () => works.open([Places.entryOf(welcome)], from) }
+            { label: qsTr("Guide of Orla"), symbol: "globe", disabled: guide.toString() === "", run: () => Shell.openAddress(guide.toString(), from) }
         ]
     }
     function ofWindows() {
@@ -152,7 +156,14 @@ QtObject {
     }
     function pin(entry) {
         return { label: entry.pinned ? qsTr("Unpin from the dock") : qsTr("Pin to the dock"), symbol: "pin",
-            run: () => Desktop.setPinned(entry.pin, !entry.pinned) }
+            run: () => choose(Desktop.setPinned, entry, !entry.pinned) }
+    }
+    // It may be there under both of its names: pinned by itself, and the default one since then.
+    function choose(set, entry, chosen) {
+        set(entry.pin, chosen)
+        if (!chosen && entry.application !== "") {
+            set(entry.application, false)
+        }
     }
     // Of an application, in the dock or in the menu of applications.
     function ofEntry(entry, from, opened) {
@@ -169,7 +180,7 @@ QtObject {
             ...(entry.pin !== "" ? [
                 pin(entry),
                 { label: entry.favorite ? qsTr("Remove from the favorites") : qsTr("Add to the favorites"), symbol: "star",
-                    run: () => Desktop.setFavorite(entry.pin, !entry.favorite) }
+                    run: () => choose(Desktop.setFavorite, entry, !entry.favorite) }
             ] : []),
             ...(entry.application !== "" ? [{ label: qsTr("Create a shortcut on the desktop"), symbol: "desktop", disabled: !works.hasFolder, run: () => works.makeShortcut(entry) }] : []),
             ...(windows.length > 0 ? [line, { label: windows.length > 1 ? qsTr("Close %n window(s)", "", windows.length) : qsTr("Close"),

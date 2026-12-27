@@ -119,8 +119,11 @@ private slots:
                                      clamp: (value, low, high) => Math.max(low, Math.min(high, value)) } };
             var document = { querySelector: () => null, addEventListener() {} };
         )"_s);
-        const QString script = QString::fromUtf8(readFile(QStringLiteral(ORLA_DESIGN_DIR "/orla-janelas.js")));
-        QVERIFY(!script.isEmpty());
+        QString script = QString::fromUtf8(readFile(QStringLiteral(ORLA_DESIGN_DIR "/orla-janelas.js")));
+        // With the button that the owner of the design asked for at the end of the dock.
+        const QString room = u"(l.vert ? 200 : 330)"_s;
+        QVERIFY(script.contains(room));
+        script.replace(room, u"(l.vert ? 237 : 367)"_s);
         const QJSValue result = m_engine.evaluate(script, u"orla-janelas.js"_s);
         QVERIFY2(!result.isError(), qPrintable(result.toString()));
     }
@@ -458,7 +461,7 @@ OwnStyles=[{"Name":"a","Gap":"99","DockSize":"40"},{"Name":""},7,{"Name":"a"},{"
                                  "IconsAligned=1",
                                  "Pins=a,a",
                                  "Pins=/bin/sh",
-                                 "Pins=a;b",
+                                 "Pins=a/b",
                                  "Favorites=\\n",
                                  "Wallpaper=../../x",
                                  "Wallpaper=own-",
