@@ -20,6 +20,10 @@ public:
     // Makes that place. The frames of the windows are drawn inside KWin with the preferences of the person, so these
     // are found there too.
     [[nodiscard]] bool makeCompositorConfig() const;
+    // The file where KWin keeps its list of the applications. With another place for the preferences, it does not see
+    // what the person chose to open each type of file, and its list is not the one of the others. In the same file,
+    // each would find that of the other out of date, and make it again without an end.
+    [[nodiscard]] QString compositorServices() const;
     // For KWin, and for the program that locks the screen, which KWin starts.
     [[nodiscard]] QProcessEnvironment forCompositor() const;
     // For the shell and the applications, with what KWin told about its displays.

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 # C only for the code that wayland-scanner generates.
-project(Orla VERSION 0.1.1 HOMEPAGE_URL https://github.com/steinercodes/orla-desktop LANGUAGES C CXX)
+project(Orla VERSION 0.1.2 HOMEPAGE_URL https://github.com/steinercodes/orla-desktop LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -132,7 +132,8 @@ include(CTest)
 if(BUILD_TESTING)
     find_package(Qt6 6.11 REQUIRED COMPONENTS QuickTest Test)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    set(test_environment "QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}" "QT_QPA_PLATFORM=offscreen" "QT_FORCE_STDERR_LOGGING=1")
+    set(test_environment "QML_IMPORT_PATH=${QT_QML_OUTPUT_DIRECTORY}" "QT_QPA_PLATFORM=offscreen" "QT_FORCE_STDERR_LOGGING=1"
+        "ORLA_COMPOSITOR_CONFIG=") # Has a value when they run in a session of Orla.
     # Nothing of the person who runs them, also when a test forgets to have a home of its own.
     foreach(kind IN ITEMS config data state cache)
         string(TOUPPER ${kind} name)

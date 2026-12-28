@@ -1,5 +1,6 @@
 #include "session_environment.h"
 
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 
@@ -21,6 +22,18 @@ QString SessionEnvironment::compositorConfig() const
 {
     const QString own = m_before.value(u"XDG_CONFIG_HOME"_s);
     return (QDir::isAbsolutePath(own) ? own : m_before.value(u"HOME"_s) + "/.config"_L1) + "/orla/compositor"_L1;
+}
+
+QString SessionEnvironment::compositorServices() const
+{
+    // KDE puts these in the name, since each of them gives another list.
+    QCryptographicHash others(QCryptographicHash::Sha1);
+    for (const auto &name : {u"XDG_DATA_DIRS"_s, u"LANGUAGE"_s, u"LC_ALL"_s, u"LC_MESSAGES"_s, u"LANG"_s}) {
+        others.addData(m_before.value(name).toUtf8() + '\0');
+    }
+    const QString own = m_before.value(u"XDG_CACHE_HOME"_s);
+    return (QDir::isAbsolutePath(own) ? own : m_before.value(u"HOME"_s) + "/.cache"_L1) +
+           "/orla/compositor/ksycoca6_"_L1 + QLatin1StringView(others.result().toHex());
 }
 
 bool SessionEnvironment::makeCompositorConfig() const
@@ -48,6 +61,7 @@ QProcessEnvironment SessionEnvironment::forCompositor() const
     result.insert(u"XDG_CONFIG_DIRS"_s,
                   m_prefix + "/share/orla/compositor:"_L1 + (others.isEmpty() ? u"/etc/xdg"_s : others));
     result.insert(u"XDG_CONFIG_HOME"_s, compositorConfig());
+    result.insert(u"KDESYCOCA"_s, compositorServices());
     result.insert(u"XDG_CURRENT_DESKTOP"_s, u"Orla"_s);
     // Qt would send the text of the field of the password to the program for virtual keyboards, which the account can
     // choose (ADR 0004).

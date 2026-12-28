@@ -260,7 +260,8 @@ class PlayerTest(QuickPanel):
         self.keyboard.press("escape")
         self.keyboard.press("escape")
         self.check_closed()
-        self.assertEqual(self.complaints(), [])
+        # Qt says this when it looks for the phones in the moment that they leave.
+        self.assertEqual([line for line in self.complaints() if line != 'Cannot find device:  "orla.headset"'], [])
 
     def test_video(self):
         """In the whole screen, without the shell in front of it. The monitor stays on only while it plays (R5)."""

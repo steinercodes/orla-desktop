@@ -69,6 +69,9 @@ else:
             "XDG_CONFIG_HOME": str(self.root / "host-config"),
             "DBUS_SESSION_BUS_ADDRESS": "mock-host-bus",
             "KDE_FULL_SESSION": "true",
+            # As when it runs inside of an installed Orla.
+            "ORLA_COMPOSITOR_CONFIG": str(self.root / "host-config/orla/compositor"),
+            "ORLA_HEARTBEAT": "6",
             "MOCK_LOG": str(self.log),
             "MOCK_KWIN_HELP": "\n".join(f"  --{flag}" for flag in FLAGS),
         }
@@ -117,6 +120,8 @@ else:
             self.assertIn(flag, args)
         self.assertEqual(env["DBUS_SESSION_BUS_ADDRESS"], "mock-private-bus")
         self.assert_unset(env, "KDE_FULL_SESSION")
+        self.assert_unset(env, "ORLA_COMPOSITOR_CONFIG")
+        self.assert_unset(env, "ORLA_HEARTBEAT")
         self.assertEqual(env["ORLA_SERVICE_MODE"], "mock")
         self.assertEqual(env["WAYLAND_DISPLAY"], "wayland-parent")
         for variable in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"):

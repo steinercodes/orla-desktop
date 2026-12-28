@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 
@@ -43,6 +44,20 @@ def text(value):
     return str(value).lower() if isinstance(value, bool) else str(value)
 
 
+def defaults_without(parts):
+    """Those of the session, without what an Orla that is installed on this computer gives to every KWin."""
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    folder = tempfile.TemporaryDirectory(prefix="defaults-", dir=OUTPUT)
+    for path in (ROOT / "resources/session").iterdir():
+        contents = path.read_text()
+        for part in parts if path.name == "kwinrc" else ():
+            line, other = ((f"library={part}", "library=org.orla.absent") if "." in part else (f"{part}Enabled=true", f"{part}Enabled=false"))
+            assert line in contents, line
+            contents = contents.replace(line, other)
+        (Path(folder.name) / path.name).write_text(contents)
+    return folder
+
+
 def style_values(style):
     return {NAMES[name]: value for name, value in STYLES[style].items() if name in NAMES}
 
@@ -60,16 +75,18 @@ class ShellScene:
     """The compositor starts first, so that the shell finds the preferences of the test."""
 
     def __init__(self, options=("--virtual",), supervised=False, log=None, arguments=(), written=None, environment=None,
-                 plugins=BUILD / "plugins", data=BUILD / "share", modules=BUILD / "qml", services=None, loaded=None, prepare=None, **chosen):
+                 plugins=BUILD / "plugins", data=BUILD / "share", modules=BUILD / "qml", services=None, loaded=None, prepare=None, without=(), **chosen):
         self.log = log
         self.supervised = supervised
         self.arguments = arguments
         # Variables of the shell alone, and not of the other programs of the session.
         self.loaded = [f"{name}={value}" for name, value in (loaded or {}).items()]
+        self.defaults = defaults_without(without) if without else None
         # The glass of the design, and the two virtual desktops of the reference. Without services there is no sound and no
         # device.
         self.session = NestedSession(environment=services.environment if services else None,
-                                     options=(*options, "--global-shortcuts", "--defaults", ROOT / "resources/session",
+                                     options=(*options, "--global-shortcuts", "--defaults",
+                                              self.defaults.name if self.defaults else ROOT / "resources/session",
                                               *(("--services", "inherited") if services else ()),
                                               *(("--data-path", data) if data else ()),
                                               *(("--plugin-path", plugins) if plugins else ()),

@@ -8,3 +8,6 @@
 /design/*.html export-ignore
 /design/*.js export-ignore
 /design/*.css export-ignore
+
+# About the computer of one person.
+/specs/0048-first-session-on-a-real-computer.md export-ignore

@@ -9,6 +9,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 
@@ -101,6 +102,28 @@ class InstalledTest(unittest.TestCase):
         wait_for(lambda: frame("installed-frame-dark") == (0x17, 0x24, 0x2a), "a dark frame", 10)
         session.start("/usr/bin/kwriteconfig6", "--notify", "--file", "orlarc", "--group", "Appearance", "--key", "Theme", "light")
         wait_for(lambda: frame("installed-frame-light") == (0xe6, 0xee, 0xee), "a light frame", 10)
+
+    def test_list_of_applications(self):
+        """KWin has another place for the preferences, and does not see the choices of the person. With the same file for the
+        list of the applications, KWin and the shell would make it again without an end: found in the first session on a real
+        computer (spec 0048)."""
+        with tempfile.TemporaryDirectory() as home:
+            config = Path(home) / ".config"
+            config.mkdir()
+            (config / "orlarc").write_text("[Desktop]\nWelcomed=true\n")
+            (config / "mimeapps.list").write_text("[Default Applications]\ntext/plain=org.orla.Notes.desktop\n")
+            session = self.open(home=home)
+
+        def lists():
+            return {file: file.stat().st_mtime_ns for file in (session.home / ".cache").rglob("ksycoca6*") if file.suffix != ".lock"}
+        time.sleep(4)
+        before = lists()
+        self.assertTrue(before)
+        found = set()
+        for _ in range(50):
+            found.add(frozenset(lists().items()))
+            time.sleep(0.2)
+        self.assertEqual(found, {frozenset(before.items())}, "The list of the applications is made again and again")
 
     def test_lock_screen(self):
         """The installed screen, with what the shell wrote for it (spec 0022). It is in an ordinary window with an invented

@@ -2,6 +2,12 @@
 
 Para receber a última versão: `sudo pacman -Syu`. Depois, saia da sessão e entre de novo.
 
+## 0.1.2 — 28 de dezembro de 2026
+
+**Atualize logo**, por causa deste gasto sem fim:
+
+- **Consumo:** em contas que já escolheram algum programa padrão, o Orla refazia a lista de aplicativos sem parar, cerca de duas vezes por segundo. Isso gastava processador e gravava cerca de 1 MB por segundo no disco. A falha existe na 0.1.0 e na 0.1.1.
+
 ## 0.1.1 — 27 de dezembro de 2026
 
 **Atualize logo**, por causa desta falha de segurança: com a tela bloqueada, dava para colar no campo da senha o que tinha sido copiado na sessão e ler com o botão de olho. O campo não aceita mais colar nem copiar. A falha existe na 0.1.0.

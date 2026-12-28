@@ -187,6 +187,8 @@ printf 'Experimental preview only; the main desktop remains responsible for lock
 # Preserve the parent socket and runtime path, but isolate ordinary session files and services.
 # The GPU, home directory and user privileges are NOT sandboxed.
 unset SESSION_MANAGER KDE_FULL_SESSION KDE_SESSION_VERSION DESKTOP_SESSION       QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE QT_PLUGIN_PATH QML_IMPORT_PATH QML2_IMPORT_PATH
+# An installed Orla gives these to its programs. The first one is where the person keeps the preferences of KWin.
+unset ORLA_COMPOSITOR_CONFIG ORLA_HEARTBEAT QT_WAYLAND_RECONNECT
 # Without these, a client that fails on Wayland cannot fall back to the host X server.
 unset DISPLAY XAUTHORITY
 [[ -z $plugin_path ]] || export QT_PLUGIN_PATH="$plugin_path"

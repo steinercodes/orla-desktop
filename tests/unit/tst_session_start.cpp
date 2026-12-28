@@ -92,6 +92,8 @@ void SessionStartTest::environmentOfTheCompositor()
     const QProcessEnvironment found = session.forCompositor();
     QCOMPARE(found.value(u"XDG_CONFIG_HOME"_s), session.compositorConfig());
     QCOMPARE(found.value(u"XDG_CONFIG_DIRS"_s), u"/usr/share/orla/compositor:/etc/other"_s);
+    QCOMPARE(found.value(u"KDESYCOCA"_s), session.compositorServices());
+    QVERIFY(session.compositorServices().startsWith(u"/home/maria/.cache/orla/compositor/ksycoca6_"_s));
     // What is typed in the field of the password stays there.
     QCOMPARE(found.value(u"QT_IM_MODULES"_s), u"compose"_s);
     QVERIFY(!found.contains(u"QT_IM_MODULE"_s));
@@ -104,6 +106,13 @@ void SessionStartTest::environmentOfTheCompositor()
     const SessionEnvironment plain(
         environment({{u"HOME"_s, u"/home/maria"_s}, {u"XDG_CONFIG_HOME"_s, u"/data/config"_s}}), u"/usr"_s);
     QCOMPARE(plain.compositorConfig(), u"/data/config/orla/compositor"_s);
+    const SessionEnvironment other(
+        environment(
+            {{u"HOME"_s, u"/home/maria"_s}, {u"XDG_CACHE_HOME"_s, u"/data/cache"_s}, {u"LANG"_s, u"en_US.UTF-8"_s}}),
+        u"/usr"_s);
+    QVERIFY(other.compositorServices().startsWith(u"/data/cache/orla/compositor/"_s));
+    // The names of the applications are in the language of the person.
+    QVERIFY(other.compositorServices().section(u'/', -1) != plain.compositorServices().section(u'/', -1));
     QCOMPARE(plain.forCompositor().value(u"XDG_CONFIG_DIRS"_s), u"/usr/share/orla/compositor:/etc/xdg"_s);
 }
 
@@ -151,6 +160,7 @@ void SessionStartTest::environmentOfThePerson()
     QCOMPARE(found.value(u"ORLA_COMPOSITOR_CONFIG"_s), session.compositorConfig());
     // Only KWin has another place and other keyboards.
     QVERIFY(!found.contains(u"XDG_CONFIG_HOME"_s) && !found.contains(u"XDG_CONFIG_DIRS"_s));
+    QVERIFY(!found.contains(u"KDESYCOCA"_s));
     QCOMPARE(found.value(u"QT_IM_MODULES"_s), u"wayland;ibus"_s);
 }
 

@@ -157,7 +157,7 @@ class FrameTest(ShellTest):
 
     def test_without_the_plugins(self):
         """As after an update of KWin, when they were not built again."""
-        self.check_window_without(plugins=None)
+        self.check_window_without(plugins=None, without=("orla-corners", "orla-overview", "org.orla.decoration"))
 
     def test_without_the_corners(self):
         """The frame alone. The content has its square corners back, and the rest goes on."""
@@ -165,7 +165,7 @@ class FrameTest(ShellTest):
         directory = tempfile.TemporaryDirectory(dir=OUTPUT)  # Plugins only come from the project.
         self.addCleanup(directory.cleanup)
         (Path(directory.name) / "org.kde.kdecoration3").symlink_to(BUILD / "plugins/org.kde.kdecoration3")
-        scene = self.open(plugins=directory.name)
+        scene = self.open(plugins=directory.name, without=("orla-corners",))
         window = self.start_application()
         scene.place(window, 300, 200, 600, 400)
         picture = self.capture("frame-no-corners")
@@ -174,7 +174,7 @@ class FrameTest(ShellTest):
         scene.wait_for_applications(0)
 
     def test_without_the_script(self):
-        self.check_window_without(data=None)
+        self.check_window_without(data=None, without=("orla-windows",))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ endfunction()
 orla_session_test(files FilesTest)
 # KWin cannot load what the sanitizers changed, and here it finds Orla as a person would.
 if(NOT ORLA_SANITIZE)
-    foreach(name IN ITEMS opens frame_follows_the_person lock_screen login environment compositor_fails portals other_programs shell_hangs
+    foreach(name IN ITEMS opens frame_follows_the_person list_of_applications lock_screen login environment compositor_fails portals other_programs shell_hangs
         nothing_to_lock_with older_than_the_compositor inside_another_session)
         orla_session_test(${name} InstalledTest.test_${name})
     endforeach()

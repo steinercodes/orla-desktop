@@ -81,20 +81,22 @@ remove_old_copies() {
 # Any warning is a failure. Each module needs its own list of types to know its singletons.
 analyse_qml() {
     local lock=src/lock/package/contents/lockscreen module
+    # "--bare", or an Orla that is installed in this computer would be read in the place of the one of the build.
+    local places=(--bare -I "$modules" -I "$("$qt_bin/qmake6" -query QT_INSTALL_QML)")
     remove_old_copies
-    "$qt_bin/qmllint" -W 0 -I "$modules" -i "$modules/Orla/qmldir" "$PWD"/qml/Orla/*.qml &&
-        "$qt_bin/qmllint" -W 0 -I "$modules" -i "$modules/Orla/Switcher/qmldir" "$PWD"/src/switcher/*.qml &&
+    "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$modules/Orla/qmldir" "$PWD"/qml/Orla/*.qml &&
+        "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$modules/Orla/Switcher/qmldir" "$PWD"/src/switcher/*.qml &&
         # Where the build put them, beside their C++ types and the rules that they share with the script of KWin.
         for module in "$modules"/Orla/*/qmldir; do
             find "${module%/qmldir}" -maxdepth 2 -name '*.qml' -exec \
-                "$qt_bin/qmllint" -W 0 -I "$modules" -i "$module" {} + || return
+                "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$module" {} + || return
         done &&
-        "$qt_bin/qmllint" -W 0 -I "$modules" -i "$lock/qmldir" "$lock"/*.qml &&
-        "$qt_bin/qmllint" -W 0 -I "$modules" -i "$lock/scene/qmldir" "$lock"/scene/*.qml &&
+        "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$lock/qmldir" "$lock"/*.qml &&
+        "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$lock/scene/qmldir" "$lock"/scene/*.qml &&
         # KWin has no description of its own types.
-        find kwin -name '*.qml' -exec "$qt_bin/qmllint" -W 0 -I "$modules" --import disable --unresolved-type disable \
+        find kwin -name '*.qml' -exec "$qt_bin/qmllint" -W 0 "${places[@]}" --import disable --unresolved-type disable \
             --missing-property disable --required disable {} + &&
-        "$qt_bin/qmllint" -W 0 -I "$modules" -i "$modules/Orla/Gallery/qmldir" "$PWD"/examples/gallery/*.qml
+        "$qt_bin/qmllint" -W 0 "${places[@]}" -i "$modules/Orla/Gallery/qmldir" "$PWD"/examples/gallery/*.qml
 }
 
 # The proofs of stage 1 import the module from the sources, with a list of types written by hand.

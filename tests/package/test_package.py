@@ -159,7 +159,7 @@ class SystemTest(PackageCase):
     def test_install_update_and_remove(self):
         """With the preferences and the files of the person, which only the person changes."""
         system = self.system
-        sessions = sorted(path.name for path in Path("/usr/share/wayland-sessions").glob("*.desktop"))
+        sessions = sorted(path.name for path in Path("/usr/share/wayland-sessions").glob("*.desktop") if path.name != "orla.desktop")
         home = self.folder()
         (home / ".config").mkdir()
         # Of a later version of Orla: a style and a preference that this one does not know.

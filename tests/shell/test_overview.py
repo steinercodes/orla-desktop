@@ -447,7 +447,7 @@ class OverviewTest(ShellTest):
 
     def test_without_the_effect(self):
         """The reason is shown, and nothing opens in part."""
-        self.open(plugins=None)
+        self.open(plugins=None, without=("orla-overview",))
         window = self.start("red")
         self.scene.place(window, 150, 120, 700, 460)
         self.keyboard.press("meta", "q")

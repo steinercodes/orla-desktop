@@ -7,6 +7,7 @@ buses, the network, the home or the disks of this computer.
 
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
@@ -14,7 +15,8 @@ import time
 HOOKS = Path("/usr/share/libalpm/hooks")
 # Of the hooks that this computer has, those that answer to something that Orla installs. The others, such as the one that
 # takes pictures of the disk, have nothing to do here.
-WANTED_HOOKS = ("30-systemd-daemon-reload-user.hook", "gtk-update-icon-cache.hook", "update-desktop-database.hook")
+# The last one is of Orla itself, when this computer has it.
+WANTED_HOOKS = ("30-systemd-daemon-reload-user.hook", "gtk-update-icon-cache.hook", "update-desktop-database.hook", "orla-fit.hook")
 SETTINGS = """[options]
 Architecture = auto
 SigLevel = Never
@@ -34,6 +36,27 @@ class DisposableSystem:
         self.packages = self.folder / "packages"
         self.packages.mkdir()
         (self.packages / "pacman.conf").write_text(SETTINGS)
+        self.taken_away = set()
+        self.take_away("orla-desktop")
+
+    def take_away(self, name):
+        """What this computer has of it, so that the test begins without."""
+        listed = subprocess.run(["pacman", "-Qlq", name], capture_output=True, text=True)
+        if listed.returncode:
+            return
+        paths = [path.removeprefix("/") for path in listed.stdout.splitlines()]
+        self.make_folders(paths)
+        self.pacman("-Rn", name)
+        self.taken_away = {path.rstrip("/") for path in paths}
+
+    def make_folders(self, paths):
+        """The real ones are of the real administrator, whom nobody can be in there. Those that a package needs have to be in the
+        layer already."""
+        for path in (path for path in paths if path.startswith(("usr/", "etc/")) and path.endswith("/")):
+            folder = self.folder / path
+            # One that was taken away is a device here, and pacman may make it again.
+            if not any(part.exists() and not part.is_dir() for part in (folder, *folder.parents)):
+                folder.mkdir(parents=True, exist_ok=True)
 
     def run(self, *command, check=True):
         """Returns what the program said."""
@@ -69,17 +92,15 @@ class DisposableSystem:
         """Also for another version of a package that is there."""
         for package in packages:
             shutil.copy(package, self.packages)
-            # The real folders are of the real administrator, whom nobody can be in there. Those that the package needs have
-            # to be in the layer already.
-            listed = subprocess.run(["bsdtar", "-tf", package], capture_output=True, text=True, check=True).stdout.splitlines()
-            for path in (name for name in listed if name.startswith(("usr/", "etc/")) and name.endswith("/")):
-                (self.folder / path).mkdir(parents=True, exist_ok=True)
+            self.make_folders(subprocess.run(["bsdtar", "-tf", package], capture_output=True, text=True, check=True).stdout.splitlines())
         return self.pacman("-U", *(f"/packages/{package.name}" for package in packages))
 
     def changes(self):
         """The files that are not as in this computer."""
-        return {str(path.relative_to(self.folder)) for name in ("usr", "etc") for path in (self.folder / name).rglob("*")
-                if not path.is_dir()}
+        found = {str(path.relative_to(self.folder)): path for name in ("usr", "etc") for path in (self.folder / name).rglob("*")
+                 if not path.is_dir()}
+        # A file of this computer that is hidden is a device in the layer.
+        return {name for name, path in found.items() if name not in self.taken_away or not stat.S_ISCHR(path.lstat().st_mode)}
 
     def remove(self):
         # The system closes the folders where it works.

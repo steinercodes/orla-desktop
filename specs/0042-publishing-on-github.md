@@ -1,6 +1,6 @@
 # SPEC 0042 — Publicação no GitHub
 
-- Estado: publicada em 2026-12-27, com autorização do proprietário, como versão alfa 0.1.0
+- Estado: publicada em 2026-12-27, com autorização do proprietário, como versão alfa 0.1.0; a 0.1.1 saiu no mesmo dia
 - Data: 2026-12-26
 - Etapa do roteiro: 8 (Distribuição e qualidade)
 - Depende de: SPEC 0041
@@ -64,7 +64,7 @@ O arquivo do GitHub passou no `actionlint` 1.7.12, e as opções usadas foram co
 
 **Limitações**
 
-- No GitHub de verdade, só a primeira publicação e um dia sem nada novo aconteceram. A troca por um KWin novo foi provada na simulação, e o horário diário ainda não chegou.
+- No GitHub de verdade, só duas versões novas e um dia sem nada novo aconteceram. A troca por um KWin novo foi provada na simulação, e o horário diário ainda não chegou.
 - Trocar a chave exige que cada pessoa aceite a nova. Um pacote de chaves, como o das distribuições, resolveria isso e fica para quando houver público.
 
 ## A primeira publicação, em 2026-12-27
@@ -74,3 +74,10 @@ O arquivo do GitHub passou no `actionlint` 1.7.12, e as opções usadas foram co
 - **Montagem:** 20 minutos nas máquinas do GitHub, e menos de um para assinar e publicar. O pacote tem a mesma lista de arquivos e permissões do que foi montado aqui, e a assinatura confere.
 - **Um dia sem nada novo:** uma segunda execução, pedida à mão, terminou sem montar nem publicar.
 - **Como uma pessoa:** `ORLA_PUBLISHED=1 tests/vm/test_vm.py PublishedTest` seguiu o guia numa máquina limpa, com o endereço e a chave de verdade e a atualização completa do sistema. O Orla abriu, um aplicativo também, e a remoção o tirou da tela de entrada.
+
+## A versão 0.1.1, em 2026-12-27
+
+- **A primeira tentativa não publicou nada.** O GitHub montou o pacote, e a parte que assina o recusou. Na revisão (SPEC 0047), `packages/build.sh` passou a montar numa pasta de nome próprio, e `packages/repository.sh` só aceitava o nome antigo. Quem usava o Orla continuou com a 0.1.0, sem perceber.
+- **O ensaio não viu**, porque pulava o passo que monta quando recebia um pacote pronto. Agora só o `makepkg` é de mentira nesse caso. Com o erro ainda no lugar, o ensaio falhou com a mesma mensagem do GitHub; com a correção, passou, também montando tudo de verdade.
+- **A marca `v0.1.1` ficou onde estava**, e a correção saiu como `v0.1.1-1`, o número completo do pacote. A regra está em `docs/distribuicao.md`.
+- **Conferência:** as assinaturas do pacote e da lista são da chave publicada, e os arquivos e as permissões são os mesmos do pacote testado aqui. O `PublishedTest` seguiu o guia numa máquina limpa, voltou à 0.1.0 e recebeu a 0.1.1 com a atualização do sistema.
